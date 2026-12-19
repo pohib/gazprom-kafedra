@@ -1,12 +1,13 @@
 from datetime import timedelta
 
+from django.core.cache import cache
 from django.db.models import Count, Q
 from django.utils import timezone
 
 from .models import Visit
 
 
-def site_stats(request):
+def _calculate_site_stats():
     now = timezone.now()
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     week_start = today_start - timedelta(days=today_start.weekday())
@@ -22,3 +23,9 @@ def site_stats(request):
         "admin_today_visits": stats["today"] or 0,
         "admin_week_visits": stats["week"] or 0,
     }
+
+
+def site_stats(request):
+    # This context processor runs on every rendered page; avoid a table-wide
+    # aggregate for every anonymous request while keeping counters near-live.
+    return cache.get_or_set("site_stats_v1", _calculate_site_stats, timeout=60)
