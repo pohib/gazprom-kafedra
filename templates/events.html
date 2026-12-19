@@ -117,6 +117,7 @@
 let currentPostIndex = 0;
 let currentFullImageIndex = 0;
 let modalReturnFocus = null;
+let imageReturnFocus = null;
 const postsData = [
   {% for item in posts_extended %}
     {% with post=item.post %}
@@ -183,7 +184,26 @@ function closeModal() {
 document.addEventListener('keydown', event => {
     const fullImageModal = document.getElementById('modal-image-full');
     const newsModal = document.getElementById('modal');
-    if (!fullImageModal.classList.contains('hidden') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    const imageViewerOpen = !fullImageModal.classList.contains('hidden');
+    const newsModalOpen = !newsModal.classList.contains('hidden');
+    if (event.key === 'Tab' && (imageViewerOpen || newsModalOpen)) {
+        const activeDialog = imageViewerOpen ? fullImageModal : newsModal;
+        const focusable = [...activeDialog.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length > 0);
+        if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+        return;
+    }
+    if (imageViewerOpen && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault();
         changeImage(event.key === 'ArrowLeft' ? -1 : 1);
         return;
@@ -201,6 +221,7 @@ function openFullImage(src, index = 0) {
     const images = postsData[currentPostIndex]?.images.filter(image => image && image.trim()) || [];
     if (!images.length) return;
     currentFullImageIndex = index;
+    imageReturnFocus = document.activeElement;
     document.getElementById('modal-image-full-img').src = src;
     document.getElementById('modal-image-full').classList.remove('hidden');
     document.body.classList.add('news-image-viewer-open');
@@ -210,7 +231,7 @@ function openFullImage(src, index = 0) {
 function closeFullImage() {
     document.getElementById('modal-image-full').classList.add('hidden');
     document.body.classList.remove('news-image-viewer-open');
-    document.querySelector('.news-modal-close').focus();
+    if (imageReturnFocus && typeof imageReturnFocus.focus === 'function') imageReturnFocus.focus();
 }
 
 function changeImage(direction) {
