@@ -91,6 +91,15 @@ async function testRuntimeOriginInventory() {
                 + " (HTTP " + (response ? response.status() : "no response") + ")",
         );
         await page.waitForTimeout(item.wait);
+        if (item.name === "calendar") {
+            await page.waitForFunction(
+                () => typeof window.selectMonth === "function"
+                    && typeof window.selectDay === "function"
+                    && typeof window.changeYear === "function",
+                null,
+                { timeout: 10000 },
+            );
+        }
         inventory.push({
             page: item.name,
             origins: Array.from(origins.entries()).map(([origin, data]) => ({

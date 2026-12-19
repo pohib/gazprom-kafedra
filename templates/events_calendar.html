@@ -6,7 +6,9 @@
 {% block title %}Календарь событий{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gazprom-page py-8 relative overflow-hidden">
+<div id="events-calendar" class="min-h-screen bg-gazprom-page py-8 relative overflow-hidden"
+    data-selected-year="{{ selected_year }}" data-selected-month="{{ selected_month }}"
+    data-current-year="{{ current_year }}" data-years="{% for year in years %}{{ year }}{% if not forloop.last %},{% endif %}{% endfor %}">
     <div class="page-scale">
         <div class="container mx-auto px-4 max-w-7xl relative z-10">
             <div class="text-center mb-16 float-animation">
@@ -238,54 +240,5 @@
     </div>
 </div>
 
-<script>
-function selectDay(day) {
-    const year = {{ selected_year }};
-    const month = {{ selected_month }};
-
-    const url = `/events/calendar/year/${year}/month/${month}/day/${day}/`;
-
-    const params = new URLSearchParams(window.location.search);
-    params.delete('page');
-    const queryString = params.toString();
-    
-    window.location.href = url + (queryString ? '?' + queryString : '');
-}
-
-function selectMonth(month) {
-    const year = {{ selected_year }};
-    
-    const url = `/events/calendar/year/${year}/month/${month}/`;
-    
-    const params = new URLSearchParams(window.location.search);
-    params.delete('page');
-    params.delete('day');
-    const queryString = params.toString();
-    
-    window.location.href = url + (queryString ? '?' + queryString : '');
-}
-
-function changeYear(direction) {
-    const currentYear = {{ current_year }};
-    const years = [
-        {% for year in years %}
-            {{ year }}{% if not forloop.last %},{% endif %}
-        {% endfor %}
-    ];
-    const newYear = currentYear + direction;
-
-    if (years.includes(newYear)) {
-        const month = {{ selected_month }};
-        const url = month 
-            ? `/events/calendar/year/${newYear}/month/${month}/`
-            : `/events/calendar/year/${newYear}/`;
-        window.location.href = url;
-    }
-}
-
-
-function resetCalendar() {
-    window.location.href = '/events/calendar/';
-}
-</script>
+<script src="{% static 'js/events-calendar.js' %}"></script>
 {% endblock %}
