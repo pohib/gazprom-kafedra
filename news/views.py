@@ -8,10 +8,57 @@ from django.core.paginator import Paginator
 from django.core.cache import cache
 from calendar import monthrange
 import os
+import re
 
 VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', 'default_value_if_missing')
 VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
 VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
+
+MAX_NEWS_TITLE_LENGTH = 180
+
+
+def normalize_vk_post(post):
+    """Normalize one original VK wall post; ignore reposts and empty entries."""
+    if not isinstance(post, dict) or post.get("copy_history"):
+        return None
+
+    post_id = post.get("id")
+    body = str(post.get("text") or "").strip()
+    if not post_id or not body:
+        return None
+
+    first_line = next((line.strip() for line in body.splitlines() if line.strip()), "")
+    title = re.split(r"(?<=[.!?])\\s+", first_line, maxsplit=1)[0].strip()
+    if len(title) > MAX_NEWS_TITLE_LENGTH:
+        title = title[: MAX_NEWS_TITLE_LENGTH - 1].rstrip() + "…"
+
+    images = []
+    for attachment in post.get("attachments") or []:
+        if not isinstance(attachment, dict) or attachment.get("type") != "photo":
+            continue
+        photo = attachment.get("photo") or {}
+        sizes = [
+            size for size in photo.get("sizes") or []
+            if isinstance(size, dict) and size.get("url")
+        ]
+        if sizes:
+            largest = max(
+                sizes,
+                key=lambda size: (size.get("width") or 0) * (size.get("height") or 0),
+            )
+            image_url = largest["url"]
+            if image_url not in images:
+                images.append(image_url)
+
+    views = post.get("views") or {}
+    return {
+        "source_id": str(post_id),
+        "title": title or first_line or body,
+        "body": body,
+        "date": post.get("date"),
+        "views": views.get("count", 0) if isinstance(views, dict) else 0,
+        "images": images,
+    }
 
 def events(request):
     cached_data = cache.get("events_page_data_v2")
@@ -48,7 +95,6 @@ def events(request):
         ]
         return render(request, "events.html", {"posts_extended": extended_posts})
 
-    from .vk import normalize_vk_post
 
     vk_ids = set()
     for raw_post in payload["response"]["items"]:
