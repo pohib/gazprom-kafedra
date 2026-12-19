@@ -7,7 +7,7 @@ Django-сайт кафедры: информация о кафедре, учеб
 
 - Python 3.11+
 - Django 5.2 LTS
-- SQLite по умолчанию; другая БД подключается через `DATABASE_URL`
+- SQLite по умолчанию для локальной разработки; production-БД задаётся через `DATABASE_URL`
 - Gunicorn + Nginx для production
 - WhiteNoise для раздачи статики как fallback
 - VK API для синхронизации новостей сообщества
@@ -24,7 +24,8 @@ python manage.py runserver
 ```
 
 Перед запуском заполнить `.env`: секретный ключ Django и параметры VK API.
-Для локальной разработки оставьте `DEBUG=True`.
+Для локальной разработки оставьте `DEBUG=True`. В production используйте PostgreSQL
+или SQLite в постоянном каталоге вне репозитория; не храните рабочую БД в Git.
 
 ## Проверки
 
