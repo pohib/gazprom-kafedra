@@ -4,6 +4,7 @@ import random
 import re
 from calendar import monthrange
 from datetime import UTC, datetime
+from urllib.parse import urlsplit
 
 import requests
 from django.core.cache import cache
@@ -59,22 +60,47 @@ def normalize_vk_post(post):
             photo = attachment.get("photo")
             if not isinstance(photo, dict):
                 continue
-            sizes = [
-                size for size in photo.get("sizes") or []
-                if isinstance(size, dict) and isinstance(size.get("url"), str)
-            ]
+            raw_sizes = photo.get("sizes")
+            if not isinstance(raw_sizes, list):
+                continue
+
+            # Discard unsafe or malformed URLs before selecting the largest image.
+            # Otherwise a javascript: URL with large dimensions can win max() and
+            # cause a valid HTTPS fallback size to be lost.
+            sizes = []
+            for size in raw_sizes:
+                if not isinstance(size, dict):
+                    continue
+                image_url = size.get("url")
+                if not isinstance(image_url, str) or len(image_url) > 500:
+                    continue
+                try:
+                    parsed_url = urlsplit(image_url)
+                except ValueError:
+                    continue
+                if (
+                    parsed_url.scheme != "https"
+                    or not parsed_url.hostname
+                    or parsed_url.username is not None
+                    or parsed_url.password is not None
+                ):
+                    continue
+                sizes.append(size)
+
             if not sizes:
                 continue
 
             def image_area(size):
                 try:
-                    return int(size.get("width") or 0) * int(size.get("height") or 0)
+                    width = max(0, int(size.get("width") or 0))
+                    height = max(0, int(size.get("height") or 0))
+                    return width * height
                 except (TypeError, ValueError, OverflowError):
                     return 0
 
             largest = max(sizes, key=image_area)
             image_url = largest["url"]
-            if image_url.startswith("https://") and len(image_url) <= 500 and image_url not in images:
+            if image_url not in images:
                 images.append(image_url)
 
     return {
