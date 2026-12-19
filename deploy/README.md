@@ -61,8 +61,8 @@ Django завершит запуск с понятной ошибкой, есл�
     docker compose logs -f db web nginx
 
 Контейнер web ждёт успешного healthcheck PostgreSQL, затем автоматически выполняет
-migrate, collectstatic и запускает Gunicorn. Nginx запускается после healthcheck
-web. Порты Gunicorn и PostgreSQL доступны только внутри Compose-сети.
+migrate, создаёт общую таблицу PostgreSQL-кэша, выполняет collectstatic и запускает
+Gunicorn. Nginx запускается после healthcheck web. Порты Gunicorn и PostgreSQL доступны только внутри Compose-сети.
 
 По умолчанию Nginx опубликован на 127.0.0.1:8080. Это сделано намеренно: перед ним
 должен находиться TLS-терминатор (например, существующий внешний reverse proxy или
@@ -126,11 +126,14 @@ Docker в новый пустой volume при первом подключен�
     docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
       > "backups/postgres-$(date +%F-%H%M%S).sql"
 
-Восстановление в уже созданную базу (операция перезаписывает данные, предварительно
-сделать текущий backup):
+Перед восстановлением остановить приложение и пересоздать целевую БД (все текущие
+данные этой БД будут удалены; сначала обязательно сохранить отдельный backup):
 
+    docker compose stop web nginx
+    docker compose exec -T db sh -c 'dropdb --if-exists -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" "$POSTGRES_DB"'
     cat backups/postgres.sql | docker compose exec -T db \
       sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_DB"'
+    docker compose start web nginx
 
 Хранить резервные копии вне репозитория и отдельно от Docker volumes. Каталог
 backups/ исключён из Git.
