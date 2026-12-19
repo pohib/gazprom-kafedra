@@ -1,4 +1,5 @@
 from datetime import timedelta
+import json
 from io import BytesIO, StringIO
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ from django.utils import timezone
 from PIL import Image
 
 from .context_processors import site_stats
+from .csp import MAX_CSP_REPORT_BYTES
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
 from .validators import MAX_UPLOAD_SIZE, validate_uploaded_image
@@ -226,3 +228,109 @@ class UploadedImageValidationTests(TestCase):
             self.assertRaises(ValidationError),
         ):
             validate_uploaded_image(upload)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+)
+class CSPReportOnlyTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_report_only_header_is_disabled_by_default(self):
+        response = self.client.get("/healthz/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("Content-Security-Policy-Report-Only", response)
+        self.assertNotIn("Reporting-Endpoints", response)
+
+    @override_settings(CSP_REPORT_ONLY_ENABLED=True)
+    def test_report_only_policy_is_added_when_enabled(self):
+        response = self.client.get("/healthz/")
+
+        self.assertIn("Content-Security-Policy-Report-Only", response)
+        self.assertIn("script-src 'self'", response["Content-Security-Policy-Report-Only"])
+        self.assertIn("report-uri /csp-report/", response["Content-Security-Policy-Report-Only"])
+        self.assertEqual(
+            response["Reporting-Endpoints"],
+            'csp-endpoint="/csp-report/"',
+        )
+        self.assertNotIn("'unsafe-inline'", response["Content-Security-Policy-Report-Only"])
+
+    def test_legacy_report_logs_only_sanitized_origins(self):
+        report = {
+            "csp-report": {
+                "effective-directive": "script-src-elem",
+                "blocked-uri": "https://evil.example/private/script.js?token=secret",
+                "source-file": "https://gazprom.example/page?session=secret",
+                "disposition": "report",
+                "line-number": 42,
+            }
+        }
+
+        with self.assertLogs("core.csp", level="WARNING") as captured:
+            response = self.client.post(
+                reverse("csp-report"),
+                data=json.dumps(report),
+                content_type="application/csp-report",
+                REMOTE_ADDR="203.0.113.50",
+            )
+
+        self.assertEqual(response.status_code, 204)
+        log_line = captured.output[0]
+        self.assertIn("directive=script-src-elem", log_line)
+        self.assertIn("blocked_origin=https://evil.example", log_line)
+        self.assertIn("source_origin=https://gazprom.example", log_line)
+        self.assertNotIn("/private/script.js", log_line)
+        self.assertNotIn("token=secret", log_line)
+        self.assertNotIn("session=secret", log_line)
+        self.assertEqual(Visit.objects.count(), 0)
+
+    def test_reporting_api_array_is_accepted(self):
+        report = [
+            {
+                "type": "csp-violation",
+                "body": {
+                    "effectiveDirective": "img-src",
+                    "blockedURL": "https://images.example/path/image.png",
+                    "disposition": "report",
+                    "lineNumber": 7,
+                },
+            }
+        ]
+
+        with self.assertLogs("core.csp", level="WARNING") as captured:
+            response = self.client.post(
+                reverse("csp-report"),
+                data=json.dumps(report),
+                content_type="application/reports+json",
+            )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertIn("blocked_origin=https://images.example", captured.output[0])
+
+    def test_oversized_report_is_rejected(self):
+        response = self.client.generic(
+            "POST",
+            reverse("csp-report"),
+            data=b"x" * (MAX_CSP_REPORT_BYTES + 1),
+            content_type="application/csp-report",
+        )
+
+        self.assertEqual(response.status_code, 413)
+
+    def test_malformed_report_is_ignored_without_error(self):
+        response = self.client.generic(
+            "POST",
+            reverse("csp-report"),
+            data=b"not-json",
+            content_type="application/csp-report",
+        )
+
+        self.assertEqual(response.status_code, 204)
+
+    def test_report_endpoint_accepts_post_only(self):
+        response = self.client.get(reverse("csp-report"))
+
+        self.assertEqual(response.status_code, 405)

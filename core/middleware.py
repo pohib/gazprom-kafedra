@@ -17,7 +17,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
 
     def process_request(self, request):
         admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
-        exclude_paths = (admin_path, "/static/", "/media/", "/healthz/")
+        exclude_paths = (admin_path, "/static/", "/media/", "/healthz/", "/csp-report/")
         if any(request.path.startswith(ex) for ex in exclude_paths):
             return
 

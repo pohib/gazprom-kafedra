@@ -34,3 +34,14 @@ Safe rollout sequence:
 6. Only consider enforcement after violations are understood and the full UI has been tested.
 
 Do not deploy a strict or enforcing policy based only on the current static scan. Third-party fonts, CDNs, map providers, and embedded services can receive visitor network metadata when loaded.
+
+
+## CSP Report-Only collector
+
+A report-only middleware and collector are available behind the CSP_REPORT_ONLY_ENABLED environment flag, which defaults to false. When enabled, responses receive a Content-Security-Policy-Report-Only policy and a Reporting-Endpoints declaration; no enforcing Content-Security-Policy header is added.
+
+The initial policy intentionally omits inline-script/style allowances so the browser can report those migration targets without breaking the page. It allows the currently inventoried CDN and font origins, while external image and connection origins remain reportable. Yandex frames are allowed in the report-only policy, but their nested network requests still need review.
+
+The POST collector accepts legacy CSP reports and the Reporting API JSON format. It caps the request body at 16 KiB, accepts only JSON report content types, applies a global cache-backed rate limit, and logs only the directive and sanitized origins. It does not log full URLs, query strings, report samples, or visitor IP addresses. The report endpoint is excluded from unique-visit analytics.
+
+To begin collection, set CSP_REPORT_ONLY_ENABLED=true in a staging environment and restart the web service. Review the Django application logs while testing all public pages and the Yandex map. Keep enforcement disabled until reports are understood, inline code has been migrated, and browser regression checks remain green.
