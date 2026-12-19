@@ -20,10 +20,9 @@
 
 <div class="news-grid mb-10">
   {% for item in posts_extended %}
-    {% with post=item.post logo_choice=item.logo_choice %}
+    {% with post=item.post logo_choice=item.logo_choice img=item.card_image|default:post.images.first %}
       <article class="news-card cursor-pointer flex flex-col" role="button" tabindex="0" aria-label="Открыть новость: {{ post.title|escape }}" onclick="openModal({{ forloop.counter0 }})" onkeydown="if (event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); openModal({{ forloop.counter0 }}); }">
-        {% if post.images.first.safe_image_url %}
-          {% with img=post.images.first %}
+        {% if img and img.safe_image_url %}
             <div class="news-card-media">
               {% if '%' in img.safe_crop_position %}
                 <img src="{{ img.safe_image_url }}" 
@@ -37,7 +36,6 @@
                     style="object-position: {{ img.safe_crop_position|default:'center' }};">
               {% endif %}
             </div>
-          {% endwith %}
         {% else %}
           {% if logo_choice == 'blue' %}
             <div class="news-card-media news-card-placeholder">
@@ -45,7 +43,7 @@
                   alt="Gazprom Logo Blue"
                   class="news-card-placeholder-logo" />
             </div>
-          {% elif logo_choice == 'white' %}
+          {% else %}
             <div class="news-card-media news-card-placeholder news-card-placeholder-blue">
               <img src="{% static 'img/news/gazprom-placeholder-white.png' %}" 
                   alt="Gazprom Logo White"

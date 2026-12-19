@@ -104,6 +104,19 @@ def normalize_vk_post(post):
     }
 
 
+def _build_news_card_data(post):
+    safe_images = [
+        image for image in post.images.all()
+        if image.safe_image_url
+    ]
+    card_image = safe_images[0] if safe_images else None
+    return {
+        "post": post,
+        "card_image": card_image,
+        "logo_choice": None if card_image else random.choice(["blue", "white"]),
+    }
+
+
 def _get_fallback_news(news_count):
     news_qs = (
         News.objects.filter(is_published=True)
@@ -111,13 +124,7 @@ def _get_fallback_news(news_count):
         .prefetch_related("images")
         .order_by("-date")[:news_count]
     )
-    return [
-        {
-            "post": post,
-            "logo_choice": None if post.images.exists() else random.choice(["blue", "white"]),
-        }
-        for post in news_qs
-    ]
+    return [_build_news_card_data(post) for post in news_qs]
 
 
 def _render_fallback_news(request, news_count, cache_timeout=60):
@@ -217,13 +224,7 @@ def events(request):
         .prefetch_related("images")
         .order_by("-date")[:news_count]
     )
-    extended_posts = [
-        {
-            "post": post,
-            "logo_choice": None if post.images.exists() else random.choice(["blue", "white"]),
-        }
-        for post in news_to_display
-    ]
+    extended_posts = [_build_news_card_data(post) for post in news_to_display]
     cache.set("events_page_data_v3", extended_posts, 60 * 15)
     return render(request, "events.html", {"posts_extended": extended_posts})
 def events_calendar(request, year=None, month=None, day=None):

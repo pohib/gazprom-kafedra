@@ -81,7 +81,7 @@
                                     '{{ graduate.graduation_month|escapejs }}, {{ graduate.graduation_year }}', 
                                     '{{ graduate.specialization|escapejs }}', 
                                     '{{ graduate.description|escapejs }}', 
-                                    '{% if graduate.photo %}{{ graduate.photo.url }}{% endif %}',
+                                    '{% if graduate.photo %}{{ graduate.photo.url|escapejs }}{% endif %}',
                                     '{{ graduate.status|escapejs }}',
                                     '{{ graduate.vkr_theme|escapejs }}',
                                     '{{ graduate.scientific_supervisor|escapejs }}',

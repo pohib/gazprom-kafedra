@@ -12,7 +12,7 @@ from requests.exceptions import Timeout
 
 from .admin import NewsAdmin, NewsSettingsAdmin
 from .models import Event, News, NewsImage, NewsSettings, is_safe_image_url
-from .views import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
+from .views import MAX_NEWS_TITLE_LENGTH, _get_fallback_news, normalize_vk_post
 
 
 class NormalizeVkPostTests(SimpleTestCase):
@@ -167,6 +167,34 @@ class EventsViewTests(TestCase):
     def setUp(self):
         cache.clear()
         NewsSettings.objects.create(news_count=6)
+
+    @patch("news.views.random.choice", return_value="blue")
+    def test_news_cards_choose_first_safe_image_and_fall_back_for_invalid_images(self, choice):
+        with_images = News.objects.create(
+            source_id="legacy-images",
+            title="Новость с несколькими изображениями",
+            body="Тест",
+        )
+        NewsImage.objects.create(news=with_images, image_url="javascript:alert(1)")
+        safe_image = NewsImage.objects.create(
+            news=with_images,
+            image_url="https://cdn.example.test/safe.jpg",
+        )
+
+        invalid_only = News.objects.create(
+            source_id="invalid-images",
+            title="Новость с некорректными изображениями",
+            body="Тест",
+        )
+        NewsImage.objects.create(news=invalid_only, image_url="javascript:alert(2)")
+
+        cards = {item["post"].source_id: item for item in _get_fallback_news(6)}
+
+        self.assertEqual(cards["legacy-images"]["card_image"], safe_image)
+        self.assertIsNone(cards["legacy-images"]["logo_choice"])
+        self.assertIsNone(cards["invalid-images"]["card_image"])
+        self.assertEqual(cards["invalid-images"]["logo_choice"], "blue")
+        choice.assert_called_once()
 
     @patch("news.views.requests.get")
     def test_events_page_saves_original_posts_and_skips_reposts(self, get):
