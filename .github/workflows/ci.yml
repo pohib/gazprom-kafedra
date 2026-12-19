@@ -23,7 +23,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     env:
-      SECRET_KEY: ci-only-not-a-secret
+      SECRET_KEY: ci-only-not-a-secret-key-for-django-deployment-checks-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ
       DEBUG: "False"
       ALLOWED_HOSTS: localhost,127.0.0.1,testserver
       VK_ACCESS_TOKEN: ci-placeholder
@@ -39,6 +39,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Django system checks
         run: python manage.py check
+      - name: Django production security checks
+        run: python manage.py check --deploy
       - name: Migration consistency
         run: python manage.py makemigrations --check --dry-run
       - name: Unit and application tests
@@ -67,6 +69,10 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: python -m pip install --upgrade pip pip-audit
+      - name: Install and verify production dependencies
+        run: |
+          pip install -r requirements.txt
+          pip check
       - name: Audit production dependencies
         run: pip-audit -r requirements.txt
 
