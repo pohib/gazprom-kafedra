@@ -22,7 +22,7 @@ cd /srv/gazprom-kafedra
 sudo -u gazprom python3 -m venv .venv
 sudo -u gazprom .venv/bin/pip install --upgrade pip
 sudo -u gazprom .venv/bin/pip install -r requirements.txt
-sudo -u gazprom mkdir -p media staticfiles
+sudo -u gazprom mkdir -p media staticfiles geoip
 ```
 
 Создать `.env` с реальными значениями (не коммитить файл):
@@ -36,6 +36,11 @@ VK_ACCESS_TOKEN=your-vk-community-token
 VK_GROUP_ID=your-community-id
 VK_API_VERSION=5.131
 ```
+
+Если нужна геолокация посетителей, отдельно получите актуальную базу GeoLite2 City у MaxMind
+и разместите `GeoLite2-City.mmdb` в `geoip/`. Не добавляйте эту базу в Git: она крупная,
+обновляется отдельно и распространяется на условиях MaxMind. Без файла геолокация
+просто будет отображаться как «Не определено».
 
 Подготовить базу и статику:
 
