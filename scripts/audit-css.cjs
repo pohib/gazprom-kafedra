@@ -44,7 +44,7 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
         ".map-container .popover.map-popover.popover-top",
         "textarea",
         "textarea:focus",
-        ".news-card-image[data-crop-position=\\"bottom\\"]",
+        '.news-card-image[data-crop-position="bottom"]',
         ...Array.from(
             { length: 21 },
             (_, index) => '.news-card-image[data-crop-position="' + (index * 5) + '%"]'
