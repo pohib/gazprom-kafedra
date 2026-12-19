@@ -71,7 +71,7 @@ class UniqueVisitMiddlewareTests(TestCase):
     def test_health_check_requests_are_not_recorded(self):
         response = self.client.get("/healthz/", REMOTE_ADDR="203.0.113.15")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content, b"ok\\n")
+        self.assertEqual(response.content, b"ok\n")
         self.assertEqual(Visit.objects.count(), 0)
 
     @patch("core.middleware.get_location_from_ip")
