@@ -60,7 +60,7 @@ The Docker Compose `privacy-cleanup` service runs the anonymization command imme
 To run the cleanup manually:
 
 ```bash
-docker compose run --rm --no-deps --entrypoint "python" web manage.py anonymize_old_visits
+docker compose exec web python manage.py anonymize_old_visits
 ```
 
 The operation is idempotent and does not delete aggregate visit records.

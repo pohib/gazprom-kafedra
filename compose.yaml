@@ -67,7 +67,7 @@ services:
     command:
       - "while true; do python manage.py anonymize_old_visits || echo 'Visit anonymization failed; retrying in 24 hours.' >&2; sleep 86400; done"
     depends_on:
-      db:
+      web:
         condition: service_healthy
     restart: unless-stopped
     security_opt:

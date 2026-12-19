@@ -87,3 +87,7 @@ services:
         value: "false"
       - key: DB_CONN_MAX_AGE
         value: "60"
+      - key: RUN_STARTUP_MIGRATIONS
+        value: "false"
+      - key: RUN_STARTUP_CACHE_SETUP
+        value: "false"
