@@ -52,6 +52,7 @@ async function testRuntimeOriginInventory() {
     const baseOrigin = new URL(baseURL).origin;
     const pages = [
         { name: "home", path: "/", wait: 1500 },
+        { name: "plan", path: "/plan/", wait: 400 },
         { name: "partners", path: "/partners/", wait: 400 },
         { name: "events", path: "/events/", wait: 400 },
         { name: "calendar", path: "/events/calendar/", wait: 400 },
@@ -170,6 +171,22 @@ async function testPinnedAssets() {
     return { label: "pinned-assets-and-csp-report-only", status: "passed", assets: pinnedAssetUrls.length, reportCollector: 204 };
 }
 
+async function testPlanCourseModal() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
+    await page.locator(".course-item").first().click();
+    await page.locator("#modal").waitFor({ state: "visible" });
+    const link = page.locator("#course-material-link");
+    await check((await link.getAttribute("href")).startsWith("https://www.tyuiu.ru/"),
+        "Plan modal material link is missing its HTTPS destination");
+    await check((await link.getAttribute("rel")).includes("noopener"),
+        "Plan modal external link is missing noopener");
+    await page.screenshot({ path: outputDir + "/plan-course-modal.png", fullPage: false });
+    await context.close();
+    return { label: "plan-course-modal", status: "passed" };
+}
+
 async function testNewsModal(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
     const page = await context.newPage();
@@ -250,6 +267,7 @@ async function testGraduateModal(viewport, suffix) {
 try {
     const results = [];
     results.push(await testRuntimeOriginInventory());
+    results.push(await testPlanCourseModal());
     results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));

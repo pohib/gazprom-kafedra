@@ -9,7 +9,12 @@ A clean audit does not prove that runtime-generated requests are complete: Alpin
 | fonts.googleapis.com / fonts.gstatic.com | Montserrat stylesheet and font files | The stylesheet remains without SRI because its response is dynamically tailored. Consider self-hosting Montserrat to remove a third-party request and reduce visitor metadata exposure. SRI on the stylesheet would not pin the font files it imports. |
 | cdnjs.cloudflare.com | Font Awesome 6.0.0-beta3, animate.css 4.1.1, WOW.js 1.1.2, jQuery 3.6.0 | Exact pinned files now have SRI. CI recomputes SHA-384 from the HTTPS response and fails if the bytes no longer match the committed integrity value. |
 | cdn.jsdelivr.net | Tailwind CSS 2.2.19, Alpine.js 3.17.6 | Exact pinned files now have SRI and are checked in CI. Tailwind's browser CDN build is legacy and should be replaced with a generated local stylesheet. Alpine's standard build uses dynamic evaluation and complicates a strict CSP; assess the CSP-compatible build against all current expressions before changing it. |
-| yandex.ru | Embedded map on the homepage | Keep the map working; validate its full frame/network requirements in a real browser before narrowing CSP frame-src, img-src, or connect-src. |
+| yandex.ru | Embedded map document on the homepage | Keep the map working; its frame is loaded from this origin. |
+| maps.yastatic.net | Map scripts, stylesheets, and fetch requests | Observed by Chromium on the homepage; included in the report-only script/style/connect allowlist. |
+| mc.yandex.ru | Map-related script | Observed at runtime on the homepage; included in script-src. |
+| static-mon.yandex.net | Map monitoring fetch | Observed at runtime; included in connect-src. |
+| core-renderer-tiles.maps.yandex.ru | Map tile fetches | Observed at runtime; included in img-src and connect-src. |
+| mc.yandex.com | Map telemetry and image requests | Observed at runtime; included in img-src and connect-src. |
 
 ## SRI status
 
@@ -45,3 +50,10 @@ The initial policy intentionally omits inline-script/style allowances so the bro
 The POST collector accepts legacy CSP reports and the Reporting API JSON format. It caps the request body at 16 KiB, accepts only JSON report content types, applies a global cache-backed rate limit, and logs only the directive and sanitized origins. It does not log full URLs, query strings, report samples, or visitor IP addresses. The report endpoint is excluded from unique-visit analytics.
 
 To begin collection, set CSP_REPORT_ONLY_ENABLED=true in a staging environment and restart the web service. Review the Django application logs while testing all public pages and the Yandex map. Keep enforcement disabled until reports are understood, inline code has been migrated, and browser regression checks remain green.
+
+
+## Inline-content and XSS sink inventory
+
+The latest static template scan found 10 inline script blocks, 1 inline style block, 47 style attributes, 25 inline event-handler attributes (24 onclick and 1 onkeydown), and 78 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
+
+The plan modal's dynamic course-material link was changed from x-html string construction to a normal anchor with a bound href. The remaining x-html use in the plan is for hard-coded, reviewed skill-description strings containing strong markup. Graduate contact markup is built with Django format_html/format_html_join, and contact URLs are separately validated before links are rendered. The remaining innerHTML use for graduate contacts receives only that generated safe markup; skill tags are created with textContent/innerText.

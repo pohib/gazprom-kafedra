@@ -12,6 +12,11 @@ ALLOWED_HOSTS = {
     "fonts.googleapis.com",
     "fonts.gstatic.com",
     "yandex.ru",
+    "maps.yastatic.net",
+    "mc.yandex.ru",
+    "static-mon.yandex.net",
+    "core-renderer-tiles.maps.yandex.ru",
+    "mc.yandex.com",
 }
 RESOURCE_ATTRIBUTES = {
     "script": ("src",),

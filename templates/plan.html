@@ -60,7 +60,10 @@
             <img x-show="courseImage" :src="courseImage" alt="Course Image" class="mb-2 sm:mb-4 w-2/4 rounded-xl shadow-xl" />
             <p x-text="courseDescription"></p>
             <p><br></p>
-            <p x-html="coursePO"></p>
+            <p>
+                Ознакомиться с предметом, а также перечнем материалов можно
+                <a id="course-material-link" :href="coursePdfUrl" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">здесь</a>.
+            </p>
             <button @click="closeModal()" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded">Закрыть</button>
         </div>
     </div>
@@ -416,7 +419,7 @@ function curriculum() {
         isModalOpen: false,
         selectedCourse: '',
         courseDescription: '',
-        coursePO: '',
+        coursePdfUrl: '',
         courseImage: '',
         semesters: [
             {
@@ -633,10 +636,7 @@ function curriculum() {
         openModal(course) {
             this.selectedCourse = course.title;
             this.courseDescription = course.description;
-            this.coursePO = `
-                Ознакомиться с предметом, а также перечнем материалов можно
-                <a href="${course.pdfUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">здесь</a>.
-            `;
+            this.coursePdfUrl = course.pdfUrl;
             this.courseImage = course.image || '';
             this.isModalOpen = true;
             document.body.classList.add('modal-open');

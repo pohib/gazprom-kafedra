@@ -88,7 +88,7 @@
                                     '{{ graduate.key_skills|escapejs }}',
                                     '{{ graduate.achievements|escapejs }}',
                                     '{{ graduate.current_work_place|escapejs }}',
-                                    '{{ graduate.get_contacts_html|safe|escapejs }}'
+                                    '{{ graduate.get_contacts_html|escapejs }}'
                                 )">
                                 Подробнее
                             </button>
@@ -253,7 +253,7 @@
         const boxSkills = document.getElementById('boxSkills');
         if (skillsContainer && boxSkills) {
             if (isValid(skills)) {
-                skillsContainer.innerHTML = '';
+                skillsContainer.replaceChildren();
                 skills.split(',').forEach(s => {
                     const cleanSkill = s.trim();
                     if (cleanSkill) {
