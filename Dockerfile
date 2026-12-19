@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends gosu \
     && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system app \
@@ -26,7 +27,10 @@ RUN sed -i 's/\r$//' /app/docker/entrypoint.sh \
     && mkdir -p /app/staticfiles /app/media /app/geoip \
     && chown -R app:app /app
 
-USER app
+# Entrypoint can initialize Render's persistent media mount as root, then
+# drops privileges to the unprivileged app account. Compose overrides this
+# with user: app for the VPS deployment.
+USER root
 
 EXPOSE 8000
 
