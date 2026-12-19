@@ -33,11 +33,26 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
         }
     });
 
+    const reviewedSelectors = new Set([
+        ".arrow-down",
+        '#zoom-value[style*="scale(1)"]',
+        '#map-zoom-wrapper[style*="scale(2"] .map-marker:hover',
+        ".popover.map-popover.hiding",
+        "#map-zoom-wrapper .popover.map-popover.hiding",
+        "#map-zoom-wrapper.scale-marker .popover.map-popover.hiding",
+        ".map-container .popover.map-popover.popover-bottom",
+        ".map-container .popover.map-popover.popover-top",
+        "textarea",
+        "textarea:focus"
+    ]);
+
     let count = 0;
     for (const result of results) {
-        const rejected = result.rejected || [];
+        const rejected = (result.rejected || [])
+            .map((selector) => selector.trim())
+            .filter((selector) => !reviewedSelectors.has(selector));
         count += rejected.length;
-        console.log("\nPotentially unused selectors in " + result.file + ":");
+        console.log("\\nPotentially unused selectors in " + result.file + ":");
         if (rejected.length === 0) {
             console.log("  none");
             continue;
@@ -46,7 +61,16 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
             console.log("  " + selector);
         }
     }
-    console.log("\nPurgeCSS audit complete. " + count + " candidates require manual review; no CSS was modified.");
+
+    console.log(
+        "\\nPurgeCSS audit complete. " +
+        reviewedSelectors.size +
+        " dynamic or generic selectors are explicitly reviewed."
+    );
+    if (count > 0) {
+        console.error(count + " unreviewed potentially unused selectors found.");
+        process.exitCode = 1;
+    }
 })().catch((error) => {
     console.error(error);
     process.exitCode = 1;
