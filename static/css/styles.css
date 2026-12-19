@@ -1230,7 +1230,6 @@ html body #modal {
     letter-spacing: 0.3px;
     opacity: 0;
     transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    position: relative;
     overflow: visible;
 }
 
@@ -1423,7 +1422,6 @@ html body #modal {
     height: 12px;
     border-radius: 9999px;
     background: linear-gradient(90deg, rgba(59, 130, 246, 0.3) 0%, transparent 50%, rgba(59, 130, 246, 0.3) 100%);
-    border-radius: 9999px;
 }
 
 #map-zoom::-moz-range-thumb {
@@ -1434,7 +1432,6 @@ html body #modal {
     border: 3px solid rgba(255, 255, 255, 0.95);
     box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4), 0 2px 8px rgba(0, 0, 0, 0.1);
     cursor: grab !important;
-    border: none;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -2208,7 +2205,6 @@ html body #modal {
     overflow: hidden;
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid #eef2f6;
     animation: fadeInUp 0.8s ease-out;
     position: relative;
     border: 2px solid transparent;
@@ -2446,7 +2442,6 @@ html body #modal {
 .modal-photo-side {
     width: 45%;
     height: 100%;
-    position: relative;
     background: #f1f5f9;
     position: sticky;
     display: flex;

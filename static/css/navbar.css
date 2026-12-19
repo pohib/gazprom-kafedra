@@ -23,10 +23,6 @@ body > *:nth-child(2) {
     margin-top: 5rem;
 }
 
-.nav-menu:hover {
-    background-position: 100% 0;
-}
-
 .nav-item {
     position: relative;
     overflow: hidden;

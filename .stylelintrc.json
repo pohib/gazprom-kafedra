@@ -8,7 +8,6 @@
     "function-no-unknown": true,
     "media-feature-name-no-unknown": true,
     "no-empty-source": true,
-    "no-extra-semicolons": true,
     "property-no-unknown": true,
     "selector-pseudo-class-no-unknown": true,
     "selector-pseudo-element-no-unknown": true,
