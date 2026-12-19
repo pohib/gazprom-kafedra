@@ -319,6 +319,12 @@ async function testHomepageImagePreview() {
             element.classList.remove("wow");
             element.classList.add("animated");
         });
+        // WOW.js may leave an inline visibility:hidden style after its class is removed.
+        document.querySelectorAll(".mobile-gallery .wow, .mobile-gallery .wow *, .mobile-gallery [data-preview-image]")
+            .forEach(element => element.style.removeProperty("visibility"));
+        document.querySelectorAll(".mobile-gallery [data-preview-image]").forEach(element => {
+            element.style.removeProperty("visibility");
+        });
     });
     const previewTrigger = page.locator(".mobile-gallery [data-preview-image]").first();
     await previewTrigger.waitFor({ state: "visible" });
