@@ -17,7 +17,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
 
     def process_request(self, request):
         admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
-        exclude_paths = (admin_path, '/static/', '/media/')
+        exclude_paths = (admin_path, "/static/", "/media/")
         if any(request.path.startswith(ex) for ex in exclude_paths):
             return
 
@@ -26,7 +26,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
 
         recent_visit = Visit.objects.filter(
             ip_address=ip,
-            created_at__gte=now - self.CACHE_TIME
+            created_at__gte=now - self.CACHE_TIME,
         ).exists()
 
         if not recent_visit:
@@ -40,23 +40,23 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 city=city,
                 country=country,
                 session_key=session_key,
-                user_agent=request.META.get('HTTP_USER_AGENT', '')[:500]
+                user_agent=request.META.get("HTTP_USER_AGENT", "")[:500],
             )
         else:
             logger.debug("Repeat visit: %s", ip)
 
     def get_client_ip(self, request):
-        remote_addr = request.META.get('REMOTE_ADDR', '').strip()
+        remote_addr = request.META.get("REMOTE_ADDR", "").strip()
         try:
             peer_ip = ipaddress.ip_address(remote_addr)
         except ValueError:
-            return '0.0.0.0'
+            return "0.0.0.0"
 
-        # Nginx connects to Gunicorn over loopback and overwrites X-Forwarded-For.
-        # Ignore forwarded values from any other peer to prevent client spoofing.
-        if peer_ip.is_loopback:
-            forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR', '')
-            candidate = forwarded_for.split(',', 1)[0].strip()
+        # Only the configured reverse-proxy peers may supply X-Forwarded-For.
+        trusted_proxy_ips = set(getattr(settings, "TRUSTED_PROXY_IPS", ("127.0.0.1", "::1")))
+        if str(peer_ip) in trusted_proxy_ips:
+            forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+            candidate = forwarded_for.split(",", 1)[0].strip()
             if candidate:
                 try:
                     return str(ipaddress.ip_address(candidate))
@@ -64,4 +64,3 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                     pass
 
         return str(peer_ip)
-

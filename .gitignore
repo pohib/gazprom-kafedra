@@ -2,15 +2,14 @@
 *$py.class
 
 *.log
+*.sqlite3
 db.sqlite3
 geoip/*.mmdb
 staticfiles/
 .ruff_cache/
 .pytest_cache/
 *.pot
-*.pyc
 __pycache__/
-
 
 .env
 .env.*
@@ -22,9 +21,9 @@ env/
 .venv/
 
 .vscode/
-
 .idea/
 
 cache/
 static/robots.txt
 logs/
+backups/

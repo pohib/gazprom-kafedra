@@ -1,130 +1,138 @@
-# Развёртывание Gazprom Kafedra
+# Развёртывание Gazprom Kafedra через Docker Compose
 
-Инструкция для Linux-сервера с systemd, Gunicorn и Nginx. Приложение размещается в
-`/srv/gazprom-kafedra`, Gunicorn слушает только loopback-интерфейс
-`127.0.0.1:8000`.
+## Архитектура
 
-## 1. Подготовить приложение
+- nginx — отдельный контейнер reverse proxy, отдаёт static/media.
+- web — Django под Gunicorn, отдельный контейнер.
+- db — PostgreSQL 17, отдельный контейнер без опубликованного наружу порта.
+- Docker volumes — постоянное хранение PostgreSQL, media и static.
 
-Установить системные пакеты (Debian/Ubuntu):
+SQLite не является допустимой базой ни для production, ни для локального запуска.
+Django завершит запуск с понятной ошибкой, если PostgreSQL DATABASE_URL отсутствует
+или указывает на другую СУБД.
 
-```bash
-sudo apt update
-sudo apt install -y python3 python3-venv python3-pip nginx
-sudo useradd --system --create-home --home-dir /srv/gazprom-kafedra --shell /usr/sbin/nologin gazprom
-sudo install -d -o gazprom -g www-data /srv/gazprom-kafedra
-sudo install -d -o gazprom -g www-data /var/lib/gazprom-kafedra
-```
+## 1. Подготовка сервера
 
-Разместить код проекта в `/srv/gazprom-kafedra`, затем:
+Установить Docker Engine и Docker Compose plugin. Склонировать репозиторий:
 
-```bash
-cd /srv/gazprom-kafedra
-sudo -u gazprom python3 -m venv .venv
-sudo -u gazprom .venv/bin/pip install --upgrade pip
-sudo -u gazprom .venv/bin/pip install -r requirements.txt
-# Перенести существующую SQLite-базу из репозитория в постоянный каталог,
-# если это первый перенос. Не перезаписывать уже существующую рабочую БД.
-if [ -f db.sqlite3 ] && [ ! -f /var/lib/gazprom-kafedra/db.sqlite3 ]; then
-  sudo install -o gazprom -g www-data -m 0640 db.sqlite3 /var/lib/gazprom-kafedra/db.sqlite3
-fi
-sudo -u gazprom mkdir -p media staticfiles geoip
-```
+    git clone https://github.com/pohib/gazprom-kafedra.git
+    cd gazprom-kafedra
+    cp .env.example .env
 
-Создать `.env` с реальными значениями (не коммитить файл):
+Сгенерировать секреты:
 
-```dotenv
-SECRET_KEY=replace-with-a-long-random-secret
-DEBUG=False
-ALLOWED_HOSTS=example.com,www.example.com
-CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
-VK_ACCESS_TOKEN=your-vk-community-token
-VK_GROUP_ID=your-community-id
-VK_API_VERSION=5.131
-DATABASE_URL=sqlite:////var/lib/gazprom-kafedra/db.sqlite3
-```
+    python3 -c "import secrets; print(secrets.token_urlsafe(64))"
+    openssl rand -hex 32
 
-Если нужна геолокация посетителей, отдельно получите актуальную базу GeoLite2 City у MaxMind
-и разместите `GeoLite2-City.mmdb` в `geoip/`. Не добавляйте эту базу в Git: она крупная,
-обновляется отдельно и распространяется на условиях MaxMind. Без файла геолокация
-просто будет отображаться как «Не определено».
+Первое значение записать в DJANGO_SECRET_KEY, второе — в POSTGRES_PASSWORD.
+Не использовать один секрет для Django и PostgreSQL. Пароль PostgreSQL генерировать
+в hex-формате, чтобы его можно было безопасно включить в DATABASE_URL.
 
-Для существующего сервера перенесите базу до обновления кода: после удаления
-`db.sqlite3` из Git следующий `git pull` уберёт отслеживаемый файл из рабочей копии.
-Убедитесь, что актуальная база сохранена в `/var/lib/gazprom-kafedra/` и что
-`DATABASE_URL` указывает именно на неё. Сначала сделайте резервную копию.
+## 2. Настройка .env
 
-Подготовить базу и статику:
+Для production заполнить как минимум:
 
-```bash
-sudo -u gazprom .venv/bin/python manage.py migrate
-sudo -u gazprom .venv/bin/python manage.py collectstatic --noinput
-```
+    DJANGO_SECRET_KEY=<уникальный случайный ключ>
+    DJANGO_DEBUG=false
+    DJANGO_ALLOWED_HOSTS=example.com,www.example.com
+    DJANGO_CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
+    ADMIN_URL=<свой-путь-админки>/
+    POSTGRES_DB=gazprom_kafedra
+    POSTGRES_USER=gazprom_kafedra
+    POSTGRES_PASSWORD=<случайный hex-пароль>
+    VK_GROUP_ID=218299724
+    VK_ACCESS_TOKEN=<токен-сообщества>
+    VK_API_VERSION=5.131
+    SECURE_SSL_REDIRECT=true
+    SESSION_COOKIE_SECURE=true
+    CSRF_COOKIE_SECURE=true
+    HTTP_BIND=127.0.0.1
+    HTTP_PORT=8080
 
-## 2. Запустить Gunicorn через systemd
+Если VK API не используется, VK_ACCESS_TOKEN можно оставить пустым: сайт покажет
+новости, сохранённые в PostgreSQL. Не публиковать .env и не передавать его в Git.
 
-Создать `/etc/systemd/system/gazprom-kafedra.service`:
+## 3. Запуск
 
-```ini
-[Unit]
-Description=Gazprom Kafedra Django application
-After=network.target
+    docker compose config
+    docker compose up -d --build
+    docker compose ps
+    docker compose logs -f db web nginx
 
-[Service]
-Type=simple
-User=gazprom
-Group=www-data
-WorkingDirectory=/srv/gazprom-kafedra
-EnvironmentFile=/srv/gazprom-kafedra/.env
-ExecStart=/srv/gazprom-kafedra/.venv/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 --access-logfile - --error-logfile - myproject.wsgi:application
-Restart=on-failure
-RestartSec=5
+Контейнер web ждёт успешного healthcheck PostgreSQL, затем автоматически выполняет
+migrate, collectstatic и запускает Gunicorn. Nginx запускается после healthcheck
+web. Порты Gunicorn и PostgreSQL доступны только внутри Compose-сети.
 
-[Install]
-WantedBy=multi-user.target
-```
+По умолчанию Nginx опубликован на 127.0.0.1:8080. Это сделано намеренно: перед ним
+должен находиться TLS-терминатор (например, существующий внешний reverse proxy или
+туннель). Он должен передавать исходный Host, X-Forwarded-For и X-Forwarded-Proto.
+Контейнерный Nginx доверяет этим заголовкам только от Docker gateway 172.30.0.1,
+а Django — только от Nginx-контейнера 172.30.0.10.
+Если подсеть 172.30.0.0/24 уже занята на сервере, поменять её в compose.yaml,
+а также синхронно обновить адрес Nginx в TRUSTED_PROXY_IPS и trusted gateway в
+nginx/default.conf.
 
-Включить сервис:
+Для проверки приложения без внешнего TLS-терминатора временно установите
+SECURE_SSL_REDIRECT=false, SESSION_COOKIE_SECURE=false и CSRF_COOKIE_SECURE=false.
+Не оставлять такие значения на публичном production-сайте.
 
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now gazprom-kafedra
-sudo systemctl status gazprom-kafedra
-```
+Создать администратора:
 
-## 3. Подключить Nginx
+    docker compose exec web python manage.py createsuperuser
 
-Скопировать конфигурацию из репозитория:
+## 4. Однократный перенос старой SQLite-базы
 
-```bash
-sudo cp deploy/nginx/gazprom-kafedra.conf /etc/nginx/sites-available/gazprom-kafedra
-sudo ln -s /etc/nginx/sites-available/gazprom-kafedra /etc/nginx/sites-enabled/gazprom-kafedra
-sudo nginx -t
-sudo systemctl reload nginx
-```
+Если на действующем сервере ещё есть SQLite-база с реальными данными, сначала сделайте
+её резервную копию. До переключения на новую версию приложения выполните экспорт
+из старого рабочего окружения (где ещё доступна прежняя версия проекта и SQLite):
 
-В конфигурации при необходимости изменить `server_name` и пути к `staticfiles` и
-`media`. Для прямого публичного размещения включить HTTPS (например, Certbot с
-плагином Nginx). При TLS-терминации на Cloudflare или внешнем балансировщике он
-должен передавать `X-Forwarded-Proto: https`; конфигурация сохраняет этот заголовок
-для Django. По умолчанию Nginx принимает `X-Forwarded-Proto` только от loopback;
-если TLS завершается на внешнем балансировщике, добавьте его доверенные CIDR в блок
-`geo $trusted_proxy` конфигурации Nginx. Не разрешайте этот заголовок от произвольных
-клиентов. Заголовки Host и X-Forwarded-Host приложение получает от Nginx, а не
-напрямую от клиента. В production при `DEBUG=False` Django включает HTTPS redirect.
+    mkdir -p backups
+    python manage.py dumpdata --natural-foreign --natural-primary \
+      --exclude contenttypes --exclude auth.permission --exclude sessions \
+      --indent 2 > backups/legacy-data.json
 
-## 4. Обновление
+Скопируйте fixture в каталог backups/ нового checkout, затем запустите Compose:
 
-```bash
-cd /srv/gazprom-kafedra
-git pull --ff-only
-sudo -u gazprom .venv/bin/pip install -r requirements.txt
-sudo -u gazprom .venv/bin/python manage.py migrate
-sudo -u gazprom .venv/bin/python manage.py collectstatic --noinput
-sudo systemctl restart gazprom-kafedra
-sudo nginx -t && sudo systemctl reload nginx
-```
+    docker compose up -d --build
+    docker compose exec web python manage.py loaddata /backups/legacy-data.json
 
-Логи приложения: `journalctl -u gazprom-kafedra -f`.
-Логи Nginx: `/var/log/nginx/gazprom-kafedra.access.log` и
-`/var/log/nginx/gazprom-kafedra.error.log`.
+Миграции PostgreSQL выполняются entrypoint автоматически до запуска Gunicorn.
+Проверьте количество записей и вход в админку до переключения публичного трафика.
+Файлы из старого MEDIA_ROOT, которых нет в репозитории, также нужно перенести в
+volume media_data; не удаляйте старый каталог media до проверки изображений и
+загрузок на новом сайте. Существующие media-файлы, включённые в образ, копируются
+Docker в новый пустой volume при первом подключении.
+
+Если база уже была переведена на PostgreSQL, этот шаг пропустить.
+
+## 5. Обновление
+
+    git pull --ff-only
+    docker compose up -d --build
+    docker compose ps
+    docker compose logs --tail=100 web nginx
+
+Не выполнять docker compose down -v: это удаляет PostgreSQL и media volumes.
+
+## 6. Резервное копирование и восстановление
+
+Создать SQL backup:
+
+    mkdir -p backups
+    docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+      > "backups/postgres-$(date +%F-%H%M%S).sql"
+
+Восстановление в уже созданную базу (операция перезаписывает данные, предварительно
+сделать текущий backup):
+
+    cat backups/postgres.sql | docker compose exec -T db \
+      sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" "$POSTGRES_DB"'
+
+Хранить резервные копии вне репозитория и отдельно от Docker volumes. Каталог
+backups/ исключён из Git.
+
+## 7. GeoIP
+
+GeoLite2 City необязательна. При необходимости положить файл
+GeoLite2-City.mmdb в geoip/ на хосте. Каталог монтируется в web-контейнер
+только для чтения; сама база не включается в Git или Docker image.

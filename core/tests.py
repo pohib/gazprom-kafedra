@@ -46,6 +46,16 @@ class UniqueVisitMiddlewareTests(TestCase):
 
         self.assertEqual(self.middleware.get_client_ip(request), "198.51.100.99")
 
+    @override_settings(TRUSTED_PROXY_IPS=("172.30.0.10",))
+    def test_forwarded_ip_is_used_for_compose_nginx_proxy(self):
+        request = self.factory.get(
+            "/",
+            REMOTE_ADDR="172.30.0.10",
+            HTTP_X_FORWARDED_FOR="198.51.100.77",
+        )
+
+        self.assertEqual(self.middleware.get_client_ip(request), "198.51.100.77")
+
     def test_invalid_forwarded_ip_falls_back_to_proxy_peer(self):
         request = self.factory.get(
             "/",
