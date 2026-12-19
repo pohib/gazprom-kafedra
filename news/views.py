@@ -28,7 +28,7 @@ def normalize_vk_post(post):
         return None
 
     first_line = next((line.strip() for line in body.splitlines() if line.strip()), "")
-    title = re.split(r"(?<=[.!?])\\s+", first_line, maxsplit=1)[0].strip()
+    title = re.split(r"(?<=[.!?])\s+", first_line, maxsplit=1)[0].strip()
     if len(title) > MAX_NEWS_TITLE_LENGTH:
         title = title[: MAX_NEWS_TITLE_LENGTH - 1].rstrip() + "…"
 
