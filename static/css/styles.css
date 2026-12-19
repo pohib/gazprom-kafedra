@@ -3467,3 +3467,34 @@ body.graduate-modal-open::-webkit-scrollbar {
         right: 12px;
     }
 }
+
+
+/* Graduates dialog presentation and visibility without inline style attributes. */
+.u-hidden {
+    display: none !important;
+}
+
+.modal-photo-placeholder {
+    font-size: 3rem;
+    color: #0070c0;
+}
+
+.modal-meta {
+    color: #0070c0;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.modal-spec-text {
+    margin-top: 8px;
+    font-size: 1rem;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.modal-description {
+    line-height: 1.6;
+    color: #333;
+    white-space: pre-wrap;
+    margin-top: 10px;
+}

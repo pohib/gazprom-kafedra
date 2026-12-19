@@ -1,14 +1,14 @@
-function filterGraduates(year, trigger) {
+function setVisible(element, visible) {
+        if (element) element.classList.toggle('u-hidden', !visible);
+    }
+
+    function filterGraduates(year, trigger) {
         const cards = document.querySelectorAll('.graduate-card');
         const buttons = document.querySelectorAll('.filter-btn-1');
         buttons.forEach(btn => btn.classList.remove('active'));
         if (trigger) trigger.classList.add('active');
         cards.forEach(card => {
-            if (year === 'all' || card.dataset.year === year) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
-            }
+            setVisible(card, year === 'all' || card.dataset.year === year);
         });
     }
     document.querySelectorAll('.filter-btn-1[data-filter-year]').forEach(button => {
@@ -58,9 +58,9 @@ function filterGraduates(year, trigger) {
                     statusIcon,
                     document.createTextNode(` ${status}`)
                 );
-                statusEl.style.display = 'inline-flex';
+                setVisible(statusEl, true);
             } else {
-                statusEl.style.display = 'none';
+                setVisible(statusEl, false);
             }
         }
         const img = document.getElementById('modalPhoto');
@@ -68,11 +68,11 @@ function filterGraduates(year, trigger) {
         if (img && placeholder) {
             if (isValid(photo)) {
                 img.src = photo;
-                img.style.display = 'block';
-                placeholder.style.display = 'none';
+                setVisible(img, true);
+                setVisible(placeholder, false);
             } else {
-                img.style.display = 'none';
-                placeholder.style.display = 'flex';
+                setVisible(img, false);
+                setVisible(placeholder, true);
             }
         }
         const setField = (id, value, boxId, isHTML = false) => {
@@ -85,9 +85,9 @@ function filterGraduates(year, trigger) {
                     } else {
                         field.innerText = value;
                     }
-                    box.style.display = 'block';
+                    setVisible(box, true);
                 } else {
-                    box.style.display = 'none';
+                    setVisible(box, false);
                 }
             }
         };
@@ -110,9 +110,9 @@ function filterGraduates(year, trigger) {
                         skillsContainer.appendChild(span);
                     }
                 });
-                boxSkills.style.display = 'block';
+                setVisible(boxSkills, true);
             } else {
-                boxSkills.style.display = 'none';
+                setVisible(boxSkills, false);
             }
         }
         modal.classList.add('active');
