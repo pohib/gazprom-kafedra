@@ -18,6 +18,7 @@ Django завершит запуск с понятной ошибкой, есл�
     git clone https://github.com/pohib/gazprom-kafedra.git
     cd gazprom-kafedra
     cp .env.example .env
+    mkdir -p geoip backups
 
 Сгенерировать секреты:
 
@@ -101,7 +102,10 @@ SECURE_SSL_REDIRECT=false, SESSION_COOKIE_SECURE=false и CSRF_COOKIE_SECURE=fal
 Файлы из старого MEDIA_ROOT, которых нет в репозитории, также нужно перенести в
 volume media_data; не удаляйте старый каталог media до проверки изображений и
 загрузок на новом сайте. Существующие media-файлы, включённые в образ, копируются
-Docker в новый пустой volume при первом подключении.
+Docker в новый пустой volume при первом подключении. Дополнительные старые файлы
+можно скопировать после запуска web:
+
+    docker compose cp /path/to/old-media/. web:/app/media/
 
 Если база уже была переведена на PostgreSQL, этот шаг пропустить.
 
