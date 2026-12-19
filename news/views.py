@@ -13,8 +13,8 @@ from django.utils import timezone
 
 from .models import Event, News, NewsImage, NewsSettings
 
-VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', 'default_value_if_missing')
-VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
+VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', '').strip()
+VK_GROUP_ID = os.getenv('VK_GROUP_ID', '').strip()
 VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
 
 MAX_NEWS_TITLE_LENGTH = 180
@@ -63,6 +63,21 @@ def normalize_vk_post(post):
         "images": images,
     }
 
+
+def _get_fallback_news(news_count):
+    news_qs = (
+        News.objects.filter(is_published=True)
+        .exclude(source_id__regex=r"^-?\\d+_-?\\d+$")
+        .order_by("-date")[:news_count]
+    )
+    return [
+        {
+            "post": post,
+            "logo_choice": None if post.images.exists() else random.choice(["blue", "white"]),
+        }
+        for post in news_qs
+    ]
+
 def events(request):
     cached_data = cache.get("events_page_data_v3")
     if cached_data is not None:
@@ -70,6 +85,13 @@ def events(request):
 
     settings = NewsSettings.objects.first()
     news_count = max(1, settings.news_count if settings else 6)
+    if not VK_ACCESS_TOKEN or not VK_GROUP_ID:
+        return render(
+            request,
+            "events.html",
+            {"posts_extended": _get_fallback_news(news_count)},
+        )
+
     url = "https://api.vk.com/method/wall.get"
     params = {
         "owner_id": f"-{VK_GROUP_ID}",
@@ -91,12 +113,11 @@ def events(request):
         ):
             raise ValueError("VK API returned an empty or invalid wall response")
     except (requests.RequestException, ValueError):
-        news_qs = News.objects.filter(is_published=True).exclude(source_id__regex=r"^-?\d+_-?\d+$").order_by("-date")[:news_count]
-        extended_posts = [
-            {"post": post, "logo_choice": None if post.images.exists() else random.choice(["blue", "white"])}
-            for post in news_qs
-        ]
-        return render(request, "events.html", {"posts_extended": extended_posts})
+        return render(
+            request,
+            "events.html",
+            {"posts_extended": _get_fallback_news(news_count)},
+        )
 
 
     for raw_post in payload["response"]["items"]:
