@@ -29,7 +29,7 @@ class NewsImageInline(admin.TabularInline):
 
 @admin.register(News)
 class NewsAdmin(admin.ModelAdmin):
-    list_display = ('title', 'date', 'is_published', 'is_title_edited', 'is_body_edited')
+    list_display = ('title', 'date', 'is_published', 'is_title_edited', 'is_body_edited', 'is_images_edited')
     list_filter = ('is_published', 'date')
     search_fields = ('title', 'body')
     ordering = ('-date',)
