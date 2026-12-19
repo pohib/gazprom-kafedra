@@ -1,6 +1,6 @@
+import datetime
 import ipaddress
 import logging
-from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 class UniqueVisitMiddleware(MiddlewareMixin):
-    CACHE_TIME = timedelta(minutes=30)
+    CACHE_TIME = datetime.timedelta(minutes=30)
 
     def process_request(self, request):
         admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
