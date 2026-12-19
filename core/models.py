@@ -1,7 +1,7 @@
 from django.db import models
 from django.utils import timezone
 class Visit(models.Model):
-    ip_address = models.GenericIPAddressField(verbose_name='IP адрес')
+    ip_address = models.GenericIPAddressField(blank=True, null=True, verbose_name='IP адрес')
     city = models.CharField(max_length=100, blank=True, null=True, default='Не определено', verbose_name='Город')
     country = models.CharField(max_length=100, blank=True, null=True, default='Не определено', verbose_name='Страна')
     session_key = models.CharField(max_length=40, blank=True, null=True, verbose_name='Ключ сессии')

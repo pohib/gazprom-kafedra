@@ -1,10 +1,14 @@
+from datetime import timedelta
+from io import StringIO
 from unittest.mock import patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.cache import cache
+from django.core.management import call_command
 from django.template.loader import get_template
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .context_processors import site_stats
 from .middleware import UniqueVisitMiddleware
@@ -131,3 +135,48 @@ class SiteStatsCacheTests(TestCase):
         cache.clear()
         refreshed = site_stats(RequestFactory().get("/"))
         self.assertEqual(refreshed["admin_total_visits"], 2)
+
+
+
+class VisitPrivacyRetentionTests(TestCase):
+    def test_old_visit_identifiers_are_anonymized_after_seven_days(self):
+        expired = Visit.objects.create(
+            ip_address="203.0.113.30",
+            user_agent="Old browser",
+        )
+        recent = Visit.objects.create(
+            ip_address="203.0.113.31",
+            user_agent="Recent browser",
+        )
+        Visit.objects.filter(pk=expired.pk).update(
+            created_at=timezone.now() - timedelta(days=8)
+        )
+        Visit.objects.filter(pk=recent.pk).update(
+            created_at=timezone.now() - timedelta(days=6)
+        )
+
+        output = StringIO()
+        call_command("anonymize_old_visits", stdout=output)
+
+        expired.refresh_from_db()
+        recent.refresh_from_db()
+        self.assertIsNone(expired.ip_address)
+        self.assertEqual(expired.user_agent, "")
+        self.assertIsNone(expired.session_key)
+        self.assertEqual(recent.ip_address, "203.0.113.31")
+        self.assertEqual(recent.user_agent, "Recent browser")
+        self.assertEqual(Visit.objects.count(), 2)
+        self.assertIn("1", output.getvalue())
+
+    def test_visit_anonymization_is_idempotent(self):
+        visit = Visit.objects.create(ip_address="203.0.113.32", user_agent="Old")
+        Visit.objects.filter(pk=visit.pk).update(
+            created_at=timezone.now() - timedelta(days=9)
+        )
+
+        call_command("anonymize_old_visits", stdout=StringIO())
+        call_command("anonymize_old_visits", stdout=StringIO())
+
+        visit.refresh_from_db()
+        self.assertIsNone(visit.ip_address)
+        self.assertEqual(visit.user_agent, "")

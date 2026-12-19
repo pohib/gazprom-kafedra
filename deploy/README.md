@@ -46,3 +46,21 @@ Compose Nginx binds to localhost port 8080 by default. Keep the existing TLS rev
 ## Render
 
 See [Render deployment](RENDER.md). Render uses managed PostgreSQL, WhiteNoise, a persistent media disk, and Django's opt-in media endpoint; the VPS Compose topology is unchanged.
+
+
+## Visitor privacy retention
+
+Visitor records remain available for aggregate visit counters, but identifying fields are automatically anonymized after seven days:
+- IP address is set to NULL.
+- User-Agent and session key are cleared.
+- The visit row, timestamp, city and country remain for aggregate statistics.
+
+The Docker Compose `privacy-cleanup` service runs the anonymization command immediately at startup and every 24 hours thereafter. On Render, the `gazprom-kafedra-privacy-cleanup` Cron Job runs daily at 03:00 UTC. Both use the same PostgreSQL database as the web service.
+
+To run the cleanup manually:
+
+```bash
+docker compose run --rm --no-deps --entrypoint "python" web manage.py anonymize_old_visits
+```
+
+The operation is idempotent and does not delete aggregate visit records.
