@@ -90,7 +90,11 @@ sudo systemctl reload nginx
 `media`. Для прямого публичного размещения включить HTTPS (например, Certbot с
 плагином Nginx). При TLS-терминации на Cloudflare или внешнем балансировщике он
 должен передавать `X-Forwarded-Proto: https`; конфигурация сохраняет этот заголовок
-для Django. В production при `DEBUG=False` Django включает HTTPS redirect.
+для Django. По умолчанию Nginx принимает `X-Forwarded-Proto` только от loopback;
+если TLS завершается на внешнем балансировщике, добавьте его доверенные CIDR в блок
+`geo $trusted_proxy` конфигурации Nginx. Не разрешайте этот заголовок от произвольных
+клиентов. Заголовки Host и X-Forwarded-Host приложение получает от Nginx, а не
+напрямую от клиента. В production при `DEBUG=False` Django включает HTTPS redirect.
 
 ## 4. Обновление
 
