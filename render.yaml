@@ -57,8 +57,6 @@ services:
         value: "false"
       - key: RUN_STARTUP_CACHE_SETUP
         value: "false"
-      - key: RUN_COLLECTSTATIC
-        value: "false"
       - key: VK_GROUP_ID
         value: "218299724"
       - key: VK_API_VERSION

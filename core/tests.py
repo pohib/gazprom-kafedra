@@ -16,7 +16,7 @@ from PIL import Image
 from .context_processors import site_stats
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
-from .validators import MAX_IMAGE_PIXELS, MAX_UPLOAD_SIZE, validate_uploaded_image
+from .validators import MAX_UPLOAD_SIZE, validate_uploaded_image
 
 
 class UniqueVisitMiddlewareTests(TestCase):
@@ -221,6 +221,8 @@ class UploadedImageValidationTests(TestCase):
 
     def test_image_with_too_many_pixels_is_rejected(self):
         upload = self.make_png(size=(3, 2))
-        with patch("core.validators.MAX_IMAGE_PIXELS", 5):
-            with self.assertRaises(ValidationError):
-                validate_uploaded_image(upload)
+        with (
+            patch("core.validators.MAX_IMAGE_PIXELS", 5),
+            self.assertRaises(ValidationError),
+        ):
+            validate_uploaded_image(upload)
