@@ -4,8 +4,6 @@ from django.utils.html import format_html
 
 from .models import Event, News, NewsImage, NewsSettings
 
-
-
 EVENTS_PAGE_CACHE_KEY = 'events_page_data_v3'
 
 
