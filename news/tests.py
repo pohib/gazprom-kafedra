@@ -181,6 +181,7 @@ class EventsViewTests(TestCase):
         get_template("event_detail.html")
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class NewsAdminCacheTests(TestCase):
     def setUp(self):
         cache.clear()
