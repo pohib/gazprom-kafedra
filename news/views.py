@@ -1,4 +1,5 @@
 import os
+import logging
 import random
 import re
 from calendar import monthrange
@@ -17,6 +18,8 @@ from .models import Event, News, NewsImage, NewsSettings
 VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', '').strip()
 VK_GROUP_ID = os.getenv('VK_GROUP_ID', '').strip()
 VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
+
+logger = logging.getLogger(__name__)
 
 MAX_NEWS_TITLE_LENGTH = 180
 
@@ -79,6 +82,13 @@ def _get_fallback_news(news_count):
         for post in news_qs
     ]
 
+
+def _render_fallback_news(request, news_count, cache_timeout=60):
+    fallback_data = _get_fallback_news(news_count)
+    cache.set("events_page_data_v3", fallback_data, cache_timeout)
+    return render(request, "events.html", {"posts_extended": fallback_data})
+
+
 def events(request):
     cached_data = cache.get("events_page_data_v3")
     if cached_data is not None:
@@ -87,11 +97,7 @@ def events(request):
     settings = NewsSettings.objects.first()
     news_count = max(1, settings.news_count if settings else 6)
     if not VK_ACCESS_TOKEN or not VK_GROUP_ID:
-        return render(
-            request,
-            "events.html",
-            {"posts_extended": _get_fallback_news(news_count)},
-        )
+        return _render_fallback_news(request, news_count, cache_timeout=900)
 
     url = "https://api.vk.com/method/wall.get"
     params = {
@@ -114,11 +120,9 @@ def events(request):
         ):
             raise ValueError("VK API returned an empty or invalid wall response")
     except (requests.RequestException, ValueError):
-        return render(
-            request,
-            "events.html",
-            {"posts_extended": _get_fallback_news(news_count)},
-        )
+        # A failed upstream request must not be repeated by every anonymous page view.
+        logger.warning("VK wall request failed; serving stored news.")
+        return _render_fallback_news(request, news_count, cache_timeout=60)
 
 
     for raw_post in payload["response"]["items"]:
