@@ -19,7 +19,6 @@ class UniqueVisitMiddleware(MiddlewareMixin):
             return
 
         ip = self.get_client_ip(request)
-        session_key = request.session.session_key
         now = timezone.now()
 
         recent_visit = Visit.objects.filter(
@@ -27,7 +26,10 @@ class UniqueVisitMiddleware(MiddlewareMixin):
             created_at__gte=now - self.CACHE_TIME
         ).exists()
 
-        if not recent_visit and session_key:
+        if not recent_visit:
+            if not request.session.session_key:
+                request.session.create()
+            session_key = request.session.session_key
             city, country = get_location_from_ip(ip)
             logger.info(f"👤 Новый посетитель: {ip} → {city}, {country}")
             Visit.objects.create(
