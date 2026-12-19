@@ -25,14 +25,13 @@ def generate(mode: str, target: Path) -> None:
         shutil.copyfile(TEMPLATE, target)
 
     original = target.read_text(encoding="utf-8")
-    lines = original.splitlines()
     values = {
         "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
         "POSTGRES_PASSWORD": secrets.token_hex(32),
     }
-    found = set()
     output = []
-    for line in lines:
+    found = set()
+    for line in original.splitlines():
         match = re.match(r"^([A-Z][A-Z0-9_]*)=(.*)$", line)
         if match and match.group(1) in PLACEHOLDERS:
             key, current = match.groups()
@@ -54,12 +53,14 @@ def generate(mode: str, target: Path) -> None:
             "SESSION_COOKIE_SECURE": "false",
             "CSRF_COOKIE_SECURE": "false",
         }
-        output = [
-            re.sub(rf"^{re.escape(key)}=.*$", f"{key}={value}", line)
-            if line.startswith(f"{key}=") else line
-            for line in output
-            for key, value in [next(((k, v) for k, v in defaults.items() if line.startswith(k + "=")), ("", ""))]
-        ]
+        for key, value in defaults.items():
+            pattern = re.compile(rf"^{re.escape(key)}=.*$", re.MULTILINE)
+            output_text = "\n".join(output)
+            if pattern.search(output_text):
+                output = [
+                    pattern.sub(f"{key}={value}", line) if line.startswith(f"{key}=") else line
+                    for line in output
+                ]
 
     rendered = "\n".join(output).rstrip() + "\n"
     if rendered != original:

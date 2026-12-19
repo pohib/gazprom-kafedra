@@ -131,23 +131,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff
-      - name: Lint changed Python modules
-        run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py
-      - name: Validate YAML
+      - run: pip install ruff yamllint
+      - name: Lint Python modules
+        run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py
+      - name: Validate deployment scripts
         run: |
-          python -m pip install yamllint
-          yamllint -d relaxed .github/workflows/ci.yml compose.yaml
+          bash -n scripts/dev.sh scripts/deploy-vps.sh
+          python -m py_compile scripts/generate-secrets.py
+          tmp_env="$(mktemp)"
+          rm "$tmp_env"
+          python scripts/generate-secrets.py --mode dev --env-file "$tmp_env"
+          grep -q '^DJANGO_DEBUG=true$' "$tmp_env"
+          grep -Eq '^DJANGO_SECRET_KEY=.{50,}$' "$tmp_env"
+          grep -Eq '^POSTGRES_PASSWORD=[0-9a-f]{64}$' "$tmp_env"
+          rm -f "$tmp_env"
+      - name: Validate YAML
+        run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml
 
   container:
     name: Docker Compose and Nginx
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare Compose environment
-        run: cp .env.example .env
-      - name: Validate Compose configuration
+      - name: Prepare Compose environments
+        run: |
+          cp .env.example .env
+          cp .env.example .env.dev
+      - name: Validate production Compose configuration
         run: docker compose config --quiet
+      - name: Validate development Compose configuration
+        run: docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
       - name: Build Django image
         run: docker compose build web
       - name: Validate Nginx configuration
