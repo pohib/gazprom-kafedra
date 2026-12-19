@@ -145,6 +145,34 @@ class EventsViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(News.objects.filter(pk=existing.pk).exists())
 
+
+    @patch("news.views.requests.get")
+    def test_legacy_repost_rows_are_not_shown(self, get):
+        News.objects.create(
+            source_id="wall_legacy_original",
+            title="Старый репост",
+            body="Не показывать",
+        )
+        News.objects.create(
+            source_id="505",
+            title="Обычная новость",
+            body="Показывать",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {"items": [{"id": 606, "text": "Новая новость"}]}
+        }
+        get.return_value = api_response
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        displayed_ids = {
+            item["post"].source_id for item in response.context["posts_extended"]
+        }
+        self.assertIn("505", displayed_ids)
+        self.assertNotIn("wall_legacy_original", displayed_ids)
+
     def test_event_templates_compile(self):
         get_template("events.html")
         get_template("event_detail.html")
