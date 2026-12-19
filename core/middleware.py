@@ -13,7 +13,8 @@ class UniqueVisitMiddleware(MiddlewareMixin):
     CACHE_TIME = timedelta(minutes=30)
 
     def process_request(self, request):
-        exclude_paths = [settings.ADMIN_URL, '/static/', '/media/']
+        admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
+        exclude_paths = (admin_path, '/static/', '/media/')
         if any(request.path.startswith(ex) for ex in exclude_paths):
             return
 
@@ -48,7 +49,8 @@ class UniqueVisitMiddleware(MiddlewareMixin):
         return ip.strip()
 class BlockBotsInAdminMiddleware(MiddlewareMixin):
     def process_request(self, request):
-        if request.path.startswith(settings.ADMIN_URL or '/admin/'):
+        admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
+        if request.path.startswith(admin_path):
             user_agent = request.META.get('HTTP_USER_AGENT', '').lower()
             bot_patterns = ['googlebot', 'bingbot', 'yandexbot', 'slurp']
             if any(bot in user_agent for bot in bot_patterns):
