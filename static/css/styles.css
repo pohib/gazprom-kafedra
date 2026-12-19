@@ -3142,3 +3142,16 @@ footer a:hover {
         transition-duration: .01ms !important;
     }
 }
+
+
+.news-page-title {
+    color: #FFFFFF !important;
+    background: linear-gradient(110deg, #003F7D, #0072CE) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 30px rgba(0, 63, 125, .18) !important;
+}
+
+#modal-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
