@@ -33,8 +33,13 @@ def events(request):
         response = requests.get(url, params=params, timeout=10)
         response.raise_for_status()
         payload = response.json()
-        if "response" not in payload:
-            raise ValueError("VK API returned an error payload")
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(payload.get("response"), dict)
+            or not isinstance(payload["response"].get("items"), list)
+            or not payload["response"]["items"]
+        ):
+            raise ValueError("VK API returned an empty or invalid wall response")
     except (requests.RequestException, ValueError):
         news_qs = News.objects.filter(is_published=True).exclude(source_id__contains="_").order_by("-date")[:news_count]
         extended_posts = [
@@ -46,7 +51,7 @@ def events(request):
     from .vk import normalize_vk_post
 
     vk_ids = set()
-    for raw_post in payload["response"].get("items", []):
+    for raw_post in payload["response"]["items"]:
         post = normalize_vk_post(raw_post)
         if post is None:
             continue
