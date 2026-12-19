@@ -54,7 +54,7 @@ To begin collection, set CSP_REPORT_ONLY_ENABLED=true in a staging environment a
 
 ## Inline-content and XSS sink inventory
 
-The latest static template scan found 0 executable inline script blocks, 1 inline style block, 47 style attributes, 15 inline event-handler attributes (14 onclick and 1 onkeydown), and 77 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
+The latest static template scan found 0 executable inline script blocks, 1 inline style block, 47 style attributes, 0 inline event-handler attributes, and 77 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
 
 Shared WOW/scroll initialization and the achievements, enrollment, partners, homepage, graduates, plan, and calendar scripts were moved into same-origin static JavaScript. Graduate year filters now use data attributes and delegated listeners instead of inline onclick handlers. The plan modal's dynamic course-material link was changed from x-html string construction to a normal anchor with a bound href. The remaining x-html use in the plan is for hard-coded, reviewed skill-description strings containing strong markup. Graduate contact markup is built with Django format_html/format_html_join, and contact URLs are separately validated before links are rendered. The remaining innerHTML use for graduate contacts receives only that generated safe markup; skill tags are created with textContent/innerText.
 
@@ -62,3 +62,6 @@ Shared WOW/scroll initialization and the achievements, enrollment, partners, hom
 The news/events template now serializes modal data through Django's json_script filter and loads behavior from same-origin static JavaScript. The JSON data block is non-executable and is tracked separately by the asset auditor.
 
 The news cards, article close control, and full-screen image viewer now use listeners registered by `static/js/events.js`; the events template no longer contains inline event-handler attributes.
+
+
+The events calendar, graduate detail dialogs, and homepage schema image preview now use same-origin JavaScript event listeners and data attributes. Graduate details are carried in HTML-escaped data attributes rather than interpolated into executable JavaScript. Overlay handlers close only when the backdrop itself is clicked, so clicks inside dialog content do not need inline propagation-stopping code.

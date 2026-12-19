@@ -75,21 +75,19 @@
                             </div>
                             {% endif %}
                             <button type="button" class="read-more-link" aria-haspopup="dialog" aria-controls="graduateModal"
-                                onclick="openModal(
-                                    '{{ graduate.full_name|escapejs }}', 
-                                    '{{ graduate.group|escapejs }}', 
-                                    '{{ graduate.graduation_month|escapejs }}, {{ graduate.graduation_year }}', 
-                                    '{{ graduate.specialization|escapejs }}', 
-                                    '{{ graduate.description|escapejs }}', 
-                                    '{% if graduate.photo %}{{ graduate.photo.url|escapejs }}{% endif %}',
-                                    '{{ graduate.status|escapejs }}',
-                                    '{{ graduate.vkr_theme|escapejs }}',
-                                    '{{ graduate.scientific_supervisor|escapejs }}',
-                                    '{{ graduate.key_skills|escapejs }}',
-                                    '{{ graduate.achievements|escapejs }}',
-                                    '{{ graduate.current_work_place|escapejs }}',
-                                    '{{ graduate.get_contacts_html|escapejs }}'
-                                )">
+                                data-graduate-name="{{ graduate.full_name }}"
+                                data-graduate-group="{{ graduate.group }}"
+                                data-graduate-year="{{ graduate.graduation_month }}, {{ graduate.graduation_year }}"
+                                data-graduate-specialization="{{ graduate.specialization }}"
+                                data-graduate-description="{{ graduate.description }}"
+                                data-graduate-photo="{% if graduate.photo %}{{ graduate.photo.url }}{% endif %}"
+                                data-graduate-status="{{ graduate.status }}"
+                                data-graduate-vkr="{{ graduate.vkr_theme }}"
+                                data-graduate-supervisor="{{ graduate.scientific_supervisor }}"
+                                data-graduate-skills="{{ graduate.key_skills }}"
+                                data-graduate-achievements="{{ graduate.achievements }}"
+                                data-graduate-work="{{ graduate.current_work_place }}"
+                                data-graduate-contacts="{{ graduate.get_contacts_html|escape }}">
                                 Подробнее
                             </button>
                         </div>
@@ -107,9 +105,9 @@
             {% endif %}
         </div>
     </div>
-    <div id="graduateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName" onclick="closeModal()">
-        <div class="modal-content-2 wider-modal" onclick="event.stopPropagation()">
-            <button type="button" class="modal-close" aria-label="Закрыть карточку выпускника" onclick="closeModal()">&times;</button>
+    <div id="graduateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName">
+        <div class="modal-content-2 wider-modal">
+            <button type="button" class="modal-close" aria-label="Закрыть карточку выпускника" data-graduate-action="close">&times;</button>
             
             <div class="modal-scrollable-container">
                 

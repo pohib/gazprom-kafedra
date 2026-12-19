@@ -42,7 +42,7 @@
             <div class="calendar-visual mx-auto mb-20">
                 <div class="calendar-nav">
                     {% if current_year > years.0 %}
-                    <button class="calendar-nav-btn" onclick="changeYear(-1)">‹ {{ current_year|add:"-1" }}</button>
+                    <button class="calendar-nav-btn" data-calendar-action="change-year" data-direction="-1">‹ {{ current_year|add:"-1" }}</button>
                     {% else %}
                     <button class="calendar-nav-btn opacity-0 cursor-default" disabled>‹</button>
                     {% endif %}
@@ -52,7 +52,7 @@
                     </div>
 
                     {% if current_year < years|last %}
-                    <button class="calendar-nav-btn" onclick="changeYear(1)">{{ current_year|add:"1" }} ›</button>
+                    <button class="calendar-nav-btn" data-calendar-action="change-year" data-direction="1">{{ current_year|add:"1" }} ›</button>
                     {% else %}
                     <button class="calendar-nav-btn opacity-0 cursor-default" disabled>›</button>
                     {% endif %}
@@ -64,7 +64,7 @@
                     <button class="month-btn 
                         {% if month_num == selected_month %}active{% endif %}
                         {% if month_num in months_with_events %}has-events{% endif %}" 
-                        onclick="selectMonth({{ month_num }})">
+                        data-calendar-action="select-month" data-month="{{ month_num }}">
                         {{ month_num|get_month_name }}
                         {% if month_num in months_with_events %}
                         <span class="event-indicator"></span>
@@ -90,7 +90,7 @@
                             {% if day_num in days_with_events_count %}has-events{% endif %}
                             {% if day_num == selected_day %}active{% endif %}
                             {% if day_num == now.day and selected_year == now.year and selected_month == now.month %}today{% endif %}"
-                            onclick="selectDay({{ day_num }})">
+                            data-calendar-action="select-day" data-day="{{ day_num }}">
                             <span class="day-number">{{ day_num }}</span>
                             {% if day_num in days_with_events_count %}
                             <div class="event-badge">{{ days_with_events_count|get_item:day_num }}</div>
@@ -103,7 +103,7 @@
                 <div class="flex justify-center mt-8 mb-8">
                     <button type="button"
                             class="filter-btn px-8 py-3 rounded-2xl text-white font-bold shadow-2xl"
-                            onclick="resetCalendar()">
+                            data-calendar-action="reset">
                         Сбросить фильтры
                     </button>
                 </div>

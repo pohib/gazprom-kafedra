@@ -91,6 +91,8 @@ async function testRuntimeOriginInventory() {
                 + " (HTTP " + (response ? response.status() : "no response") + ")",
         );
         await page.waitForTimeout(item.wait);
+        const inlineHandlers = await page.locator("[onclick], [onkeydown], [onkeyup], [onchange], [onsubmit]").count();
+        await check(inlineHandlers === 0, item.name + ": inline event handlers remain in rendered page");
         if (item.name === "calendar") {
             await page.waitForFunction(
                 () => typeof window.selectMonth === "function"
@@ -289,9 +291,40 @@ async function testGraduateModal(viewport, suffix) {
     return { label: "graduates-" + suffix, metrics };
 }
 
+
+async function testCalendarInteractions() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
+    const month = page.locator('[data-calendar-action="select-month"]').first();
+    const monthValue = await month.getAttribute("data-month");
+    await month.click();
+    await page.waitForURL(url => url.pathname.includes("/month/" + monthValue + "/"));
+    await page.locator('[data-calendar-action="select-day"]').first().click();
+    await page.waitForURL(url => /\/day\/\d+\//.test(url.pathname));
+    await page.locator('[data-calendar-action="reset"]').click();
+    await page.waitForURL(url => url.pathname === "/events/calendar/");
+    await context.close();
+    return { label: "calendar-controls", status: "passed" };
+}
+
+async function testHomepageImagePreview() {
+    const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    await page.locator(".mobile-gallery [data-preview-image]").first().click();
+    await page.locator("#previewModal").waitFor({ state: "visible" });
+    await page.locator("#previewModal").click({ position: { x: 5, y: 5 } });
+    await page.locator("#previewModal").waitFor({ state: "hidden" });
+    await context.close();
+    return { label: "homepage-image-preview", status: "passed" };
+}
+
 try {
     const results = [];
     results.push(await testRuntimeOriginInventory());
+    results.push(await testCalendarInteractions());
+    results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
     results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));

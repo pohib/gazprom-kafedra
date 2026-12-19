@@ -95,3 +95,13 @@
     document.getElementById('scrollIcon')?.addEventListener('click', () => {
         document.getElementById('targetSection')?.scrollIntoView({ behavior: 'smooth' });
     });
+
+
+document.querySelectorAll("[data-preview-image]").forEach(image => {
+    image.addEventListener("click", () => openPreview(image));
+});
+const previewOverlay = document.getElementById("previewModal");
+previewOverlay?.addEventListener("click", event => {
+    if (event.target === previewOverlay) closePreview();
+});
+previewOverlay?.querySelector("[data-preview-close]")?.addEventListener("click", closePreview);

@@ -37,3 +37,14 @@ function changeYear(direction) {
 function resetCalendar() {
     window.location.href = "/events/calendar/";
 }
+
+
+document.querySelectorAll("[data-calendar-action]").forEach(control => {
+    control.addEventListener("click", () => {
+        const action = control.dataset.calendarAction;
+        if (action === "change-year") changeYear(Number(control.dataset.direction));
+        else if (action === "select-month") selectMonth(Number(control.dataset.month));
+        else if (action === "select-day") selectDay(Number(control.dataset.day));
+        else if (action === "reset") resetCalendar();
+    });
+});

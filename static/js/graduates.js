@@ -15,6 +15,19 @@ function filterGraduates(year, trigger) {
         button.addEventListener('click', () => filterGraduates(button.dataset.filterYear, button));
     });
 
+    document.querySelectorAll(".read-more-link[data-graduate-name]").forEach(button => {
+        button.addEventListener("click", () => {
+            const data = button.dataset;
+            openModal(
+                data.graduateName, data.graduateGroup, data.graduateYear,
+                data.graduateSpecialization, data.graduateDescription, data.graduatePhoto,
+                data.graduateStatus, data.graduateVkr, data.graduateSupervisor,
+                data.graduateSkills, data.graduateAchievements, data.graduateWork,
+                data.graduateContacts,
+            );
+        });
+    });
+
     let graduateModalReturnFocus = null;
 
     function openModal(name, group, year, spec, desc, photo, status, vkr, supervisor, skills, achievements, work, contacts) {
@@ -143,9 +156,9 @@ function filterGraduates(year, trigger) {
             first.focus();
         }
     });
-    window.onclick = function(event) {
-        const modal = document.getElementById('graduateModal');
-        if (event.target == modal) {
-            closeModal();
-        }
-    }
+    const graduateModal = document.getElementById('graduateModal');
+    graduateModal?.addEventListener('click', event => {
+        if (event.target === graduateModal) closeModal();
+    });
+    graduateModal?.querySelector('[data-graduate-action="close"]')
+        ?.addEventListener('click', closeModal);
