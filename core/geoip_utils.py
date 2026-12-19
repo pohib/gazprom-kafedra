@@ -18,7 +18,7 @@ def get_location_from_ip(ip):
             response = reader.city(ip)
             city = response.city.name or "Не определено"
             country = response.country.name or "Не определено"
-            logger.debug("GeoIP location resolved: %s, %s", city, country)
+            logger.debug("GeoIP lookup completed.")
             return city, country
     except (geoip2.errors.GeoIP2Error, OSError, ValueError) as exc:
         # Visitor IP addresses are intentionally omitted from application logs.
