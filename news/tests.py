@@ -2,7 +2,7 @@ from unittest.mock import Mock, patch
 
 from django.core.cache import cache
 from django.template.loader import get_template
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from .models import News, NewsImage, NewsSettings
@@ -57,6 +57,7 @@ class NormalizeVkPostTests(SimpleTestCase):
         self.assertEqual(normalized["images"], [])
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class EventsViewTests(TestCase):
     def setUp(self):
         cache.clear()
