@@ -65,7 +65,27 @@ async function testPinnedAssets() {
         }
     });
 
-    await page.goto(baseURL + "/events/", { waitUntil: "domcontentloaded" });
+    const mainResponse = await page.goto(baseURL + "/events/", { waitUntil: "domcontentloaded" });
+    const responseHeaders = await mainResponse.allHeaders();
+    await check(Boolean(responseHeaders["content-security-policy-report-only"]),
+        "CSP Report-Only header was not enabled in the production Compose smoke test");
+    await check(responseHeaders["reporting-endpoints"] === 'csp-endpoint="/csp-report/"',
+        "Reporting-Endpoints header is missing or malformed");
+    await check(!responseHeaders["content-security-policy"],
+        "An enforcing Content-Security-Policy header must remain disabled");
+    const reportResponse = await context.request.post(baseURL + "/csp-report/", {
+        data: JSON.stringify({
+            "csp-report": {
+                "effective-directive": "script-src-elem",
+                "blocked-uri": "https://blocked.example/test.js",
+                "source-file": baseURL + "/events/",
+                "disposition": "report",
+                "line-number": 1,
+            },
+        }),
+        headers: { "Content-Type": "application/csp-report" },
+    });
+    await check(reportResponse.status() === 204, "CSP report collector did not accept a valid report");
     await page.waitForFunction(
         () => Boolean(window.Alpine) && typeof window.WOW === "function",
         null,
@@ -87,7 +107,7 @@ async function testPinnedAssets() {
     await check(failures.length === 0, "Pinned assets failed to load: " + failures.join(", "));
     await check(integrityErrors.length === 0, "Browser reported SRI errors: " + integrityErrors.join(" | "));
     await context.close();
-    return { label: "pinned-assets", status: "passed", assets: pinnedAssetUrls.length };
+    return { label: "pinned-assets-and-csp-report-only", status: "passed", assets: pinnedAssetUrls.length, reportCollector: 204 };
 }
 
 async function testNewsModal(viewport, suffix) {
