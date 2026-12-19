@@ -72,6 +72,7 @@ def _get_fallback_news(news_count):
     news_qs = (
         News.objects.filter(is_published=True)
         .exclude(source_id__regex=r"^-?\d+_-?\d+$")
+        .prefetch_related("images")
         .order_by("-date")[:news_count]
     )
     return [
@@ -174,6 +175,7 @@ def events(request):
     news_to_display = (
         News.objects.filter(is_published=True)
         .exclude(source_id__regex=r"^-?\d+_-?\d+$")
+        .prefetch_related("images")
         .order_by("-date")[:news_count]
     )
     extended_posts = [
