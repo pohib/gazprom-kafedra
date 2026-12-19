@@ -28,6 +28,33 @@ class UniqueVisitMiddlewareTests(TestCase):
         self.assertTrue(request.session.session_key)
         get_location.assert_called_once_with("203.0.113.10")
 
+    def test_forwarded_ip_is_ignored_for_untrusted_remote_peer(self):
+        request = self.factory.get(
+            "/",
+            REMOTE_ADDR="203.0.113.12",
+            HTTP_X_FORWARDED_FOR="198.51.100.99",
+        )
+
+        self.assertEqual(self.middleware.get_client_ip(request), "203.0.113.12")
+
+    def test_forwarded_ip_is_used_for_loopback_proxy(self):
+        request = self.factory.get(
+            "/",
+            REMOTE_ADDR="127.0.0.1",
+            HTTP_X_FORWARDED_FOR="198.51.100.99, 203.0.113.12",
+        )
+
+        self.assertEqual(self.middleware.get_client_ip(request), "198.51.100.99")
+
+    def test_invalid_forwarded_ip_falls_back_to_proxy_peer(self):
+        request = self.factory.get(
+            "/",
+            REMOTE_ADDR="127.0.0.1",
+            HTTP_X_FORWARDED_FOR="not-an-ip",
+        )
+
+        self.assertEqual(self.middleware.get_client_ip(request), "127.0.0.1")
+
     @patch("core.middleware.get_location_from_ip")
     def test_static_requests_are_not_recorded(self, get_location):
         request = self.factory.get("/static/css/styles.css", REMOTE_ADDR="203.0.113.11")
