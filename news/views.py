@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 import requests
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.core.validators import URLValidator
 from django.core.paginator import Paginator
+from django.core.validators import URLValidator
 from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
