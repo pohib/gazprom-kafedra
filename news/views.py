@@ -91,7 +91,7 @@ def events(request):
         ):
             raise ValueError("VK API returned an empty or invalid wall response")
     except (requests.RequestException, ValueError):
-        news_qs = News.objects.filter(is_published=True).exclude(source_id__regex=r"^-?\\d+_-?\\d+$").order_by("-date")[:news_count]
+        news_qs = News.objects.filter(is_published=True).exclude(source_id__regex=r"^-?\d+_-?\d+$").order_by("-date")[:news_count]
         extended_posts = [
             {"post": post, "logo_choice": None if post.images.exists() else random.choice(["blue", "white"])}
             for post in news_qs
@@ -147,7 +147,7 @@ def events(request):
 
     news_to_display = (
         News.objects.filter(is_published=True)
-        .exclude(source_id__contains="_")
+        .exclude(source_id__regex=r"^-?\d+_-?\d+$")
         .order_by("-date")[:news_count]
     )
     extended_posts = [
