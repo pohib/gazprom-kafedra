@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet("up", "down", "restart", "logs", "ps", "shell", "test", "migrate", "createsuperuser", "config", "help")]
+    [ValidateSet("up", "down", "restart", "logs", "ps", "shell", "test", "migrate", "createsuperuser", "makemigrations", "config", "help")]
     [string]$Command = "up",
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs
@@ -37,10 +37,11 @@ try {
         "shell" { & docker @Compose exec web python manage.py shell }
         "test" { & docker @Compose exec web python manage.py test --verbosity 2 }
         "migrate" { & docker @Compose exec web python manage.py migrate }
+        "makemigrations" { & docker @Compose exec web python manage.py makemigrations @ExtraArgs }
         "createsuperuser" { & docker @Compose exec web python manage.py createsuperuser }
         "config" { & docker @Compose config }
         "help" {
-            Write-Host "Использование: .\scripts\dev.ps1 [up|down|restart|logs|ps|shell|test|migrate|createsuperuser|config]"
+            Write-Host "Использование: .\scripts\dev.ps1 [up|down|restart|logs|ps|shell|test|migrate|makemigrations|createsuperuser|config]"
             Write-Host "По умолчанию up. URL: http://127.0.0.1:8080"
         }
     }
