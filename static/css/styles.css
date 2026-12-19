@@ -332,6 +332,11 @@ html, body {
 .hero-subtitle {
     font-size: 1.1em;
 }
+/* Keep the homepage image viewer above the fixed site navigation. */
+#previewModal {
+    z-index: 12000;
+}
+
 .mobile-gallery {
     display: block;
     padding: 20px;
