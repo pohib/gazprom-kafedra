@@ -61,6 +61,30 @@ class NormalizeVkPostTests(SimpleTestCase):
         normalized = normalize_vk_post({"id": 14, "text": "Новость без фото"})
         self.assertEqual(normalized["images"], [])
 
+    def test_invalid_metadata_is_ignored_without_rejecting_post(self):
+        normalized = normalize_vk_post({
+            "id": 16,
+            "text": "Новость с некорректными метаданными",
+            "date": "not-a-timestamp",
+            "views": {"count": "invalid"},
+            "attachments": [
+                {"type": "photo", "photo": "invalid"},
+                {
+                    "type": "photo",
+                    "photo": {
+                        "sizes": [
+                            {"url": "javascript:alert(1)", "width": 100, "height": 100},
+                            {"url": "https://example.test/ok.jpg", "width": "bad", "height": 800},
+                        ]
+                    },
+                },
+            ],
+        })
+        self.assertIsNone(normalized["date"])
+        self.assertEqual(normalized["views"], 0)
+        self.assertEqual(normalized["images"], ["https://example.test/ok.jpg"])
+
+
 
 @override_settings(
     SECURE_SSL_REDIRECT=False,
