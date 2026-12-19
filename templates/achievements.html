@@ -290,12 +290,5 @@
 
 
 {% block extra_scripts %}
-<script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('gallery', () => ({
-            open: false,
-            imageUrl: '',
-        }));
-    });
-</script>
+<script src="{% static 'js/achievements.js' %}"></script>
 {% endblock %}

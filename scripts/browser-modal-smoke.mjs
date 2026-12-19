@@ -184,6 +184,7 @@ async function testPlanCourseModal() {
     await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
     await page.locator(".course-item").first().click();
     await page.locator("#modal").waitFor({ state: "visible" });
+    await page.waitForTimeout(350);
     const link = page.locator("#course-material-link");
     await check((await link.getAttribute("href")).startsWith("https://www.tyuiu.ru/"),
         "Plan modal material link is missing its HTTPS destination");
@@ -227,6 +228,14 @@ async function testGraduateModal(viewport, suffix) {
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " graduates page error: " + error.message));
     await page.goto(baseURL + "/graduates/", { waitUntil: "networkidle" });
+    const filterButtons = page.locator(".filter-btn-1");
+    await check(await filterButtons.count() >= 2, suffix + " graduates filter buttons are missing");
+    await filterButtons.nth(1).click();
+    await check(
+        await filterButtons.nth(1).evaluate(element => element.classList.contains("active")),
+        suffix + " graduates filter did not activate",
+    );
+    await filterButtons.first().click();
     const trigger = page.locator(".read-more-link").first();
     await trigger.click();
     const modal = page.locator("#graduateModal");
