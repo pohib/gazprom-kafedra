@@ -3,6 +3,13 @@ from .models import News, NewsImage, NewsSettings, Event
 from django.utils.html import format_html
 from django.core.cache import cache
 
+
+EVENTS_PAGE_CACHE_KEY = 'events_page_data_v3'
+
+
+def invalidate_events_page_cache():
+    cache.delete(EVENTS_PAGE_CACHE_KEY)
+
 class NewsImageInline(admin.TabularInline):
     model = NewsImage
     extra = 1
@@ -39,11 +46,35 @@ class NewsAdmin(admin.ModelAdmin):
     
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        cache.delete('events_page_data')
+        invalidate_events_page_cache()
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        invalidate_events_page_cache()
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        invalidate_events_page_cache()
+
+    def delete_queryset(self, request, queryset):
+        super().delete_queryset(request, queryset)
+        invalidate_events_page_cache()
 
 @admin.register(NewsSettings)
 class NewsSettingsAdmin(admin.ModelAdmin):
     list_display = ('news_count',)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        invalidate_events_page_cache()
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        invalidate_events_page_cache()
+
+    def delete_queryset(self, request, queryset):
+        super().delete_queryset(request, queryset)
+        invalidate_events_page_cache()
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
