@@ -132,6 +132,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ruff yamllint
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install CSS audit tools
+        run: npm install --prefix "$RUNNER_TEMP/css-tools" --no-save --no-package-lock stylelint@16.23.1 purgecss@7.0.2
+      - name: Lint CSS
+        run: "$RUNNER_TEMP/css-tools/node_modules/.bin/stylelint --config .stylelintrc.json 'static/css/*.css'"
+      - name: Audit potentially unused CSS selectors
+        env:
+          CSS_TOOLS_PATH: ${{ runner.temp }}/css-tools
+        run: node scripts/audit-css.cjs
       - name: Lint Python modules
         run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py
       - name: Validate deployment scripts
