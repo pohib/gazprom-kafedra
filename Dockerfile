@@ -19,7 +19,10 @@ RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip check
 
 COPY --chown=app:app . .
-RUN chmod 755 /app/docker/entrypoint.sh \
+# Windows Git checkouts may convert shell scripts to CRLF. Normalize the
+# entrypoint before executing it so its shebang remains valid in Linux.
+RUN sed -i 's/\r$//' /app/docker/entrypoint.sh \
+    && chmod 755 /app/docker/entrypoint.sh \
     && mkdir -p /app/staticfiles /app/media /app/geoip \
     && chown -R app:app /app
 
