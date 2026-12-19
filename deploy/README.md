@@ -13,6 +13,7 @@ sudo apt update
 sudo apt install -y python3 python3-venv python3-pip nginx
 sudo useradd --system --create-home --home-dir /srv/gazprom-kafedra --shell /usr/sbin/nologin gazprom
 sudo install -d -o gazprom -g www-data /srv/gazprom-kafedra
+sudo install -d -o gazprom -g www-data /var/lib/gazprom-kafedra
 ```
 
 Разместить код проекта в `/srv/gazprom-kafedra`, затем:
@@ -22,6 +23,11 @@ cd /srv/gazprom-kafedra
 sudo -u gazprom python3 -m venv .venv
 sudo -u gazprom .venv/bin/pip install --upgrade pip
 sudo -u gazprom .venv/bin/pip install -r requirements.txt
+# Перенести существующую SQLite-базу из репозитория в постоянный каталог,
+# если это первый перенос. Не перезаписывать уже существующую рабочую БД.
+if [ -f db.sqlite3 ] && [ ! -f /var/lib/gazprom-kafedra/db.sqlite3 ]; then
+  sudo install -o gazprom -g www-data -m 0640 db.sqlite3 /var/lib/gazprom-kafedra/db.sqlite3
+fi
 sudo -u gazprom mkdir -p media staticfiles geoip
 ```
 
@@ -35,12 +41,18 @@ CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
 VK_ACCESS_TOKEN=your-vk-community-token
 VK_GROUP_ID=your-community-id
 VK_API_VERSION=5.131
+DATABASE_URL=sqlite:////var/lib/gazprom-kafedra/db.sqlite3
 ```
 
 Если нужна геолокация посетителей, отдельно получите актуальную базу GeoLite2 City у MaxMind
 и разместите `GeoLite2-City.mmdb` в `geoip/`. Не добавляйте эту базу в Git: она крупная,
 обновляется отдельно и распространяется на условиях MaxMind. Без файла геолокация
 просто будет отображаться как «Не определено».
+
+Для существующего сервера перенесите базу до обновления кода: после удаления
+`db.sqlite3` из Git следующий `git pull` уберёт отслеживаемый файл из рабочей копии.
+Убедитесь, что актуальная база сохранена в `/var/lib/gazprom-kafedra/` и что
+`DATABASE_URL` указывает именно на неё. Сначала сделайте резервную копию.
 
 Подготовить базу и статику:
 
