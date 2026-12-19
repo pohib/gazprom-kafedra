@@ -147,7 +147,7 @@ jobs:
         run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py
       - name: Validate deployment scripts
         run: |
-          bash -n scripts/dev.sh scripts/deploy-vps.sh
+          bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh
           python -m py_compile scripts/generate-secrets.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
