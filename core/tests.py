@@ -1,10 +1,12 @@
 from unittest.mock import patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.template.loader import get_template
 from django.test import RequestFactory, TestCase
+from django.urls import reverse
 
 from .middleware import UniqueVisitMiddleware
-from .models import Visit
+from .models import PlanEvent, Visit
 
 
 class UniqueVisitMiddlewareTests(TestCase):
@@ -35,3 +37,28 @@ class UniqueVisitMiddlewareTests(TestCase):
 
         self.assertEqual(Visit.objects.count(), 0)
         get_location.assert_not_called()
+
+
+class PageTemplateSmokeTests(TestCase):
+    def test_public_page_templates_compile(self):
+        template_names = [
+            "index.html",
+            "plan.html",
+            "partners.html",
+            "enrollment.html",
+            "events.html",
+            "events_calendar.html",
+            "event_detail.html",
+            "achievements.html",
+            "contact.html",
+            "graduates.html",
+        ]
+        for template_name in template_names:
+            with self.subTest(template=template_name):
+                get_template(template_name)
+
+    def test_enrollment_page_does_not_create_configuration_on_get(self):
+        response = self.client.get(reverse("enrollment"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(PlanEvent.objects.count(), 0)
