@@ -19,6 +19,7 @@ if not SECRET_KEY:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured in the environment.")
 
 DEBUG = env_bool("DJANGO_DEBUG", os.getenv("DEBUG", "false"))
+SERVE_MEDIA_FILES = env_bool("SERVE_MEDIA_FILES", "false")
 
 ALLOWED_HOSTS = [
     host.strip()

@@ -49,6 +49,8 @@ services:
         sync: false
       - key: MEDIA_ROOT
         value: /var/data/media
+      - key: SERVE_MEDIA_FILES
+        value: "true"
       - key: DROP_PRIVILEGES
         value: "true"
       - key: RUN_STARTUP_MIGRATIONS
