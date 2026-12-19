@@ -3307,3 +3307,18 @@ body.news-image-viewer-open .news-modal-overlay::-webkit-scrollbar {
     .news-full-image-close { top: 12px; right: 12px; width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .news-full-image-nav, .news-full-image-close { transition: none; } }
+
+
+/* Lock the document viewport as well as body while event dialogs are open. */
+html.news-modal-open,
+html.news-image-viewer-open {
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+}
+
+html.news-modal-open::-webkit-scrollbar,
+html.news-image-viewer-open::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}

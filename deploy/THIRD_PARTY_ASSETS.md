@@ -8,7 +8,8 @@ CI runs `scripts/audit-third-party-assets.py` to prevent unreviewed browser orig
 | `cdnjs.cloudflare.com` | Font Awesome, animate.css, WOW.js, jQuery | Pinned versions, no SRI yet |
 | `cdn.jsdelivr.net` | Tailwind CSS 2.2.19, Alpine.js 3.17.6 | Legacy Tailwind CDN; Alpine standard build uses dynamic evaluation |
 | `yandex.ru` | Embedded map | Must remain functional |
-| `taplink.io` | Contact-page link/embed | Verify whether it is an embedded resource before CSP changes |
+
+The `taplink.io` destination on the contact page is a normal outbound hyperlink, not an automatically loaded browser asset; it is therefore not part of the asset-origin allowlist.
 
 ## CSP rollout constraints
 

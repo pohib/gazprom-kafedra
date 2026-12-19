@@ -171,12 +171,14 @@ function openModal(index) {
         new Date(Number(post.date) * 1000).toLocaleDateString('ru-RU');
 
     modal.classList.remove('hidden');
+    document.documentElement.classList.add('news-modal-open');
     document.body.classList.add('no-scroll', 'news-modal-open');
     modal.querySelector('.news-modal-close').focus();
 }
 
 function closeModal() {
     document.getElementById('modal').classList.add('hidden');
+    document.documentElement.classList.remove('news-modal-open', 'news-image-viewer-open');
     document.body.classList.remove('no-scroll', 'news-modal-open', 'news-image-viewer-open');
     if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') modalReturnFocus.focus();
 }
@@ -224,12 +226,14 @@ function openFullImage(src, index = 0) {
     imageReturnFocus = document.activeElement;
     document.getElementById('modal-image-full-img').src = src;
     document.getElementById('modal-image-full').classList.remove('hidden');
+    document.documentElement.classList.add('news-image-viewer-open');
     document.body.classList.add('news-image-viewer-open');
     document.querySelector('.news-full-image-close').focus();
 }
 
 function closeFullImage() {
     document.getElementById('modal-image-full').classList.add('hidden');
+    document.documentElement.classList.remove('news-image-viewer-open');
     document.body.classList.remove('news-image-viewer-open');
     if (imageReturnFocus && typeof imageReturnFocus.focus === 'function') imageReturnFocus.focus();
 }
