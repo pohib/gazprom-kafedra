@@ -44,6 +44,13 @@ def generate(mode: str, target: Path) -> None:
     if missing:
         raise SystemExit("Missing required env keys: " + ", ".join(sorted(missing)))
 
+    if mode == "production":
+        admin_path = f"manage-{secrets.token_urlsafe(18).replace('_', '-')}/"
+        output = [
+            f"ADMIN_URL={admin_path}" if line.strip() in {"ADMIN_URL=admin/", "ADMIN_URL="} else line
+            for line in output
+        ]
+
     if mode == "dev" and created:
         defaults = {
             "DJANGO_DEBUG": "true",

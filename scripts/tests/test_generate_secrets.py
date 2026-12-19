@@ -38,6 +38,8 @@ class GenerateSecretsTests(unittest.TestCase):
             env_path = Path(directory) / ".env"
             self.run_generator(env_path, mode="production")
             content = env_path.read_text(encoding="utf-8")
+            admin_path = next(line.split("=", 1)[1] for line in content.splitlines() if line.startswith("ADMIN_URL="))
+            self.assertTrue(admin_path.startswith("manage-"))
             content = content.replace(
                 next(line for line in content.splitlines() if line.startswith("DJANGO_SECRET_KEY=")),
                 "DJANGO_SECRET_KEY=existing-user-secret",

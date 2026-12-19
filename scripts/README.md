@@ -20,6 +20,8 @@ python3 scripts/generate-secrets.py --mode dev --env-file .env.dev
 
 ## Разработка
 
+Windows PowerShell: `./scripts/dev.ps1 up` (остальные команды аналогичны Bash-скрипту).
+
 ```bash
 ./scripts/dev.sh up
 ```

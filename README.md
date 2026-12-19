@@ -29,6 +29,8 @@ SQLite не используется и не поддерживается.
 ./scripts/dev.sh down
 ```
 
+В Windows PowerShell используйте `./scripts/dev.ps1 up`; в Linux/macOS — Bash-скрипт выше.
+
 Для создания production env с секретами:
 
 ```bash
