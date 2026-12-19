@@ -19,7 +19,7 @@ def events(request):
         return render(request, "events.html", {"posts_extended": cached_data})
 
     settings = NewsSettings.objects.first()
-    news_count = settings.news_count if settings else 6
+    news_count = max(1, settings.news_count if settings else 6)
     url = "https://api.vk.com/method/wall.get"
     params = {
         "owner_id": f"-{VK_GROUP_ID}",
