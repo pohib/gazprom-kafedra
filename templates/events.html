@@ -6,7 +6,7 @@
 
 {% block content %}
 
-<h1 class="news-page-title text-4xl font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-700 to-blue-500 rounded-2xl shadow-lg animate__animated animate__fadeInDown">
+<h1 class="news-page-title event-title text-center font-bold animate__animated animate__fadeInDown">
     Новости кафедры
 </h1>
 
@@ -18,17 +18,17 @@
 </div>
 
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+<div class="news-grid mb-10">
   {% for item in posts_extended %}
     {% with post=item.post logo_choice=item.logo_choice %}
-      <div class="bg-white rounded shadow p-4 news-card cursor-pointer flex flex-col" onclick="openModal({{ forloop.counter0 }})" style="min-height: 400px;">
+      <article class="news-card cursor-pointer flex flex-col" role="button" tabindex="0" aria-label="Открыть новость: {{ post.title|escape }}" onclick="openModal({{ forloop.counter0 }})" onkeydown="if (event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); openModal({{ forloop.counter0 }}); }">
         {% if post.images.exists %}
           {% with img=post.images.first %}
-            <div class="mb-4 h-48 overflow-hidden rounded">
+            <div class="news-card-media">
               {% if '%' in img.crop_position %}
                 <img src="{{ img.image_url }}" 
                     alt="News Image" 
-                    class="w-full h-full object-cover rounded"
+                    class="news-card-image"
                     style="object-position: center {{ img.crop_position|default:'center' }};">
               {% else %}
                 <img src="{{ img.image_url }}" 
@@ -40,35 +40,38 @@
           {% endwith %}
         {% else %}
           {% if logo_choice == 'blue' %}
-            <div class="mb-4 h-48 flex items-center justify-center bg-white rounded">
+            <div class="news-card-media news-card-placeholder">
               <img src="{% static 'img/news/gazprom-placeholder-blue.png' %}" 
                   alt="Gazprom Logo Blue"
-                  class="object-contain w-48 h-48 drop-shadow" />
+                  class="news-card-placeholder-logo" />
             </div>
           {% elif logo_choice == 'white' %}
-            <div class="mb-4 h-48 flex items-center justify-center bg-blue-custom rounded">
+            <div class="news-card-media news-card-placeholder news-card-placeholder-blue">
               <img src="{% static 'img/news/gazprom-placeholder-white.png' %}" 
                   alt="Gazprom Logo White"
                   class="object-contain w-48 h-48 drop-shadow" />
             </div>
           {% endif %}
         {% endif %}
-        <h2 class="text-xl font-semibold underline-title">
+        <div class="news-card-content">
+        <h2 class="news-card-title">
           {% if post.is_title_edited %}
             {{ post.title }}
           {% else %}
             {{ post.title|cut_sentences:post.auto_title_sentences }}
           {% endif %}
         </h2>
-        <p class="text-gray-700 mt-2 flex-grow">{{ post.body|truncatechars:300 }}</p>
-        <div class="text-gray-500 text-sm mt-2 flex items-center justify-between">
+        <p class="news-card-excerpt">{{ post.body|truncatechars:300 }}</p>
+        <div class="news-card-meta">
           <div class="flex items-center">
             <i class="fas fa-eye mr-1"></i>
             <span>{{ post.views }}</span>
           </div>
           <span>{{ post.date|date:"d.m.Y" }}</span>
         </div>
+        </div>
       </div>
+      </article>
     {% endwith %}
   {% empty %}
     <p>Пока нет новостей.</p>
