@@ -3,7 +3,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 
-ADMIN_URL = getattr(settings, 'ADMIN_URL', 'admin/')
+ADMIN_URL = getattr(settings, 'ADMIN_URL', None) or 'admin/'
 
 admin.site.site_header = "Админ-панель"
 
