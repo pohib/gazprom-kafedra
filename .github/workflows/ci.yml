@@ -138,6 +138,7 @@ jobs:
         run: |
           bash -n scripts/dev.sh scripts/deploy-vps.sh
           python -m py_compile scripts/generate-secrets.py
+          python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
           rm "$tmp_env"
           python scripts/generate-secrets.py --mode dev --env-file "$tmp_env"
