@@ -1,6 +1,7 @@
 from django.db import models
 from datetime import date
 from django.core.exceptions import ValidationError
+from django.utils.html import format_html, format_html_join
 
 MONTHS_RU = {
     1: 'Январь', 2: 'Февраль', 3: 'Март', 4: 'Апрель', 5: 'Май', 6: 'Июнь',
@@ -51,25 +52,29 @@ class Graduate(models.Model):
         return f"{self.full_name} ({self.graduation_year})"
 
     def get_contacts_html(self):
-        contacts = self.contacts_set.all()
-        if not contacts:
-            return ""
-            
         html_parts = []
-        for c in contacts:
-            if c.contact_type == 'text':
-                if c.label:
-                    html_parts.append(f"<span>{c.label}</span>")
-            
-            elif c.contact_type == 'link':
-                display_text = c.label if c.label else c.url
-                html_parts.append(f'<a href="{c.url}" class="contact-link" target="_blank">{display_text}</a>')
-            
-            elif c.contact_type == 'social':
-                label = c.label if c.label else "Контакт"
-                html_parts.append(f'{label}: <a href="{c.url}" class="contact-link" target="_blank">перейти</a>')
-        
-        return "; ".join(html_parts)
+        for contact in self.contacts_set.all():
+            if contact.contact_type == 'text':
+                if contact.label:
+                    html_parts.append(format_html('<span>{}</span>', contact.label))
+
+            elif contact.contact_type == 'link':
+                display_text = contact.label or contact.url
+                html_parts.append(format_html(
+                    '<a href="{}" class="contact-link" target="_blank" rel="noopener noreferrer">{}</a>',
+                    contact.url,
+                    display_text,
+                ))
+
+            elif contact.contact_type == 'social':
+                label = contact.label or "Контакт"
+                html_parts.append(format_html(
+                    '{}: <a href="{}" class="contact-link" target="_blank" rel="noopener noreferrer">перейти</a>',
+                    label,
+                    contact.url,
+                ))
+
+        return format_html_join("; ", "{}", ((part,) for part in html_parts))
 
 class GraduateContact(models.Model):
     CONTACT_TYPES = (
