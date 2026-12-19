@@ -6,6 +6,7 @@ from django.core.cache import cache
 from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from .admin import NewsAdmin, NewsSettingsAdmin
 from .models import Event, News, NewsImage, NewsSettings
@@ -60,7 +61,10 @@ class NormalizeVkPostTests(SimpleTestCase):
         self.assertEqual(normalized["images"], [])
 
 
-@override_settings(SECURE_SSL_REDIRECT=False)
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+)
 class EventsViewTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -206,7 +210,7 @@ class EventsViewTests(TestCase):
 @override_settings(SECURE_SSL_REDIRECT=False)
 class EventsCalendarTests(TestCase):
     def test_calendar_counts_events_per_day_in_one_grouped_result(self):
-        today = date.today()
+        today = timezone.localdate()
         event_day = date(today.year, today.month, 10)
         for title in ("Первое мероприятие", "Второе мероприятие"):
             Event.objects.create(
@@ -228,7 +232,10 @@ class EventsCalendarTests(TestCase):
         self.assertEqual(response.context["days_with_events_count"], {10: 2, 11: 1})
 
 
-@override_settings(SECURE_SSL_REDIRECT=False)
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+)
 class NewsAdminCacheTests(TestCase):
     def setUp(self):
         cache.clear()
