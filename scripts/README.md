@@ -16,7 +16,7 @@ python3 scripts/generate-secrets.py --mode production
 python3 scripts/generate-secrets.py --mode dev --env-file .env.dev
 ```
 
-Генератор копирует .env.example, создаёт независимые Django secret key и PostgreSQL password, не печатает секреты и не перезаписывает уже заданные значения. На Unix выставляет права 600. Не коммитьте .env или .env.dev.
+Генератор копирует .env.example, понимает записи вида KEY=value и KEY = value, самостоятельно добавляет отсутствующие ключи, заменяет пустые/шаблонные секреты и сохраняет уже заданные секреты. Для production автоматически включает DEBUG=false, HTTPS redirect и secure cookies, а стандартный ADMIN_URL заменяет случайным путём. Секреты не печатаются. На Unix выставляются права 600; в Windows дополнительно ограничьте доступ к файлу через NTFS ACL. Не коммитьте .env или .env.dev.
 
 ## Разработка
 
