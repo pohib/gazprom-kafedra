@@ -1,8 +1,12 @@
 #!/bin/sh
 set -eu
 
-python manage.py migrate --noinput
-python manage.py createcachetable --database default
+if [ "${RUN_STARTUP_MIGRATIONS:-true}" = "true" ]; then
+    python manage.py migrate --noinput
+fi
+if [ "${RUN_STARTUP_CACHE_SETUP:-true}" = "true" ]; then
+    python manage.py createcachetable --database default
+fi
 python manage.py collectstatic --noinput
 
 exec "$@"
