@@ -35,7 +35,7 @@ python manage.py test --verbosity 2
 ```
 
 GitHub Actions автоматически выполняет тесты на Python 3.11/3.12, Django checks,
-проверку миграций, SAST (Bandit), аудит зависимостей (pip-audit), проверку
+проверку миграций, SAST (Bandit + Semgrep), аудит зависимостей (pip-audit + Trivy), проверку
 секретов, линтинг и проверку синтаксиса Nginx.
 
 ## Production
