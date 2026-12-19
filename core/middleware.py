@@ -1,13 +1,18 @@
-from django.utils.deprecation import MiddlewareMixin
-from django.utils import timezone
-from datetime import timedelta
-from .models import Visit
-from .geoip_utils import get_location_from_ip
-from django.conf import settings
+import ipaddress
 import logging
+from datetime import timedelta
+
+from django.conf import settings
 from django.http import HttpResponseForbidden
+from django.utils import timezone
+from django.utils.deprecation import MiddlewareMixin
+
+from .geoip_utils import get_location_from_ip
+from .models import Visit
+
 
 logger = logging.getLogger(__name__)
+
 
 class UniqueVisitMiddleware(MiddlewareMixin):
     CACHE_TIME = timedelta(minutes=30)
@@ -31,7 +36,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 request.session.create()
             session_key = request.session.session_key
             city, country = get_location_from_ip(ip)
-            logger.info(f"👤 Новый посетитель: {ip} → {city}, {country}")
+            logger.info("New visitor: %s -> %s, %s", ip, city, country)
             Visit.objects.create(
                 ip_address=ip,
                 city=city,
@@ -40,15 +45,29 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:500]
             )
         else:
-            logger.debug(f"👁️  Повторный визит: {ip}")
+            logger.debug("Repeat visit: %s", ip)
 
     def get_client_ip(self, request):
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded_for:
-            ip = x_forwarded_for.split(',')[0]
-        else:
-            ip = request.META.get('REMOTE_ADDR')
-        return ip.strip()
+        remote_addr = request.META.get('REMOTE_ADDR', '').strip()
+        try:
+            peer_ip = ipaddress.ip_address(remote_addr)
+        except ValueError:
+            return '0.0.0.0'
+
+        # Nginx connects to Gunicorn over loopback and overwrites X-Forwarded-For.
+        # Ignore forwarded values from any other peer to prevent client spoofing.
+        if peer_ip.is_loopback:
+            forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR', '')
+            candidate = forwarded_for.split(',', 1)[0].strip()
+            if candidate:
+                try:
+                    return str(ipaddress.ip_address(candidate))
+                except ValueError:
+                    pass
+
+        return str(peer_ip)
+
+
 class BlockBotsInAdminMiddleware(MiddlewareMixin):
     def process_request(self, request):
         admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
