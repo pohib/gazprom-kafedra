@@ -215,3 +215,23 @@ nav.glass-header img:first-child {
     outline: 3px solid rgba(0, 114, 206, .35);
     outline-offset: 3px;
 }
+
+/* Restored glass navigation in the Gazprom palette. */
+nav.glass-header {
+ isolation:isolate;
+ background:linear-gradient(115deg,rgba(255,255,255,.78),rgba(244,249,254,.66) 55%,rgba(255,255,255,.76)) !important;
+ border-bottom:1px solid rgba(255,255,255,.82);
+ box-shadow:0 10px 34px rgba(0,63,125,.12),inset 0 1px 0 rgba(255,255,255,.9);
+ -webkit-backdrop-filter:blur(24px) saturate(155%);
+ backdrop-filter:blur(24px) saturate(155%);
+}
+nav.glass-header .nav-item {border-radius:10px;transition:color .2s ease,background .2s ease,transform .2s ease}
+nav.glass-header .nav-item:hover,nav.glass-header .nav-item.active {color:#00549A !important;background:rgba(0,114,206,.075)}
+nav.glass-header .nav-item::after {bottom:3px;left:18%;width:64%;height:2px;background:linear-gradient(90deg,#0072CE,#35A4E8)}
+nav.glass-header .burger-menu {color:#004A8D}
+@media(max-width:768px){
+ nav.glass-header .nav-menu {background:rgba(248,252,255,.88) !important;border:1px solid rgba(255,255,255,.85);border-top:1px solid rgba(0,114,206,.12);border-radius:0 0 18px 18px;box-shadow:0 18px 34px rgba(0,63,125,.14);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+ nav.glass-header .nav-item {width:calc(100% - 20px);margin-inline:10px;color:#17324D !important;border-bottom:1px solid rgba(0,63,125,.07)}
+ nav.glass-header .nav-item.active {background:rgba(0,114,206,.10) !important}
+}
+body.news-modal-open > header {visibility:hidden;pointer-events:none}

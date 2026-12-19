@@ -167,13 +167,13 @@ function openModal(index) {
         new Date(Number(post.date) * 1000).toLocaleDateString('ru-RU');
 
     modal.classList.remove('hidden');
-    document.body.classList.add('no-scroll');
+    document.body.classList.add('no-scroll', 'news-modal-open');
     modal.querySelector('.news-modal-close').focus();
 }
 
 function closeModal() {
     document.getElementById('modal').classList.add('hidden');
-    document.body.classList.remove('no-scroll');
+    document.body.classList.remove('no-scroll', 'news-modal-open');
 }
 
 document.addEventListener('keydown', event => {
