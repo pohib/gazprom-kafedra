@@ -36,7 +36,7 @@ class NewsAdmin(admin.ModelAdmin):
     inlines = [NewsImageInline]
     fieldsets = (
         (None, {
-            'fields': ('title', 'body', 'date', 'views', 'is_published', 'source_id', 'is_title_edited', 'is_body_edited', 'auto_title_sentences',)
+            'fields': ('title', 'body', 'date', 'views', 'is_published', 'source_id', 'is_title_edited', 'is_body_edited', 'is_images_edited', 'auto_title_sentences',)
         }),
     )
     readonly_fields = ('source_id',)
@@ -49,7 +49,11 @@ class NewsAdmin(admin.ModelAdmin):
         invalidate_events_page_cache()
 
     def save_related(self, request, form, formsets, change):
+        image_formsets_changed = any(formset.has_changed() for formset in formsets)
         super().save_related(request, form, formsets, change)
+        if image_formsets_changed and not form.instance.is_images_edited:
+            form.instance.is_images_edited = True
+            form.instance.save(update_fields=["is_images_edited"])
         invalidate_events_page_cache()
 
     def delete_model(self, request, obj):
