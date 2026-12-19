@@ -1,3 +1,4 @@
+from datetime import date
 from unittest.mock import Mock, patch
 
 from django.contrib import admin
@@ -7,7 +8,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase, override_setti
 from django.urls import reverse
 
 from .admin import NewsAdmin, NewsSettingsAdmin
-from .models import News, NewsImage, NewsSettings
+from .models import Event, News, NewsImage, NewsSettings
 from .views import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
 
 
@@ -199,6 +200,32 @@ class EventsViewTests(TestCase):
     def test_event_templates_compile(self):
         get_template("events.html")
         get_template("event_detail.html")
+
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class EventsCalendarTests(TestCase):
+    def test_calendar_counts_events_per_day_in_one_grouped_result(self):
+        today = date.today()
+        event_day = date(today.year, today.month, 10)
+        for title in ("Первое мероприятие", "Второе мероприятие"):
+            Event.objects.create(
+                title=title,
+                description="Описание",
+                event_date_start=event_day,
+            )
+        Event.objects.create(
+            title="Следующий день",
+            description="Описание",
+            event_date_start=date(today.year, today.month, 11),
+        )
+
+        response = self.client.get(
+            reverse("news:events_calendar_year", kwargs={"year": today.year})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["days_with_events_count"], {10: 2, 11: 1})
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
