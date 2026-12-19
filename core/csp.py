@@ -15,27 +15,18 @@ logger = logging.getLogger(__name__)
 
 MAX_CSP_REPORT_BYTES = 16 * 1024
 MAX_CSP_REPORTS_PER_MINUTE = 120
-CSP_REPORT_ONLY_POLICY = "; ".join(
-    (
-        "default-src 'self'",
-        "base-uri 'self'",
-        "object-src 'none'",
-        "frame-ancestors 'self'",
-        "form-action 'self'",
-        "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-        "script-src-attr 'none'",
-        "style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
-        "style-src-attr 'none'",
-        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
-        "img-src 'self' data: blob:",
-        "connect-src 'self'",
-        "frame-src 'self' https://yandex.ru https://*.yandex.ru",
-        "media-src 'self' data: blob:",
-        "worker-src 'self' blob:",
-        "manifest-src 'self'",
-        "report-uri /csp-report/",
-        "report-to csp-endpoint",
-    )
+CSP_REPORT_ONLY_POLICY = (
+    "default-src 'self'; base-uri 'self'; object-src 'none'; "
+    "frame-ancestors 'self'; form-action 'self'; "
+    "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+    "script-src-attr 'none'; "
+    "style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+    "style-src-attr 'none'; "
+    "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; "
+    "img-src 'self' data: blob:; connect-src 'self'; "
+    "frame-src 'self' https://yandex.ru https://*.yandex.ru; "
+    "media-src 'self' data: blob:; worker-src 'self' blob:; "
+    "manifest-src 'self'; report-uri /csp-report/; report-to csp-endpoint"
 )
 
 
@@ -164,7 +155,7 @@ def csp_report(request):
             or report.get("documentURL")
         )
         disposition = report.get("disposition")
-        if disposition not in {"report", "enforce"}:
+        if not isinstance(disposition, str) or disposition not in {"report", "enforce"}:
             disposition = "unknown"
         line_number = _safe_line_number(
             report.get("line-number") or report.get("lineNumber")

@@ -311,6 +311,30 @@ class CSPReportOnlyTests(TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertIn("blocked_origin=https://images.example", captured.output[0])
 
+    def test_malformed_field_types_are_safely_ignored(self):
+        report = {
+            "csp-report": {
+                "effective-directive": ["not", "a", "string"],
+                "blocked-uri": {"url": "https://evil.example"},
+                "source-file": [],
+                "disposition": {"unexpected": True},
+                "line-number": {"unexpected": True},
+            }
+        }
+
+        with self.assertLogs("core.csp", level="WARNING") as captured:
+            response = self.client.post(
+                reverse("csp-report"),
+                data=json.dumps(report),
+                content_type="application/csp-report",
+            )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertIn("directive=unknown", captured.output[0])
+        self.assertIn("blocked_origin=unknown", captured.output[0])
+        self.assertIn("source_origin=unknown", captured.output[0])
+        self.assertIn("disposition=unknown", captured.output[0])
+
     def test_oversized_report_is_rejected(self):
         response = self.client.generic(
             "POST",
