@@ -159,6 +159,8 @@ jobs:
           rm -f "$tmp_env"
       - name: Audit third-party browser assets
         run: python scripts/audit-third-party-assets.py
+      - name: Compute SRI digests for exact pinned CDN bytes
+        run: python scripts/compute-cdn-sri.py
       - name: Validate YAML
         run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml
 
