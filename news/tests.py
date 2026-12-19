@@ -185,23 +185,25 @@ class NewsAdminCacheTests(TestCase):
     def setUp(self):
         self.request = RequestFactory().post('/admin/')
         self.form = Mock()
-        cache.set('events_page_data_v3', ['stale'])
 
     def assert_events_cache_invalidated(self):
         self.assertIsNone(cache.get('events_page_data_v3'))
 
     def test_saving_news_invalidates_events_cache(self):
+        cache.set('events_page_data_v3', ['stale'])
         news = News.objects.create(source_id='admin-1', title='До', body='Текст')
         news.title = 'После'
         NewsAdmin(News, admin.site).save_model(self.request, news, self.form, True)
         self.assert_events_cache_invalidated()
 
     def test_saving_news_images_invalidates_events_cache(self):
+        cache.set('events_page_data_v3', ['stale'])
         News.objects.create(source_id='admin-2', title='Новость', body='Текст')
         NewsAdmin(News, admin.site).save_related(self.request, self.form, [], True)
         self.assert_events_cache_invalidated()
 
     def test_saving_news_settings_invalidates_events_cache(self):
+        cache.set('events_page_data_v3', ['stale'])
         settings = NewsSettings.objects.create(news_count=6)
         settings.news_count = 8
         NewsSettingsAdmin(NewsSettings, admin.site).save_model(
