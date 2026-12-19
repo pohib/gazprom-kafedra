@@ -1,5 +1,11 @@
-from django.test import SimpleTestCase
+from unittest.mock import Mock, patch
 
+from django.core.cache import cache
+from django.template.loader import get_template
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from .models import News, NewsImage, NewsSettings
 from .vk import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
 
 
@@ -17,10 +23,17 @@ class NormalizeVkPostTests(SimpleTestCase):
         self.assertIsNone(normalize_vk_post({"id": 11, "text": "  "}))
 
     def test_title_is_short_but_body_is_preserved(self):
-        body = "Очень длинный заголовок " * 20 + "\nПолный текст новости"
+        body = "Очень длинный заголовок " * 20 + "\\nПолный текст новости"
         normalized = normalize_vk_post({"id": 12, "text": body, "date": 1})
         self.assertLessEqual(len(normalized["title"]), MAX_NEWS_TITLE_LENGTH)
         self.assertEqual(normalized["body"], body)
+
+    def test_title_uses_first_sentence(self):
+        normalized = normalize_vk_post({
+            "id": 15,
+            "text": "Первая фраза. Вторая фраза с подробностями.",
+        })
+        self.assertEqual(normalized["title"], "Первая фраза.")
 
     def test_largest_photo_is_selected_and_duplicates_are_removed(self):
         photo = {
@@ -42,3 +55,50 @@ class NormalizeVkPostTests(SimpleTestCase):
     def test_posts_without_photos_are_valid(self):
         normalized = normalize_vk_post({"id": 14, "text": "Новость без фото"})
         self.assertEqual(normalized["images"], [])
+
+
+class EventsViewTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        NewsSettings.objects.create(news_count=6)
+
+    @patch("news.views.requests.get")
+    def test_events_page_saves_original_posts_and_skips_reposts(self, get):
+        original = {
+            "id": 101,
+            "text": "Короткий заголовок. " + ("Полный текст новости " * 30),
+            "date": 1700000000,
+            "views": {"count": 42},
+            "attachments": [{
+                "type": "photo",
+                "photo": {
+                    "sizes": [
+                        {"url": "https://example.test/cover.jpg", "width": 1280, "height": 720}
+                    ]
+                },
+            }],
+        }
+        repost = {
+            "id": 102,
+            "text": "Репост без собственных данных",
+            "copy_history": [{"id": 99, "text": "Исходная запись"}],
+        }
+        api_response = Mock()
+        api_response.json.return_value = {"response": {"items": [original, repost]}}
+        get.return_value = api_response
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(News.objects.count(), 1)
+        saved_news = News.objects.get()
+        self.assertEqual(saved_news.source_id, "101")
+        self.assertEqual(saved_news.title, "Короткий заголовок.")
+        self.assertIn("Полный текст новости", saved_news.body)
+        self.assertEqual(saved_news.views, 42)
+        self.assertEqual(NewsImage.objects.filter(news=saved_news).count(), 1)
+        self.assertEqual(saved_news.images.get().image_url, "https://example.test/cover.jpg")
+
+    def test_event_templates_compile(self):
+        get_template("events.html")
+        get_template("event_detail.html")
