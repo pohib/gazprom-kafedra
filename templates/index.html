@@ -287,85 +287,102 @@
 
 {% block extra_scripts %}
 <script>
-    var slider = document.querySelector('.snap');
-    var controller = document.querySelector('.controller');
-    var items = slider?.children;
-    var intervalId;
+    (() => {
+        const slider = document.querySelector('.snap');
+        if (!slider) return;
 
-    function autoSlide() {
-        var scrollLeft = slider.scrollLeft;
-        var scrollWidth = slider.scrollWidth;
-        var clientWidth = slider.clientWidth;
-        var active = Math.round(scrollLeft / (scrollWidth / items.length));
+        let intervalId = null;
+        const slideElements = () => Array.from(slider.children)
+            .filter(element => element.matches('[data-carousel-slide]'));
 
-        if (active === items.length - 1) {
+        function autoSlide() {
+            const slides = slideElements();
+            if (slides.length < 2 || !slider.clientWidth) return;
+
+            const activeIndex = Math.min(
+                slides.length - 1,
+                Math.max(0, Math.round(slider.scrollLeft / slider.clientWidth))
+            );
+            const nextIndex = activeIndex === slides.length - 1 ? 0 : activeIndex + 1;
             slider.scrollTo({
-                left: 0,
-                behavior: 'smooth'
-            });
-        } else {
-            slider.scrollTo({
-                left: (active + 1) * clientWidth,
-                behavior: 'smooth'
+                left: nextIndex * slider.clientWidth,
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'auto'
+                    : 'smooth'
             });
         }
-    }
 
-    function startAutoSlide() {
-        intervalId = setInterval(autoSlide, 7000);
-    }
+        function stopAutoSlide() {
+            if (intervalId !== null) {
+                window.clearInterval(intervalId);
+                intervalId = null;
+            }
+        }
 
-    function stopAutoSlide() {
-        clearInterval(intervalId);
-    }
+        function startAutoSlide() {
+            stopAutoSlide();
+            if (slideElements().length < 2 || document.hidden) return;
+            intervalId = window.setInterval(autoSlide, 7000);
+        }
 
-    startAutoSlide();
+        window.stopAutoSlide = stopAutoSlide;
+        window.startAutoSlide = startAutoSlide;
 
-    controller?.addEventListener('mouseenter', stopAutoSlide);
-    controller?.addEventListener('mouseleave', startAutoSlide);
+        slider.addEventListener('mouseenter', stopAutoSlide);
+        slider.addEventListener('mouseleave', startAutoSlide);
+        slider.addEventListener('focusin', stopAutoSlide);
+        slider.addEventListener('focusout', startAutoSlide);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAutoSlide();
+            else startAutoSlide();
+        });
+
+        // Alpine renders x-for slides after deferred script loading.
+        // Wait for its initial render before starting the timer.
+        document.addEventListener('alpine:initialized', startAutoSlide, { once: true });
+        window.addEventListener('load', startAutoSlide, { once: true });
+    })();
 
     let currentImageIndex = 0;
     const images = document.querySelectorAll('.mobile-gallery img');
 
     function openPreview(img) {
-        const src = img.src;
         const previewImage = document.getElementById('previewImage');
-        previewImage.src = src;
+        const previewModal = document.getElementById('previewModal');
+        if (!previewImage || !previewModal || !img) return;
+
+        previewImage.src = img.src;
         currentImageIndex = Array.from(images).indexOf(img);
-        document.getElementById('previewModal').classList.remove('hidden');
+        previewModal.classList.remove('hidden');
         document.body.classList.add('no-scroll');
         document.addEventListener('keydown', keyHandler);
-        document.getElementById('location-block').classList.add('hidden');
-        document.getElementById('places-block').classList.add('hidden');
+        document.getElementById('location-block')?.classList.add('hidden');
+        document.getElementById('places-block')?.classList.add('hidden');
     }
 
-    function closePreview(event) {
-        document.getElementById('previewModal').classList.add('hidden');
+    function closePreview() {
+        document.getElementById('previewModal')?.classList.add('hidden');
         document.removeEventListener('keydown', keyHandler);
         document.body.classList.remove('no-scroll');
-        document.getElementById('location-block').classList.remove('hidden');
-        document.getElementById('places-block').classList.remove('hidden');
+        document.getElementById('location-block')?.classList.remove('hidden');
+        document.getElementById('places-block')?.classList.remove('hidden');
     }
 
     function keyHandler(event) {
         const previewImage = document.getElementById('previewImage');
-        switch (event.key) {
-            case 'Escape':
-                closePreview(event);
-                break;
-            case 'ArrowLeft':
-                currentImageIndex = (currentImageIndex > 0) ? currentImageIndex - 1 : images.length - 1;
-                previewImage.src = images[currentImageIndex].src;
-                break;
-            case 'ArrowRight':
-                currentImageIndex = (currentImageIndex < images.length - 1) ? currentImageIndex + 1 : 0;
-                previewImage.src = images[currentImageIndex].src;
-                break;
+        if (!previewImage || !images.length) return;
+
+        if (event.key === 'Escape') {
+            closePreview();
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            const direction = event.key === 'ArrowRight' ? 1 : -1;
+            currentImageIndex = (currentImageIndex + direction + images.length) % images.length;
+            previewImage.src = images[currentImageIndex].src;
         }
     }
 
-    document.getElementById('scrollIcon')?.addEventListener('click', function () {
-        document.getElementById('targetSection')?.scrollIntoView({behavior: 'smooth'});
+    document.getElementById('scrollIcon')?.addEventListener('click', () => {
+        document.getElementById('targetSection')?.scrollIntoView({ behavior: 'smooth' });
     });
 </script>
 {% endblock %}
