@@ -37,6 +37,59 @@ async function assertCloseAnchored(page, panelSelector, closeSelector, label) {
     return metrics;
 }
 
+
+const pinnedAssetUrls = [
+    "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css",
+    "https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css",
+    "https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css",
+    "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js",
+];
+
+async function testPinnedAssets() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const statuses = new Map();
+    const failures = [];
+    const integrityErrors = [];
+    page.on("response", response => {
+        if (pinnedAssetUrls.includes(response.url())) statuses.set(response.url(), response.status());
+    });
+    page.on("requestfailed", request => {
+        if (pinnedAssetUrls.includes(request.url())) failures.push(request.url());
+    });
+    page.on("console", message => {
+        if (message.type() === "error" && /integrity|subresource/i.test(message.text())) {
+            integrityErrors.push(message.text());
+        }
+    });
+
+    await page.goto(baseURL + "/events/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(
+        () => Boolean(window.Alpine) && typeof window.WOW === "function",
+        null,
+        { timeout: 10000 },
+    );
+    const stylesheets = await page.evaluate(() =>
+        Array.from(document.styleSheets, sheet => sheet.href).filter(Boolean),
+    );
+    const expectedStylesheets = pinnedAssetUrls.filter(url => url.endsWith(".css"));
+    for (const url of expectedStylesheets) {
+        await check(stylesheets.includes(url), "Pinned stylesheet was not applied: " + url);
+    }
+
+    await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => typeof window.jQuery === "function", null, { timeout: 10000 });
+    for (const url of pinnedAssetUrls) {
+        await check(statuses.get(url) === 200, "Pinned asset did not return HTTP 200: " + url);
+    }
+    await check(failures.length === 0, "Pinned assets failed to load: " + failures.join(", "));
+    await check(integrityErrors.length === 0, "Browser reported SRI errors: " + integrityErrors.join(" | "));
+    await context.close();
+    return { label: "pinned-assets", status: "passed", assets: pinnedAssetUrls.length };
+}
+
 async function testNewsModal(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
     const page = await context.newPage();
@@ -116,6 +169,7 @@ async function testGraduateModal(viewport, suffix) {
 
 try {
     const results = [];
+    results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testNewsModal({ width: 390, height: 844 }, "mobile"));
