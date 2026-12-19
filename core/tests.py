@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.template.loader import get_template
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from .middleware import UniqueVisitMiddleware
@@ -39,6 +39,7 @@ class UniqueVisitMiddlewareTests(TestCase):
         get_location.assert_not_called()
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class PageTemplateSmokeTests(TestCase):
     def test_public_page_templates_compile(self):
         template_names = [
