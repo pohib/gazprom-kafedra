@@ -33,7 +33,7 @@
               {% else %}
                 <img src="{{ img.image_url }}" 
                     alt="News Image" 
-                    class="w-full h-full object-cover rounded"
+                    class="news-card-image"
                     style="object-position: {{ img.crop_position|default:'center' }};">
               {% endif %}
             </div>
@@ -49,7 +49,7 @@
             <div class="news-card-media news-card-placeholder news-card-placeholder-blue">
               <img src="{% static 'img/news/gazprom-placeholder-white.png' %}" 
                   alt="Gazprom Logo White"
-                  class="object-contain w-48 h-48 drop-shadow" />
+                  class="news-card-placeholder-logo" />
             </div>
           {% endif %}
         {% endif %}
@@ -70,7 +70,6 @@
           <span>{{ post.date|date:"d.m.Y" }}</span>
         </div>
         </div>
-      </div>
       </article>
     {% endwith %}
   {% empty %}
