@@ -16,7 +16,10 @@ if [[ ! -f .env ]]; then
   die ".env created. Configure production domains and HTTPS settings, then rerun."
 fi
 
+chmod 600 .env
+
 python3 - <<'PY'
+import re
 from pathlib import Path
 env = {}
 for raw in Path(".env").read_text(encoding="utf-8").splitlines():
@@ -27,6 +30,10 @@ for raw in Path(".env").read_text(encoding="utf-8").splitlines():
 for key in ("DJANGO_SECRET_KEY", "POSTGRES_PASSWORD", "DJANGO_ALLOWED_HOSTS"):
     if not env.get(key) or env[key].startswith("replace-with-"):
         raise SystemExit(f"Set {key} in .env")
+if len(env["DJANGO_SECRET_KEY"]) < 50:
+    raise SystemExit("DJANGO_SECRET_KEY must contain at least 50 characters")
+if not re.fullmatch(r"[0-9a-f]{64}", env["POSTGRES_PASSWORD"]):
+    raise SystemExit("POSTGRES_PASSWORD must be a 64-character hexadecimal secret")
 if env.get("DJANGO_DEBUG", "false").lower() not in {"false", "0", "no"}:
     raise SystemExit("Production requires DJANGO_DEBUG=false")
 for key in ("SECURE_SSL_REDIRECT", "SESSION_COOKIE_SECURE", "CSRF_COOKIE_SECURE"):
@@ -38,8 +45,11 @@ if not hosts or any(h in {"localhost", "127.0.0.1", "*"} for h in hosts):
 origins = [v.strip() for v in env.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if v.strip()]
 if not origins or any(not v.startswith("https://") for v in origins):
     raise SystemExit("DJANGO_CSRF_TRUSTED_ORIGINS must contain HTTPS origins")
-if not env.get("ADMIN_URL") or env["ADMIN_URL"].strip("/") == "admin":
-    raise SystemExit("Set a non-default ADMIN_URL")
+admin_path = env.get("ADMIN_URL", "").strip("/")
+if not admin_path or admin_path == "admin" or not re.fullmatch(r"[A-Za-z0-9_-]+", admin_path):
+    raise SystemExit("Set a non-default URL-safe ADMIN_URL")
+if env.get("HTTP_BIND", "127.0.0.1") != "127.0.0.1":
+    raise SystemExit("Keep HTTP_BIND=127.0.0.1 behind the trusted HTTPS proxy")
 PY
 
 [[ "$(git branch --show-current)" == "$BRANCH" ]] || die "Checkout branch $BRANCH first."
@@ -59,6 +69,8 @@ if [[ -n "$(docker compose ps --status running -q db 2>/dev/null || true)" ]]; t
 fi
 
 docker compose config --quiet
-docker compose up -d --build --remove-orphans --wait --wait-timeout 240
+docker compose pull db nginx
+docker compose build --pull web
+docker compose up -d --remove-orphans --wait --wait-timeout 240
 docker compose ps
 echo "Deployment complete. PostgreSQL volumes and external Cloudflare Tunnel were not touched."
