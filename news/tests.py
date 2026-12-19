@@ -17,7 +17,7 @@ class NormalizeVkPostTests(SimpleTestCase):
         self.assertIsNone(normalize_vk_post({"id": 11, "text": "  "}))
 
     def test_title_is_short_but_body_is_preserved(self):
-        body = "Очень длинный заголовок " * 20 + "\\nПолный текст новости"
+        body = "Очень длинный заголовок " * 20 + "\nПолный текст новости"
         normalized = normalize_vk_post({"id": 12, "text": body, "date": 1})
         self.assertLessEqual(len(normalized["title"]), MAX_NEWS_TITLE_LENGTH)
         self.assertEqual(normalized["body"], body)
