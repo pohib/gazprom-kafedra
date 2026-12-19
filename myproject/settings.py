@@ -147,6 +147,15 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 900,
+        "OPTIONS": {"MAX_ENTRIES": 1000},
+    },
+}
+
 ADMIN_URL = (os.getenv("ADMIN_URL", "admin/").strip("/") or "admin") + "/"
 
 LOGGING = {
