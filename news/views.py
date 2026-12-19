@@ -35,35 +35,54 @@ def normalize_vk_post(post):
         return None
 
     first_line = next((line.strip() for line in body.splitlines() if line.strip()), "")
-    title = re.split(r"(?<=[.!?])\s+", first_line, maxsplit=1)[0].strip()
+    title = re.split(r"(?<=[.!?])\\s+", first_line, maxsplit=1)[0].strip()
     if len(title) > MAX_NEWS_TITLE_LENGTH:
         title = title[: MAX_NEWS_TITLE_LENGTH - 1].rstrip() + "…"
 
+    try:
+        post_date = int(post["date"]) if post.get("date") is not None else None
+    except (TypeError, ValueError, OverflowError):
+        post_date = None
+
+    views = post.get("views")
+    try:
+        view_count = max(0, int(views.get("count", 0))) if isinstance(views, dict) else 0
+    except (TypeError, ValueError, OverflowError):
+        view_count = 0
+
     images = []
-    for attachment in post.get("attachments") or []:
-        if not isinstance(attachment, dict) or attachment.get("type") != "photo":
-            continue
-        photo = attachment.get("photo") or {}
-        sizes = [
-            size for size in photo.get("sizes") or []
-            if isinstance(size, dict) and size.get("url")
-        ]
-        if sizes:
-            largest = max(
-                sizes,
-                key=lambda size: (size.get("width") or 0) * (size.get("height") or 0),
-            )
+    attachments = post.get("attachments")
+    if isinstance(attachments, list):
+        for attachment in attachments:
+            if not isinstance(attachment, dict) or attachment.get("type") != "photo":
+                continue
+            photo = attachment.get("photo")
+            if not isinstance(photo, dict):
+                continue
+            sizes = [
+                size for size in photo.get("sizes") or []
+                if isinstance(size, dict) and isinstance(size.get("url"), str)
+            ]
+            if not sizes:
+                continue
+
+            def image_area(size):
+                try:
+                    return int(size.get("width") or 0) * int(size.get("height") or 0)
+                except (TypeError, ValueError, OverflowError):
+                    return 0
+
+            largest = max(sizes, key=image_area)
             image_url = largest["url"]
-            if image_url not in images:
+            if image_url.startswith("https://") and len(image_url) <= 500 and image_url not in images:
                 images.append(image_url)
 
-    views = post.get("views") or {}
     return {
         "source_id": str(post_id),
         "title": title or first_line or body,
         "body": body,
-        "date": post.get("date"),
-        "views": views.get("count", 0) if isinstance(views, dict) else 0,
+        "date": post_date,
+        "views": view_count,
         "images": images,
     }
 
@@ -143,8 +162,11 @@ def events(request):
                 news_obj.title = post["title"]
             if not news_obj.is_body_edited:
                 news_obj.body = post["body"]
-            if post["date"]:
-                news_obj.date = datetime.fromtimestamp(post["date"], tz=UTC)
+            if post["date"] is not None:
+                try:
+                    news_obj.date = datetime.fromtimestamp(post["date"], tz=UTC)
+                except (OverflowError, OSError, ValueError):
+                    logger.warning("VK post has an invalid publication timestamp; keeping stored date.")
             news_obj.views = post["views"]
             news_obj.save()
 
