@@ -1,94 +1,48 @@
-# Production-развёртывание Gazprom Kafedra
+# Production deployment
 
-Для локальной разработки используйте [scripts/README.md](../scripts/README.md). Эта инструкция описывает production на VPS.
+## First deployment
 
-## Архитектура
-
-- nginx — reverse proxy и раздача static/media;
-- web — Django под Gunicorn;
-- db — PostgreSQL 17, без опубликованного наружу порта;
-- Docker volumes — PostgreSQL, media и static.
-
-SQLite не поддерживается. Django завершит запуск, если DATABASE_URL отсутствует или указывает на другую СУБД.
-
-## Первый запуск VPS
-
-Установите Docker Engine и Compose plugin. Затем:
+Install Docker Engine, Compose v2, Git and Python 3 on the VPS. Clone the repository and check out `main`:
 
 ```bash
 git clone https://github.com/pohib/gazprom-kafedra.git
 cd gazprom-kafedra
 git switch main
-python3 scripts/generate-secrets.py --mode production
+python3 scripts/generate-secrets.py --mode production --env-file .env
 ```
 
-Отредактируйте .env:
-- DJANGO_ALLOWED_HOSTS — публичные домены без схемы;
-- DJANGO_CSRF_TRUSTED_ORIGINS — соответствующие HTTPS origins;
-- ADMIN_URL — собственный непредсказуемый путь админки;
-- DJANGO_DEBUG=false;
-- SECURE_SSL_REDIRECT=true;
-- SESSION_COOKIE_SECURE=true;
-- CSRF_COOKIE_SECURE=true;
-- VK_ACCESS_TOKEN — если нужна синхронизация VK.
-
-Django secret key и пароль PostgreSQL создаются генератором отдельно. Генератор принимает пробелы вокруг `=`, дополняет отсутствующие ключи и не заменяет уже заданные секреты. В production он включает безопасные значения DEBUG/cookie/HTTPS и создаёт случайный ADMIN_URL. Реальные домены и HTTPS origins всё равно нужно указать вручную. Не публикуйте .env и не используйте один env между средами.
-
-Запустите production deploy:
+Set real `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and `VK_ACCESS_TOKEN` in `.env`. Keep `HTTP_BIND=127.0.0.1` behind the existing HTTPS proxy/tunnel. Restrict .env to the deployment account. Then:
 
 ```bash
-./scripts/deploy-vps.sh
+scripts/deploy-vps.sh
 docker compose exec web python manage.py createsuperuser
 ```
 
-Скрипт валидирует production env, требует чистое рабочее дерево и ветку main, делает fast-forward pull, backup PostgreSQL перед обновлением и Compose up с ожиданием healthchecks. Он не запускает docker compose down и не удаляет volumes.
-
-## Сеть и HTTPS
-
-Nginx по умолчанию опубликован на 127.0.0.1:8080. Перед ним должен работать внешний TLS reverse proxy или туннель, который передаёт исходный Host, X-Forwarded-For и X-Forwarded-Proto. PostgreSQL и Gunicorn доступны только внутри Compose-сети. Существующий Cloudflare Tunnel не управляется deploy-скриптом.
-
-Compose использует сеть 172.30.0.0/24. Если эта подсеть занята на VPS, согласованно поменяйте её в compose.yaml, TRUSTED_PROXY_IPS и nginx/default.conf.
-
-## Обновление
+## Routine deployment
 
 ```bash
-./scripts/deploy-vps.sh
-docker compose ps
-docker compose logs --tail=100 web nginx
+scripts/deploy-vps.sh
 ```
 
-Перед применением новой версии скрипт создаёт backup в backups/pre-deploy-*.sql, если PostgreSQL уже работает. Права каталога — 700, backup — 600. Храните копии также вне VPS. Не удаляйте volumes и не используйте docker compose down -v.
+The script validates production env without printing secrets, requires a clean checkout on main, checks that the branch can fast-forward, creates a PostgreSQL backup before pulling, builds the app image, waits for health checks, and smoke-tests the homepage and static CSS. If an updated app fails, it attempts to restore the previous image. Database schema changes are not automatically rolled back; write backward-compatible migrations.
 
-## Резервное копирование и восстановление
+Optional overrides: `DEPLOY_BRANCH` (main), `DEPLOY_WAIT_TIMEOUT` (300 seconds), and `DEPLOY_HEALTH_URL` (http://127.0.0.1:8080/).
 
-Ручной backup:
+## Backup and restore
 
 ```bash
-mkdir -p backups
-docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backups/postgres.sql
+scripts/backup-vps.sh
+scripts/restore-vps.sh backups/postgres-YYYYMMDDTHHMMSSZ.dump
 ```
 
-Для восстановления остановите web/nginx, пересоздайте целевую БД, затем импортируйте SQL backup. Восстановление уничтожает текущее содержимое целевой БД — сначала сохраните отдельную копию.
+Restore is destructive and requires typing RESTORE. It stops web/nginx, restores PostgreSQL and starts the services. It does not restore uploaded media. Store copies of database backups off-host and back up the `media_data` volume separately.
 
-## Перенос прежней SQLite-базы
+Never use `docker compose down -v` on a production host. Do not remove PostgreSQL, media or static volumes during routine deployments.
 
-Если на старой установке есть реальные данные, до переключения экспортируйте их из старой версии приложения:
+## Network and TLS
 
-```bash
-mkdir -p backups
-python manage.py dumpdata --natural-foreign --natural-primary \
-  --exclude contenttypes --exclude auth.permission --exclude sessions \
-  --indent 2 > backups/legacy-data.json
-```
+Compose Nginx binds to localhost port 8080 by default. Keep the existing TLS reverse proxy or tunnel in front of it. Do not expose PostgreSQL or Gunicorn publicly. If changing the Compose subnet, update `TRUSTED_PROXY_IPS` and `nginx/default.conf` consistently.
 
-Скопируйте fixture в backups/ нового checkout, поднимите PostgreSQL и выполните:
+## Render
 
-```bash
-docker compose exec web python manage.py loaddata /backups/legacy-data.json
-```
-
-Перенесите дополнительные файлы старого MEDIA_ROOT в volume media_data и проверьте изображения до переключения публичного трафика. Не удаляйте исходную базу и media до проверки.
-
-## GeoIP
-
-GeoLite2 City необязательна. При необходимости положите GeoLite2-City.mmdb в geoip/ на хосте. Файл не включается в Git или Docker image.
+See [Render deployment](RENDER.md). Render uses managed PostgreSQL, WhiteNoise and a persistent media disk; the VPS Compose topology is unchanged.
