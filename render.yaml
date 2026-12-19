@@ -17,7 +17,7 @@ services:
     dockerContext: .
     healthCheckPath: /
     preDeployCommand: python manage.py migrate --noinput && python manage.py createcachetable --database default
-    autoDeploy: true
+    autoDeployTrigger: commit
     disk:
       name: gazprom-kafedra-media
       mountPath: /var/data/media
@@ -46,9 +46,11 @@ services:
       - key: CSRF_COOKIE_SECURE
         value: "true"
       - key: ADMIN_URL
-        generateValue: true
+        sync: false
       - key: MEDIA_ROOT
         value: /var/data/media
+      - key: DROP_PRIVILEGES
+        value: "true"
       - key: RUN_STARTUP_MIGRATIONS
         value: "false"
       - key: RUN_STARTUP_CACHE_SETUP
