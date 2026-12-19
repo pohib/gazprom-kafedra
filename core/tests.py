@@ -1,10 +1,12 @@
 from unittest.mock import patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.core.cache import cache
 from django.template.loader import get_template
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
+from .context_processors import site_stats
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
 
@@ -100,3 +102,25 @@ class PageTemplateSmokeTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(PlanEvent.objects.count(), 0)
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+)
+class SiteStatsCacheTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_site_stats_are_cached_between_page_requests(self):
+        Visit.objects.create(ip_address="203.0.113.20", user_agent="test")
+        first = site_stats(RequestFactory().get("/"))
+        Visit.objects.create(ip_address="203.0.113.21", user_agent="test")
+        second = site_stats(RequestFactory().get("/"))
+
+        self.assertEqual(first["admin_total_visits"], 1)
+        self.assertEqual(second["admin_total_visits"], 1)
+
+        cache.clear()
+        refreshed = site_stats(RequestFactory().get("/"))
+        self.assertEqual(refreshed["admin_total_visits"], 2)
