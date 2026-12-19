@@ -108,18 +108,7 @@
 </footer>
 
 <script src="{% static 'js/navbar.js' %}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        if (typeof WOW === 'function') {
-            new WOW().init();
-        }
-    }, { once: true });
-</script>
-<script>
-    document.getElementById('scrollIcon')?.addEventListener('click', function () {
-        document.getElementById('targetSection')?.scrollIntoView({behavior: 'smooth'});
-    });
-</script>
+<script defer src="{% static 'js/site.js' %}"></script>
 
 {% block extra_scripts %}
 {% endblock %}

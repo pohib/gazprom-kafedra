@@ -54,6 +54,6 @@ To begin collection, set CSP_REPORT_ONLY_ENABLED=true in a staging environment a
 
 ## Inline-content and XSS sink inventory
 
-The latest static template scan found 10 inline script blocks, 1 inline style block, 47 style attributes, 25 inline event-handler attributes (24 onclick and 1 onkeydown), and 78 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
+The latest static template scan found 8 inline script blocks, 1 inline style block, 47 style attributes, 25 inline event-handler attributes (24 onclick and 1 onkeydown), and 78 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
 
 The plan modal's dynamic course-material link was changed from x-html string construction to a normal anchor with a bound href. The remaining x-html use in the plan is for hard-coded, reviewed skill-description strings containing strong markup. Graduate contact markup is built with Django format_html/format_html_join, and contact URLs are separately validated before links are rendered. The remaining innerHTML use for graduate contacts receives only that generated safe markup; skill tags are created with textContent/innerText.
