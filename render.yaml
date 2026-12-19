@@ -15,7 +15,7 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /
+    healthCheckPath: /healthz/
     preDeployCommand: python manage.py migrate --noinput && python manage.py createcachetable --database default
     autoDeployTrigger: commit
     disk:

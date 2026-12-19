@@ -185,6 +185,7 @@ jobs:
       - name: Start the full stack and smoke-test HTTP and static files
         run: |
           docker compose up -d --wait --wait-timeout 120
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
           docker compose ps

@@ -2,6 +2,7 @@ from django.urls import path, include
 from . import views
 
 urlpatterns = [
+    path('healthz/', views.healthz, name='healthz'),
     path('', views.index, name='index'),
     path('plan/', views.plan, name='plan'),
     path('partners/', views.partners, name='partners'),
