@@ -267,7 +267,11 @@ function selectMonth(month) {
 
 function changeYear(direction) {
     const currentYear = {{ current_year }};
-    const years = {{ years|safe }};
+    const years = [
+        {% for year in years %}
+            {{ year }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
     const newYear = currentYear + direction;
 
     if (years.includes(newYear)) {
