@@ -61,7 +61,7 @@ def normalize_vk_post(post):
     }
 
 def events(request):
-    cached_data = cache.get("events_page_data_v2")
+    cached_data = cache.get("events_page_data_v3")
     if cached_data is not None:
         return render(request, "events.html", {"posts_extended": cached_data})
 
@@ -131,11 +131,13 @@ def events(request):
                 crop_position=old_images.get(image_url, "center"),
             )
 
-    # Reposts and removed VK entries are not retained in the public news feed.
-    News.objects.exclude(source_id__in=vk_ids).delete()
+    # Do not delete records merely because they are outside the latest VK page.
+    # Older versions stored reposts with a composite "<wall_id>_<original_id>" ID;
+    # hide those legacy rows from the feed without destroying editorial history.
 
     news_to_display = (
         News.objects.filter(is_published=True)
+        .exclude(source_id__contains="_")
         .order_by("-date")[:news_count]
     )
     extended_posts = [
@@ -145,7 +147,7 @@ def events(request):
         }
         for post in news_to_display
     ]
-    cache.set("events_page_data_v2", extended_posts, 60 * 15)
+    cache.set("events_page_data_v3", extended_posts, 60 * 15)
     return render(request, "events.html", {"posts_extended": extended_posts})
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
