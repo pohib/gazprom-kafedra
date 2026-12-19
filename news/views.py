@@ -96,14 +96,12 @@ def events(request):
         return render(request, "events.html", {"posts_extended": extended_posts})
 
 
-    vk_ids = set()
     for raw_post in payload["response"]["items"]:
         post = normalize_vk_post(raw_post)
         if post is None:
             continue
 
         source_id = post["source_id"]
-        vk_ids.add(source_id)
         news_obj, _ = News.objects.get_or_create(source_id=source_id)
 
         # Keep editor changes and intentionally hidden posts intact.
