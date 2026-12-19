@@ -3322,3 +3322,18 @@ html.news-image-viewer-open::-webkit-scrollbar {
     width: 0 !important;
     height: 0 !important;
 }
+
+
+/* Prevent the page behind the graduates dialog from scrolling. */
+html.graduate-modal-open,
+body.graduate-modal-open {
+    overflow: hidden !important;
+    scrollbar-width: none !important;
+}
+
+html.graduate-modal-open::-webkit-scrollbar,
+body.graduate-modal-open::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}

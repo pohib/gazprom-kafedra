@@ -107,9 +107,9 @@
             {% endif %}
         </div>
     </div>
-    <div id="graduateModal" class="modal-overlay" onclick="closeModal()">
+    <div id="graduateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName" onclick="closeModal()">
         <div class="modal-content-2 wider-modal" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <button type="button" class="modal-close" aria-label="Закрыть карточку выпускника" onclick="closeModal()">&times;</button>
             
             <div class="modal-scrollable-container">
                 
@@ -181,10 +181,13 @@
             }
         });
     }
+    let graduateModalReturnFocus = null;
+
     function openModal(name, group, year, spec, desc, photo, status, vkr, supervisor, skills, achievements, work, contacts) {
         const modal = document.getElementById('graduateModal');
         const infoSide = document.querySelector('.modal-info-side');
         const isValid = (val) => val && val !== '' && val !== 'None' && val !== 'undefined';
+        graduateModalReturnFocus = document.activeElement;
         document.getElementById('modalName').innerText = name;
         const meta = document.getElementById('modalMeta');
         const groupIcon = document.createElement('i');
@@ -266,17 +269,44 @@
             }
         }
         modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
+        document.documentElement.classList.add('graduate-modal-open');
+        document.body.classList.add('graduate-modal-open');
+        modal.querySelector('.modal-close')?.focus();
         if (infoSide) infoSide.scrollTop = 0;
     }
     function closeModal() {
         const modal = document.getElementById('graduateModal');
+        if (!modal.classList.contains('active')) return;
         modal.classList.remove('active');
-        document.body.style.overflow = '';
+        document.documentElement.classList.remove('graduate-modal-open');
+        document.body.classList.remove('graduate-modal-open');
+        if (graduateModalReturnFocus && typeof graduateModalReturnFocus.focus === 'function') {
+            graduateModalReturnFocus.focus();
+        }
     }
     document.addEventListener('keydown', function(e) {
-        if (e.key === "Escape") {
+        const modal = document.getElementById('graduateModal');
+        if (!modal.classList.contains('active')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
             closeModal();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+            .filter(element => element.getClientRects().length > 0);
+        if (!focusable.length) {
+            e.preventDefault();
+            return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
         }
     });
     window.onclick = function(event) {
