@@ -1825,6 +1825,7 @@ html body #modal {
 }
 
 .graduates-glass {
+    position: relative;
     max-width: 1200px;
     margin: 0 auto;
     padding: 40px 32px;
@@ -1862,18 +1863,6 @@ html body #modal {
     mask-composite: exclude;
     opacity: 0.8;
     pointer-events: none;
-}
-
-@keyframes graduatesGradient {
-    0% {
-        background-position: 0% 50%;
-    }
-    50% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0% 50%;
-    }
 }
 
 .graduates-container {
@@ -3145,7 +3134,7 @@ body,main{background:#FFF} main{min-height:55vh}
 .news-modal-vk-link:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,25,55,.2)}
 .news-full-image{z-index:12020}
 .news-full-image-nav{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.4);background:rgba(0,45,90,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.graduates-section{background:#FFF !important;background-image:none !important}
+.graduates-section{background:#F5F7FA !important;background-image:none !important}
 .graduates-glass{background:rgba(255,255,255,.94);border-color:#E4EDF5;box-shadow:0 14px 40px rgba(0,63,125,.07)}
 .graduates-header h1{color:#003F7D}
 .statistics-section{background:#F7FAFD;border:1px solid #E2EBF3;border-radius:20px}
