@@ -3337,3 +3337,124 @@ body.graduate-modal-open::-webkit-scrollbar {
     width: 0 !important;
     height: 0 !important;
 }
+
+
+/* Modal ergonomics: keep controls anchored to the dialog and scrollbars inside its surface. */
+.news-modal-panel {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #9BB6CC transparent;
+}
+
+.news-modal-panel::-webkit-scrollbar {
+    width: 9px;
+}
+
+.news-modal-panel::-webkit-scrollbar-track {
+    margin-block: 12px;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.news-modal-panel::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: #9BB6CC;
+    background-clip: padding-box;
+}
+
+.news-modal-panel::-webkit-scrollbar-thumb:hover {
+    background: #6F91AD;
+    background-clip: padding-box;
+}
+
+.news-modal-close {
+    position: sticky;
+    top: 12px;
+    right: auto;
+    z-index: 8;
+    flex: 0 0 46px;
+    align-self: flex-end;
+    margin: 12px 12px -58px 0;
+}
+
+/* The graduates dialog owns its scroll area; the close control stays on the panel. */
+.modal-content-2.wider-modal {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.modal-content-2.wider-modal > .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 20;
+}
+
+.modal-info-side {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #9BB6CC transparent;
+}
+
+.modal-info-side::-webkit-scrollbar,
+.modal-scrollable-container::-webkit-scrollbar {
+    width: 9px;
+}
+
+.modal-info-side::-webkit-scrollbar-track,
+.modal-scrollable-container::-webkit-scrollbar-track {
+    margin-block: 10px;
+    border-radius: 999px;
+    background: transparent;
+}
+
+.modal-info-side::-webkit-scrollbar-thumb,
+.modal-scrollable-container::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: #9BB6CC;
+    background-clip: padding-box;
+}
+
+.modal-info-side::-webkit-scrollbar-thumb:hover,
+.modal-scrollable-container::-webkit-scrollbar-thumb:hover {
+    background: #6F91AD;
+    background-clip: padding-box;
+}
+
+@media (max-width: 850px) {
+    .modal-content-2.wider-modal {
+        overflow: hidden;
+    }
+
+    .modal-content-2.wider-modal > .modal-scrollable-container {
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: #9BB6CC transparent;
+        border-radius: inherit;
+    }
+
+    .modal-content-2.wider-modal > .modal-scrollable-container > .modal-info-side {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        flex: 0 0 auto;
+    }
+
+    .modal-content-2.wider-modal > .modal-scrollable-container > .modal-photo-side {
+        flex: 0 0 300px;
+    }
+
+    .modal-content-2.wider-modal > .modal-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+    }
+}
