@@ -176,6 +176,26 @@ class EventsViewTests(TestCase):
         self.assertIn("505", displayed_ids)
         self.assertNotIn("-123456_789", displayed_ids)
 
+
+    @patch("news.views.requests.get")
+    @patch("news.views.VK_GROUP_ID", "")
+    @patch("news.views.VK_ACCESS_TOKEN", "")
+    def test_missing_vk_credentials_uses_database_without_network_request(self, get):
+        news = News.objects.create(
+            source_id="manual-credential-fallback",
+            title="Локальная новость",
+            body="Текст из базы",
+        )
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            news,
+            [item["post"] for item in response.context["posts_extended"]],
+        )
+        get.assert_not_called()
+
     def test_event_templates_compile(self):
         get_template("events.html")
         get_template("event_detail.html")
