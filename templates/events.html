@@ -24,17 +24,10 @@
       <article class="news-card cursor-pointer flex flex-col" role="button" tabindex="0" aria-label="Открыть новость: {{ post.title|escape }}" data-news-index="{{ forloop.counter0 }}">
         {% if img and img.safe_image_url %}
             <div class="news-card-media">
-              {% if '%' in img.safe_crop_position %}
-                <img src="{{ img.safe_image_url }}" 
-                    alt="News Image" 
+              <img src="{{ img.safe_image_url }}"
+                    alt="News Image"
                     class="news-card-image"
-                    style="object-position: center {{ img.safe_crop_position|default:'center' }};">
-              {% else %}
-                <img src="{{ img.safe_image_url }}" 
-                    alt="News Image" 
-                    class="news-card-image"
-                    style="object-position: {{ img.safe_crop_position|default:'center' }};">
-              {% endif %}
+                    data-crop-position="{{ img.safe_crop_position|default:'center' }}">
             </div>
         {% else %}
           {% if logo_choice == 'blue' %}
