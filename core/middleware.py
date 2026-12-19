@@ -3,7 +3,6 @@ import logging
 from datetime import timedelta
 
 from django.conf import settings
-from django.http import HttpResponseForbidden
 from django.utils import timezone
 from django.utils.deprecation import MiddlewareMixin
 
@@ -67,12 +66,3 @@ class UniqueVisitMiddleware(MiddlewareMixin):
 
         return str(peer_ip)
 
-
-class BlockBotsInAdminMiddleware(MiddlewareMixin):
-    def process_request(self, request):
-        admin_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/"
-        if request.path.startswith(admin_path):
-            user_agent = request.META.get('HTTP_USER_AGENT', '').lower()
-            bot_patterns = ['googlebot', 'bingbot', 'yandexbot', 'slurp']
-            if any(bot in user_agent for bot in bot_patterns):
-                return HttpResponseForbidden()
