@@ -57,6 +57,35 @@ class NormalizeVkPostTests(SimpleTestCase):
         })
         self.assertEqual(normalized["images"], ["https://example.test/large.jpg"])
 
+    def test_invalid_photo_urls_are_ignored_even_when_they_look_like_https(self):
+        invalid_urls = (
+            "https://user:password@example.test/private.jpg",
+            "https://example.test\\\\@evil.test/photo.jpg",
+            "https://exa mple.test/photo.jpg",
+            "https://example.test:99999/photo.jpg",
+        )
+        normalized = normalize_vk_post({
+            "id": 17,
+            "text": "Новость с поддельными адресами изображений",
+            "attachments": [{
+                "type": "photo",
+                "photo": {
+                    "sizes": [
+                        {"url": url, "width": 2000, "height": 2000}
+                        for url in invalid_urls
+                    ] + [
+                        {
+                            "url": "https://cdn.example.test/valid.jpg",
+                            "width": 800,
+                            "height": 600,
+                        }
+                    ]
+                },
+            }],
+        })
+
+        self.assertEqual(normalized["images"], ["https://cdn.example.test/valid.jpg"])
+
     def test_posts_without_photos_are_valid(self):
         normalized = normalize_vk_post({"id": 14, "text": "Новость без фото"})
         self.assertEqual(normalized["images"], [])

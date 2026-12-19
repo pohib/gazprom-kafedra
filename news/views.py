@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 import requests
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
@@ -77,14 +79,22 @@ def normalize_vk_post(post):
                     continue
                 try:
                     parsed_url = urlsplit(image_url)
-                except ValueError:
-                    continue
-                if (
-                    parsed_url.scheme != "https"
-                    or not parsed_url.hostname
-                    or parsed_url.username is not None
-                    or parsed_url.password is not None
-                ):
+                    parsed_port = parsed_url.port
+                    if (
+                        parsed_url.scheme != "https"
+                        or not parsed_url.hostname
+                        or not parsed_url.netloc
+                        or parsed_url.username is not None
+                        or parsed_url.password is not None
+                        or (parsed_port is not None and not 1 <= parsed_port <= 65535)
+                        or any(
+                            char.isspace() or char == "\\\\" or ord(char) < 32 or ord(char) == 127
+                            for char in image_url
+                        )
+                    ):
+                        continue
+                    URLValidator(schemes=["https"])(image_url)
+                except (ValueError, ValidationError):
                     continue
                 sizes.append(size)
 
