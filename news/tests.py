@@ -60,7 +60,7 @@ class NormalizeVkPostTests(SimpleTestCase):
     def test_invalid_photo_urls_are_ignored_even_when_they_look_like_https(self):
         invalid_urls = (
             "https://user:password@example.test/private.jpg",
-            "https://example.test\\\\@evil.test/photo.jpg",
+            "https://example.test\\@evil.test/photo.jpg",
             "https://exa mple.test/photo.jpg",
             "https://example.test:99999/photo.jpg",
         )

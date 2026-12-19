@@ -88,7 +88,7 @@ def normalize_vk_post(post):
                         or parsed_url.password is not None
                         or (parsed_port is not None and not 1 <= parsed_port <= 65535)
                         or any(
-                            char.isspace() or char == "\\\\" or ord(char) < 32 or ord(char) == 127
+                            char.isspace() or char == "\\" or ord(char) < 32 or ord(char) == 127
                             for char in image_url
                         )
                     ):
