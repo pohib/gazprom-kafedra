@@ -54,31 +54,31 @@
                         {% endif %}
 
                         {% if event.registration_deadline %}
-                        <div class="flex items-center p-5 bg-deadline-gradient text-white rounded-2xl shadow-xl meta-card">
+                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
                             <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">⏰</div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.registration_deadline|date:"d.m.Y" }}</div>
-                                <div class="text-orange-100 text-sm font-medium uppercase tracking-wide">Заявки до</div>
+                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Заявки до</div>
                             </div>
                         </div>
                         {% endif %}
 
                         {% if event.location %}
-                        <div class="flex items-center p-5 bg-location-gradient text-white rounded-2xl shadow-xl meta-card">
+                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
                             <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">📍</div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.location }}</div>
-                                <div class="text-emerald-100 text-sm font-medium uppercase tracking-wide">Место проведения</div>
+                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Место проведения</div>
                             </div>
                         </div>
                         {% endif %}
 
                         {% if event.venue %}
-                        <div class="flex items-center p-5 bg-venue-gradient text-white rounded-2xl shadow-xl meta-card lg:col-span-1 md:col-span-2">
+                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card lg:col-span-1 md:col-span-2">
                             <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">🏛️</div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.venue }}</div>
-                                <div class="text-indigo-100 text-sm font-medium uppercase tracking-wide">Площадка</div>
+                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Площадка</div>
                             </div>
                         </div>
                         {% endif %}
