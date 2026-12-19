@@ -9,7 +9,6 @@ from django.utils.deprecation import MiddlewareMixin
 from .geoip_utils import get_location_from_ip
 from .models import Visit
 
-
 logger = logging.getLogger(__name__)
 
 
