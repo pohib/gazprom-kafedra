@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 
+
 class News(models.Model):
     source_id = models.CharField(max_length=100, unique=True, verbose_name='ID поста')
     title = models.CharField(max_length=2000, verbose_name='Заголовок')
@@ -50,7 +51,7 @@ class NewsSettings(models.Model):
     news_count = models.PositiveIntegerField(default=6, verbose_name='Кол-во новостей для парсинга')
 
     def __str__(self):
-        return f"Настройки новостей"
+        return "Настройки новостей"
 
     class Meta:
         verbose_name = "Настройка новостей"
@@ -80,7 +81,7 @@ class Event(models.Model):
     class Meta:
         verbose_name = 'Мероприятие'
         verbose_name_plural = 'Мероприятия'
-        ordering = ['-event_date_start']
+        ordering = ('-event_date_start',)
 
     def __str__(self):
         return self.title
