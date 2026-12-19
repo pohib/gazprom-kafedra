@@ -53,6 +53,9 @@ async function testRuntimeOriginInventory() {
     const pages = [
         { name: "home", path: "/", wait: 1500 },
         { name: "plan", path: "/plan/", wait: 400 },
+        { name: "enrollment", path: "/enrollment/", wait: 300 },
+        { name: "achievements", path: "/achievements/", wait: 300 },
+        { name: "contact", path: "/contact/", wait: 300 },
         { name: "partners", path: "/partners/", wait: 400 },
         { name: "events", path: "/events/", wait: 400 },
         { name: "calendar", path: "/events/calendar/", wait: 400 },
