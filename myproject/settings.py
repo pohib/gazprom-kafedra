@@ -7,16 +7,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / '.env')
 
-if os.getenv('RENDER'):
-    DEBUG = False
-    ALLOWED_HOSTS = ['*']
-
 SECRET_KEY = os.getenv('SECRET_KEY', '')
-DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
+DEBUG = os.getenv('DEBUG', 'False' if os.getenv('RENDER') else 'True').lower() == 'true'
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        '*' if os.getenv('RENDER') else 'localhost,127.0.0.1',
+    ).split(',')
     if host.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
