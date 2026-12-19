@@ -152,7 +152,7 @@ class EventsViewTests(TestCase):
     @patch("news.views.requests.get")
     def test_legacy_repost_rows_are_not_shown(self, get):
         News.objects.create(
-            source_id="wall_legacy_original",
+            source_id="-123456_789",
             title="Старый репост",
             body="Не показывать",
         )
@@ -174,7 +174,7 @@ class EventsViewTests(TestCase):
             item["post"].source_id for item in response.context["posts_extended"]
         }
         self.assertIn("505", displayed_ids)
-        self.assertNotIn("wall_legacy_original", displayed_ids)
+        self.assertNotIn("-123456_789", displayed_ids)
 
     def test_event_templates_compile(self):
         get_template("events.html")
@@ -208,3 +208,89 @@ class NewsAdminCacheTests(TestCase):
             self.request, settings, self.form, True
         )
         self.assert_events_cache_invalidated()
+
+
+    @patch("news.views.requests.get")
+    def test_source_ids_with_non_legacy_underscores_are_not_hidden(self, get):
+        News.objects.create(
+            source_id="manual_campaign_2026",
+            title="Ручная публикация",
+            body="Должна отображаться",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {"items": [{"id": 607, "text": "Новая новость"}]}
+        }
+        get.return_value = api_response
+
+        response = self.client.get(reverse("news:events"))
+        displayed_ids = {
+            item["post"].source_id for item in response.context["posts_extended"]
+        }
+        self.assertIn("manual_campaign_2026", displayed_ids)
+
+    @patch("news.views.requests.get")
+    def test_editorial_images_are_not_overwritten_by_vk_sync(self, get):
+        news = News.objects.create(
+            source_id="808",
+            title="Ручной заголовок",
+            body="Ручной текст",
+            is_images_edited=True,
+        )
+        NewsImage.objects.create(
+            news=news,
+            image_url="https://example.test/editorial.jpg",
+            crop_position="top",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {"items": [{
+                "id": 808,
+                "text": "Обновление VK",
+                "attachments": [{
+                    "type": "photo",
+                    "photo": {"sizes": [{
+                        "url": "https://example.test/vk.jpg",
+                        "width": 1200,
+                        "height": 800,
+                    }]},
+                }],
+            }]}
+        }
+        get.return_value = api_response
+
+        self.client.get(reverse("news:events"))
+
+        self.assertEqual(
+            list(news.images.values_list("image_url", flat=True)),
+            ["https://example.test/editorial.jpg"],
+        )
+
+    @patch("news.views.requests.get")
+    def test_unchanged_vk_images_keep_crop_position(self, get):
+        news = News.objects.create(source_id="809", title="Заголовок", body="Текст")
+        NewsImage.objects.create(
+            news=news,
+            image_url="https://example.test/same.jpg",
+            crop_position="bottom",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {"items": [{
+                "id": 809,
+                "text": "Обновление текста",
+                "attachments": [{
+                    "type": "photo",
+                    "photo": {"sizes": [{
+                        "url": "https://example.test/same.jpg",
+                        "width": 1200,
+                        "height": 800,
+                    }]},
+                }],
+            }]}
+        }
+        get.return_value = api_response
+
+        self.client.get(reverse("news:events"))
+
+        self.assertEqual(news.images.get().crop_position, "bottom")
