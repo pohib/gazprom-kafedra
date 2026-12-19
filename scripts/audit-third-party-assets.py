@@ -1,60 +1,162 @@
 #!/usr/bin/env python3
-"""Guard the reviewed third-party browser asset origins."""
+"""Inventory third-party browser requests and report SRI/CSP migration work."""
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
-ALLOWED_HOSTS = {"cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "yandex.ru"}
+ALLOWED_HOSTS = {
+    "cdnjs.cloudflare.com",
+    "cdn.jsdelivr.net",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "yandex.ru",
+}
+RESOURCE_ATTRIBUTES = {
+    "script": ("src",),
+    "iframe": ("src",),
+    "img": ("src", "srcset"),
+    "source": ("src", "srcset"),
+    "video": ("src", "poster"),
+    "audio": ("src",),
+    "track": ("src",),
+    "embed": ("src",),
+    "object": ("data",),
+}
+CSS_URL = re.compile(r"url\(\s*(['\"]?)(https?://[^)'\"\s]+)\1\s*\)", re.IGNORECASE)
+JS_URL = re.compile(r"""(?:(?:fetch|import)\s*\(\s*|(?:src|href)\s*[:=]\s*)['"](https?://[^'"]+)['"]""")
+URL_IN_SRCSET = re.compile(r"https?://[^\s,]+")
+
 
 class AssetParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.assets = []
         self.inline_scripts = 0
+        self.inline_styles = 0
+        self.inline_script_urls = []
+        self.inline_css_urls = []
+        self._in_script = False
+        self._in_style = False
+        self._script_parts = []
+        self._style_parts = []
+
+    def _record(self, tag, url, has_integrity, kind):
+        if url and url.startswith(("http://", "https://")):
+            self.assets.append((tag, url.strip(), has_integrity, kind))
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        attr = "src" if tag in {"script", "iframe", "img"} else "href" if tag == "link" and "stylesheet" in (values.get("rel") or "").lower() else None
-        if tag == "script" and not values.get("src"):
-            self.inline_scripts += 1
-        url = values.get(attr) if attr else None
-        if url and url.startswith(("http://", "https://")):
-            self.assets.append((tag, url, "integrity" in values))
+        if tag == "script":
+            if values.get("src"):
+                self._record(tag, values["src"], "integrity" in values, "script")
+            else:
+                self.inline_scripts += 1
+                self._in_script = True
+                self._script_parts = []
+        elif tag == "style":
+            self.inline_styles += 1
+            self._in_style = True
+            self._style_parts = []
+
+        for attr in RESOURCE_ATTRIBUTES.get(tag, ()):
+            value = values.get(attr, "")
+            if attr == "srcset":
+                for url in URL_IN_SRCSET.findall(value):
+                    self._record(tag, url, False, "resource")
+            else:
+                self._record(tag, value, False, "resource")
+
+        if tag == "link":
+            rel = set((values.get("rel") or "").lower().split())
+            kind = "stylesheet" if "stylesheet" in rel else "preload" if "preload" in rel or "modulepreload" in rel else "resource"
+            self._record(tag, values.get("href"), "integrity" in values, kind)
+
+        style = values.get("style", "")
+        self.inline_css_urls.extend(CSS_URL.findall(style))
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_script:
+            content = "".join(self._script_parts)
+            self.inline_script_urls.extend(JS_URL.findall(content))
+            self._in_script = False
+        elif tag == "style" and self._in_style:
+            content = "".join(self._style_parts)
+            self.inline_css_urls.extend(CSS_URL.findall(content))
+            self._in_style = False
+
+    def handle_data(self, data):
+        if self._in_script:
+            self._script_parts.append(data)
+        if self._in_style:
+            self._style_parts.append(data)
+
 
 def main():
     hosts = defaultdict(set)
     missing_sri = []
     errors = []
     inline_total = 0
-    for path in sorted(Path("templates").rglob("*.html")):
+    inline_style_total = 0
+    dynamic_urls = []
+    templates = sorted(Path("templates").rglob("*.html"))
+    stylesheets = sorted(Path("static").rglob("*.css"))
+
+    for path in templates:
         parser = AssetParser()
         parser.feed(path.read_text(encoding="utf-8"))
         inline_total += parser.inline_scripts
-        for tag, url, has_integrity in parser.assets:
+        inline_style_total += parser.inline_styles
+        dynamic_urls.extend((path, url) for url in parser.inline_script_urls)
+        for url in parser.inline_css_urls:
+            # CSS URL extraction returns (quote, URL) pairs.
+            if isinstance(url, tuple):
+                url = url[1]
+            parser.assets.append(("style", url, False, "resource"))
+        for tag, url, has_integrity, kind in parser.assets:
             parsed = urlsplit(url)
             host = (parsed.hostname or "").lower()
-            hosts[host].add(f"{path}:{tag}")
-            if parsed.scheme != "https":
-                errors.append(f"{path}: non-HTTPS asset: {url}")
+            hosts[host].add(f"{path}:{tag}:{kind}")
+            if parsed.scheme != "https" or not host:
+                errors.append(f"{path}: non-HTTPS or malformed browser URL: {url}")
             if host not in ALLOWED_HOSTS:
-                errors.append(f"{path}: unreviewed host: {host}")
-            if tag in {"script", "link"} and not has_integrity:
+                errors.append(f"{path}: unreviewed browser origin: {host or '(missing host)'}")
+            if kind in {"script", "stylesheet"} and not has_integrity:
                 missing_sri.append(f"{path}: {url}")
-    print("Reviewed browser asset origins:")
+
+    for path in stylesheets:
+        content = path.read_text(encoding="utf-8")
+        for _, url in CSS_URL.findall(content):
+            parsed = urlsplit(url)
+            host = (parsed.hostname or "").lower()
+            hosts[host].add(f"{path}:css:url()")
+            if parsed.scheme != "https" or not host:
+                errors.append(f"{path}: non-HTTPS or malformed CSS URL: {url}")
+            if host not in ALLOWED_HOSTS:
+                errors.append(f"{path}: unreviewed CSS origin: {host or '(missing host)'}")
+
+    print("Third-party browser origins:")
     for host in sorted(hosts):
         print(f"  {host}: {len(hosts[host])} reference(s)")
     print(f"Inline script blocks: {inline_total}")
+    print(f"Inline style blocks: {inline_style_total}")
     print(f"External scripts/stylesheets without SRI: {len(missing_sri)}")
     for item in missing_sri:
         print(f"  SRI TODO: {item}")
+    if dynamic_urls:
+        print(f"External URLs referenced by inline JavaScript: {len(dynamic_urls)}")
+        for path, url in dynamic_urls:
+            print(f"  DYNAMIC: {path}: {url}")
+    print("Note: template expressions, runtime-generated URLs, and CSS imported by remote stylesheets require browser/network inspection.")
     if errors:
         print("Third-party asset audit failed:")
         for error in errors:
             print(f"  ERROR: {error}")
         return 1
-    print("Third-party origins are HTTPS and match the reviewed allowlist.")
+    print("Static browser asset origins are HTTPS and match the reviewed allowlist.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
