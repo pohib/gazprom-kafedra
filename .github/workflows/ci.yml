@@ -189,6 +189,24 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
           docker compose ps
+      - name: Seed browser modal fixtures
+        run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-tools" --no-save playwright@1.58.2
+          "$RUNNER_TEMP/browser-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser-tools/node_modules/playwright/index.mjs
+          SMOKE_BASE_URL: http://127.0.0.1:8080
+        run: node scripts/browser-modal-smoke.mjs
+      - name: Upload browser modal screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-modal-smoke
+          path: artifacts/browser-modal-smoke/
+          if-no-files-found: ignore
       - name: Stop Compose stack
         if: always()
         run: docker compose down -v

@@ -1,0 +1,37 @@
+from django.core.cache import cache
+
+from halloffame.models import Graduate
+from news.models import News, NewsImage
+
+news, _ = News.objects.update_or_create(
+    source_id="browser-modal-smoke-test",
+    defaults={
+        "title": "Browser modal smoke test",
+        "body": ("Long modal content for browser scroll verification. " * 180),
+        "is_published": True,
+    },
+)
+NewsImage.objects.filter(news=news).delete()
+NewsImage.objects.create(
+    news=news,
+    image_url="https://example.com/browser-modal-smoke.jpg",
+    crop_position="center",
+)
+
+Graduate.objects.filter(full_name="Browser Modal Smoke Graduate").delete()
+Graduate.objects.create(
+    full_name="Browser Modal Smoke Graduate",
+    group="QA-01",
+    graduation_year=2026,
+    specialization="Browser modal regression testing",
+    status="Test fixture",
+    short_info="Temporary browser-test fixture.",
+    description=("Long graduate biography for browser scroll verification. " * 220),
+    vkr_theme="Modal positioning and scroll behavior",
+    scientific_supervisor="CI fixture",
+    key_skills=", ".join(["Python", "Django", "Playwright"] * 30),
+    achievements=("A deliberately long achievement entry. " * 40),
+    current_work_place="CI only",
+)
+cache.delete("events_page_data_v3")
+print("Browser modal smoke fixtures created.")
