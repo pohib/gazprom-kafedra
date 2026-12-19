@@ -47,7 +47,6 @@ Compose Nginx binds to localhost port 8080 by default. Keep the existing TLS rev
 
 See [Render deployment](RENDER.md). Render uses managed PostgreSQL, WhiteNoise, a persistent media disk, and Django's opt-in media endpoint; the VPS Compose topology is unchanged.
 
-
 ## Visitor privacy retention
 
 Visitor records remain available for aggregate visit counters, but identifying fields are automatically anonymized after seven days:
@@ -55,7 +54,7 @@ Visitor records remain available for aggregate visit counters, but identifying f
 - User-Agent and session key are cleared.
 - The visit row, timestamp, city and country remain for aggregate statistics.
 
-The Docker Compose `privacy-cleanup` service anonymizes visitor records and removes PostgreSQL `.dump` archives in `backups/` older than seven days, checking hourly. On Render, the `gazprom-kafedra-privacy-cleanup` Cron Job runs hourly and anonymizes visitor records in the shared PostgreSQL database. Render-managed PostgreSQL recovery and export retention is controlled by Render; see its current [backup policy](https://render.com/docs/postgresql-backups).
+The Docker Compose `privacy-cleanup` service anonymizes visitor records hourly. On Render, the `gazprom-kafedra-privacy-cleanup` Cron Job runs hourly and anonymizes visitor records in the shared PostgreSQL database. Render-managed PostgreSQL recovery and export retention is controlled by Render; see its current [backup policy](https://render.com/docs/postgresql-backups). Render Cron Jobs have a minimum monthly charge of $1 per service.
 
 To run the cleanup manually:
 
@@ -63,8 +62,17 @@ To run the cleanup manually:
 docker compose exec web python manage.py anonymize_old_visits
 ```
 
-The anonymization operation is idempotent and does not delete aggregate visit records. Keep any copies of database dumps stored outside the VPS `backups/` directory or in external storage under the same seven-day retention policy; the local cleanup service cannot remove off-host copies. Uploaded media files are not affected by this database retention policy.
+The anonymization operation is idempotent and does not delete aggregate visit records.
 
+Database dump archives are separate copies of personal data. On VPS, schedule the supplied backup-pruning script on the host; copies stored off-host must have the same retention configured at their destination. Uploaded media files are not affected by this database retention policy.
+
+Add this host cron entry (replace the path with the actual checkout path):
+
+```cron
+0 * * * * /path/to/gazprom-kafedra/scripts/prune-db-backups.sh
+```
+
+The script only removes PostgreSQL `.dump` files older than seven days from the repository's `backups/` directory.
 
 ## Uploaded image limits
 

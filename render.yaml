@@ -91,3 +91,5 @@ services:
         value: "false"
       - key: RUN_STARTUP_CACHE_SETUP
         value: "false"
+      - key: RUN_COLLECTSTATIC
+        value: "false"
