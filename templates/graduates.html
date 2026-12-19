@@ -186,14 +186,28 @@
         const infoSide = document.querySelector('.modal-info-side');
         const isValid = (val) => val && val !== '' && val !== 'None' && val !== 'undefined';
         document.getElementById('modalName').innerText = name;
-        document.getElementById('modalMeta').innerHTML = `<i class="fas fa-users"></i> ${group} &nbsp;&nbsp; 
-                                                            <i class="fas fa-calendar-alt"></i> ${year}`;
+        const meta = document.getElementById('modalMeta');
+        const groupIcon = document.createElement('i');
+        groupIcon.className = 'fas fa-users';
+        const yearIcon = document.createElement('i');
+        yearIcon.className = 'fas fa-calendar-alt';
+        meta.replaceChildren(
+            groupIcon,
+            document.createTextNode(` ${group}   `),
+            yearIcon,
+            document.createTextNode(` ${year}`)
+        );
         document.getElementById('modalSpec').innerText = spec;
         document.getElementById('modalDesc').innerText = isValid(desc) ? desc : "Биография выпускника скоро будет дополнена.";
         const statusEl = document.getElementById('modalStatus');
         if (statusEl) {
             if (isValid(status)) {
-                statusEl.innerHTML = `<i class="fas fa-graduation-cap"></i> ${status}`;
+                const statusIcon = document.createElement('i');
+                statusIcon.className = 'fas fa-graduation-cap';
+                statusEl.replaceChildren(
+                    statusIcon,
+                    document.createTextNode(` ${status}`)
+                );
                 statusEl.style.display = 'inline-flex';
             } else {
                 statusEl.style.display = 'none';
