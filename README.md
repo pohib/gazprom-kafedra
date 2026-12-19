@@ -58,9 +58,9 @@ PostgreSQL, пользовательские media и собранная ста�
 ## Проверки
 
     docker compose config
-    python manage.py check
-    python manage.py makemigrations --check --dry-run
-    python manage.py test --verbosity 2
+    docker compose exec web python manage.py check
+    docker compose exec web python manage.py makemigrations --check --dry-run
+    docker compose exec web python manage.py test --verbosity 2
 
 CI запускает Django-тесты на PostgreSQL, проверяет миграции, SAST, зависимости,
 секреты, Docker Compose и конфигурацию Nginx.
