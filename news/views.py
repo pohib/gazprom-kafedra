@@ -31,7 +31,7 @@ def events(request):
         if "response" not in payload:
             raise ValueError("VK API returned an error payload")
     except (requests.RequestException, ValueError):
-        news_qs = News.objects.filter(is_published=True).order_by("-date")[:news_count]
+        news_qs = News.objects.filter(is_published=True).exclude(source_id__contains="_").order_by("-date")[:news_count]
         extended_posts = [
             {"post": post, "logo_choice": None if post.images.exists() else random.choice(["blue", "white"])}
             for post in news_qs
@@ -51,7 +51,7 @@ def events(request):
         news_obj, _ = News.objects.get_or_create(source_id=source_id)
 
         # Keep editor changes and intentionally hidden posts intact.
-        if news_obj.is_title_edited or news_obj.is_body_edited or not news_obj.is_published:
+        if not news_obj.is_published:
             continue
 
         if not news_obj.is_title_edited:
