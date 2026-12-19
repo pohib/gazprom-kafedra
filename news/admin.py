@@ -1,7 +1,8 @@
 from django.contrib import admin
-from .models import News, NewsImage, NewsSettings, Event
-from django.utils.html import format_html
 from django.core.cache import cache
+from django.utils.html import format_html
+
+from .models import Event, News, NewsImage, NewsSettings
 
 
 EVENTS_PAGE_CACHE_KEY = 'events_page_data_v3'
@@ -33,7 +34,7 @@ class NewsAdmin(admin.ModelAdmin):
     list_filter = ('is_published', 'date')
     search_fields = ('title', 'body')
     ordering = ('-date',)
-    inlines = [NewsImageInline]
+    inlines = (NewsImageInline,)
     fieldsets = (
         (None, {
             'fields': ('title', 'body', 'date', 'views', 'is_published', 'source_id', 'is_title_edited', 'is_body_edited', 'is_images_edited', 'auto_title_sentences',)
@@ -82,12 +83,12 @@ class NewsSettingsAdmin(admin.ModelAdmin):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ['title', 'event_date_start', 'event_date_end', 'registration_deadline', 'is_active']
-    list_filter = ['event_date_start', 'is_active']
-    search_fields = ['title', 'description']
+    list_display = ('title', 'event_date_start', 'event_date_end', 'registration_deadline', 'is_active')
+    list_filter = ('event_date_start', 'is_active')
+    search_fields = ('title', 'description')
     date_hierarchy = 'event_date_start'
-    list_editable = ['is_active']
-    readonly_fields = ['created_at']
+    list_editable = ('is_active',)
+    readonly_fields = ('created_at',)
     fieldsets = (
         ('Основное', {
             'fields': ('title', 'image', 'is_active')
