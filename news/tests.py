@@ -6,7 +6,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .models import News, NewsImage, NewsSettings
-from .vk import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
+from .views import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
 
 
 class NormalizeVkPostTests(SimpleTestCase):
