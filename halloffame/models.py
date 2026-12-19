@@ -2,6 +2,7 @@ from datetime import date
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
 from django.utils.html import format_html, format_html_join
 
@@ -18,21 +19,29 @@ def current_month_name_ru():
 
 def is_safe_contact_url(value):
     """Allow only absolute HTTP(S) URLs without credentials or control characters."""
-    if not isinstance(value, str) or not value or any(ord(char) < 32 for char in value):
+    if (
+        not isinstance(value, str)
+        or not value
+        or value != value.strip()
+        or any(char.isspace() or char == "\\\\" or ord(char) < 32 or ord(char) == 127 for char in value)
+    ):
         return False
 
     try:
         parsed = urlsplit(value)
         port = parsed.port
-        return (
+        if not (
             parsed.scheme.lower() in {'http', 'https'}
             and bool(parsed.hostname)
             and bool(parsed.netloc)
             and parsed.username is None
             and parsed.password is None
             and (port is None or 1 <= port <= 65535)
-        )
-    except ValueError:
+        ):
+            return False
+        URLValidator(schemes=['http', 'https'])(value)
+        return True
+    except (ValueError, ValidationError):
         return False
 
 

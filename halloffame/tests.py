@@ -72,11 +72,34 @@ class GraduateContactRenderingTests(TestCase):
         self.assertIn('href="https://example.test/profile"', rendered)
         self.assertEqual(rendered.count('rel="noopener noreferrer"'), 2)
 
+    def test_malformed_http_urls_are_rendered_as_plain_text(self):
+        invalid_urls = (
+            "https://exa mple.test/path",
+            "https://example.test\\\\@evil.test/path",
+            "https://example.test:99999/path",
+        )
+        for index, url in enumerate(invalid_urls):
+            GraduateContact.objects.create(
+                graduate=self.graduate,
+                contact_type="link",
+                label=f"Некорректная ссылка {index}",
+                url=url,
+            )
+
+        rendered = self.graduate.get_contacts_html()
+
+        self.assertNotIn("<a ", rendered)
+        for index in range(len(invalid_urls)):
+            self.assertIn(f"Некорректная ссылка {index}", rendered)
+
     def test_model_validation_rejects_unsafe_urls(self):
         for url in (
             "javascript:alert(1)",
             "//evil.example/path",
             "https://user:password@example.test/profile",
+            "https://exa mple.test/path",
+            "https://example.test\\\\@evil.test/path",
+            "https://example.test:99999/path",
         ):
             with self.subTest(url=url):
                 contact = GraduateContact(
