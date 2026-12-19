@@ -1821,10 +1821,7 @@ html body #modal {
     position: relative;
     min-height: 100vh;
     padding: 80px 20px;
-    /*background: linear-gradient(135deg, #8d93ff21 0%, rgb(0 121 194 / 10%) 100%)*/;
-        background: linear-gradient(135deg, rgba(184, 247, 255, 0.199), rgba(0, 170, 255, 0.12), rgba(69, 78, 255, 0.247), rgb(255 237 237 / 42%));
-    background-size: 300% 300%;
-    animation: graduatesGradient 18s ease-in-out infinite;
+    background: #F5F7FA;
 }
 
 .graduates-glass {
