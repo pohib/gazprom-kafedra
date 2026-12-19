@@ -157,3 +157,48 @@ body > *:nth-child(2) {
         display: block;
     }
 }
+
+
+/* Corporate header palette */
+nav.glass-header {
+    background: rgba(255, 255, 255, .96);
+    border-bottom: 1px solid #DCE7F1;
+    box-shadow: 0 8px 28px rgba(0, 63, 125, .08);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+nav .nav-item,
+nav .nav-text {
+    color: #17324D !important;
+}
+
+nav .nav-item:hover,
+nav .nav-item.active {
+    color: #0072CE !important;
+}
+
+nav .nav-item::after {
+    height: 3px;
+    background: #0072CE;
+    border-radius: 3px 3px 0 0;
+}
+
+nav.glass-header img:first-child {
+    filter: brightness(0) saturate(100%) invert(17%) sepia(96%) saturate(1844%) hue-rotate(184deg) brightness(93%) contrast(101%);
+}
+
+@media (max-width: 768px) {
+    nav .nav-menu {
+        background: #FFFFFF;
+        border-top: 1px solid #DCE7F1;
+    }
+
+    nav .nav-item {
+        color: #17324D !important;
+    }
+
+    nav .nav-item.active {
+        background: #EAF4FC !important;
+    }
+}
