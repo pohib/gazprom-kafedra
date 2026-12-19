@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import requests
 from django.core.cache import cache
 from django.core.paginator import Paginator
+from django.http import Http404
 from django.db import transaction
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
@@ -242,15 +243,20 @@ def events_calendar(request, year=None, month=None, day=None):
     min_year = now_year - 5
     max_year = now_year + 5
     
-    selected_year = int(year) if year else now.year
-    selected_month = int(month) if month else now.month
-    selected_day = int(day) if day else None
-    
+    selected_year = int(year) if year is not None else now.year
+    selected_month = int(month) if month is not None else now.month
+    selected_day = int(day) if day is not None else None
+
     years = list(range(min_year, max_year + 1))
-    
-    if year and (selected_year < min_year or selected_year > max_year):
-        from django.http import Http404
+
+    if selected_year < min_year or selected_year > max_year:
         raise Http404("Выбранный год недоступен")
+    if not 1 <= selected_month <= 12:
+        raise Http404("Выбранный месяц недоступен")
+
+    days_in_month = monthrange(selected_year, selected_month)[1]
+    if selected_day is not None and not 1 <= selected_day <= days_in_month:
+        raise Http404("Выбранный день недоступен")
 
     current_year = selected_year
 
@@ -258,14 +264,13 @@ def events_calendar(request, year=None, month=None, day=None):
 
     events = all_events.order_by('event_date_start')
 
-    if year:
+    if year is not None:
         events = events.filter(event_date_start__year=selected_year)
-    if month:
+    if month is not None:
         events = events.filter(event_date_start__month=selected_month)
-    if day:
+    if day is not None:
         events = events.filter(event_date_start__day=selected_day)
 
-    days_in_month = monthrange(selected_year, selected_month)[1]
     days = list(range(1, days_in_month + 1))
     months = list(range(1, 13))
 

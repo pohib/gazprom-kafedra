@@ -252,6 +252,35 @@ class EventsViewTests(TestCase):
 
 @override_settings(SECURE_SSL_REDIRECT=False)
 class EventsCalendarTests(TestCase):
+    def test_calendar_rejects_month_outside_valid_range(self):
+        today = timezone.localdate()
+
+        for month in (0, 13):
+            with self.subTest(month=month):
+                response = self.client.get(
+                    reverse(
+                        "news:events_calendar_month",
+                        kwargs={"year": today.year, "month": month},
+                    )
+                )
+                self.assertEqual(response.status_code, 404)
+
+    def test_calendar_rejects_day_outside_selected_month(self):
+        today = timezone.localdate()
+        response = self.client.get(
+            reverse(
+                "news:events_calendar_day",
+                kwargs={"year": today.year, "month": 2, "day": 30},
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_calendar_rejects_year_outside_navigation_range(self):
+        response = self.client.get(
+            reverse("news:events_calendar_year", kwargs={"year": 1900})
+        )
+        self.assertEqual(response.status_code, 404)
+
     def test_calendar_counts_events_per_day_in_one_grouped_result(self):
         today = timezone.localdate()
         event_day = date(today.year, today.month, 10)
