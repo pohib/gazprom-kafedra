@@ -28,6 +28,8 @@ ALLOWED_HOSTS = [
     ).split(",")
     if host.strip()
 ]
+if not ALLOWED_HOSTS:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must contain at least one host.")
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -145,7 +147,7 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-ADMIN_URL = os.getenv("ADMIN_URL", "admin/").strip("/") + "/"
+ADMIN_URL = (os.getenv("ADMIN_URL", "admin/").strip("/") or "admin") + "/"
 
 LOGGING = {
     "version": 1,
