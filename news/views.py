@@ -23,8 +23,8 @@ def events(request):
     url = "https://api.vk.com/method/wall.get"
     params = {
         "owner_id": f"-{VK_GROUP_ID}",
-        # Fetch extra originals because reposts and empty posts are deliberately skipped.
-        "count": min(max(news_count * 3, news_count), 100),
+        # Reposts are skipped, so read a full wall page to fill the public feed with originals.
+        "count": 100,
         "access_token": VK_ACCESS_TOKEN,
         "v": VK_API_VERSION,
     }
