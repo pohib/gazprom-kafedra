@@ -64,6 +64,8 @@ jobs:
         run: python manage.py check --deploy
       - name: Migration consistency
         run: python manage.py makemigrations --check --dry-run
+      - name: Initialize shared PostgreSQL cache
+        run: python manage.py createcachetable --database default
       - name: Collect and validate static assets
         run: python manage.py collectstatic --noinput
       - name: Unit and application tests
