@@ -30,16 +30,12 @@ class UniqueVisitMiddleware(MiddlewareMixin):
         ).exists()
 
         if not recent_visit:
-            if not request.session.session_key:
-                request.session.create()
-            session_key = request.session.session_key
             city, country = get_location_from_ip(ip)
             logger.info("New visit recorded.")
             Visit.objects.create(
                 ip_address=ip,
                 city=city,
                 country=country,
-                session_key=session_key,
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:500],
             )
         else:

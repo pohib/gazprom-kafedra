@@ -18,7 +18,7 @@ class UniqueVisitMiddlewareTests(TestCase):
         self.middleware = UniqueVisitMiddleware(lambda request: None)
 
     @patch("core.middleware.get_location_from_ip", return_value=("Тюмень", "Россия"))
-    def test_first_visit_without_existing_session_is_recorded(self, get_location):
+    def test_first_visit_does_not_create_or_store_a_session(self, get_location):
         request = self.factory.get("/", REMOTE_ADDR="203.0.113.10")
         self.session_middleware.process_request(request)
 
@@ -27,7 +27,8 @@ class UniqueVisitMiddlewareTests(TestCase):
         visit = Visit.objects.get()
         self.assertEqual(visit.ip_address, "203.0.113.10")
         self.assertEqual(visit.city, "Тюмень")
-        self.assertTrue(request.session.session_key)
+        self.assertIsNone(request.session.session_key)
+        self.assertIsNone(visit.session_key)
         get_location.assert_called_once_with("203.0.113.10")
 
     def test_forwarded_ip_is_ignored_for_untrusted_remote_peer(self):

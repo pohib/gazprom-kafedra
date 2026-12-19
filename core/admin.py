@@ -7,10 +7,10 @@ from django.utils import timezone
 
 @admin.register(Visit)
 class VisitAdmin(admin.ModelAdmin):
-    list_display = ['ip_address', 'city', 'country', 'created_at', 'session_key']
+    list_display = ['ip_address', 'city', 'country', 'created_at']
     list_filter = ['city', 'country', 'created_at']
     date_hierarchy = 'created_at'
-    readonly_fields = ['ip_address', 'city', 'created_at', 'user_agent', 'session_key']
+    readonly_fields = ['ip_address', 'city', 'created_at', 'user_agent']
 
     def changelist_view(self, request, extra_context=None):
         city_stats = Visit.objects.values('city').annotate(
