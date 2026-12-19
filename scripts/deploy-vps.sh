@@ -25,13 +25,22 @@ umask 077
 mkdir -p backups
 chmod 700 backups
 docker compose config --quiet
-if docker compose ps --status running -q db 2>/dev/null | grep -q .; then
-    log "Creating pre-deploy PostgreSQL backup"
-    BACKUP_FILE="backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump"
-    docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$BACKUP_FILE"
-    [[ -s "$BACKUP_FILE" ]] || die "Pre-deploy database backup is empty."
-    chmod 600 "$BACKUP_FILE"
-fi
+
+# Start PostgreSQL even after a planned host reboot so every deployment of
+# an existing environment is protected by a fresh database backup.
+log "Ensuring PostgreSQL is healthy before deployment"
+docker compose up -d --wait --wait-timeout "$WAIT_TIMEOUT" db
+
+log "Creating pre-deploy PostgreSQL backup"
+BACKUP_FILE="backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump"
+TMP_BACKUP="${BACKUP_FILE}.tmp"
+trap 'rm -f "$TMP_BACKUP"' EXIT
+docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$TMP_BACKUP"
+[[ -s "$TMP_BACKUP" ]] || die "Pre-deploy database backup is empty."
+docker compose exec -T db pg_restore --list < "$TMP_BACKUP" >/dev/null
+mv "$TMP_BACKUP" "$BACKUP_FILE"
+chmod 600 "$BACKUP_FILE"
+trap - EXIT
 
 PREVIOUS_IMAGE=""
 if docker compose ps -q web 2>/dev/null | grep -q .; then

@@ -24,7 +24,7 @@ docker compose exec web python manage.py createsuperuser
 scripts/deploy-vps.sh
 ```
 
-The script validates production env without printing secrets, requires a clean checkout on main, checks that the branch can fast-forward, creates a PostgreSQL backup before pulling, builds the app image, waits for health checks, and smoke-tests the homepage and static CSS. If an updated app fails, it attempts to restore the previous image. Database schema changes are not automatically rolled back; write backward-compatible migrations.
+The script validates production env without printing secrets, requires a clean checkout on main, checks that the branch can fast-forward, starts PostgreSQL and waits for health, creates and verifies a PostgreSQL backup before pulling, builds the app image, waits for health checks, and smoke-tests the homepage and static CSS. If an updated app fails, it attempts to restore the previous image. Database schema changes are not automatically rolled back; write backward-compatible migrations.
 
 Optional overrides: `DEPLOY_BRANCH` (main), `DEPLOY_WAIT_TIMEOUT` (300 seconds), and `DEPLOY_HEALTH_URL` (http://127.0.0.1:8080/).
 
@@ -35,7 +35,7 @@ scripts/backup-vps.sh
 scripts/restore-vps.sh backups/postgres-YYYYMMDDTHHMMSSZ.dump
 ```
 
-Restore is destructive and requires typing RESTORE. It stops web/nginx, restores PostgreSQL and starts the services. It does not restore uploaded media. Store copies of database backups off-host and back up the `media_data` volume separately.
+Backups are written with restrictive permissions and checked with `pg_restore --list` before being accepted. Restore validates the archive before stopping web/nginx, requires typing RESTORE, and uses PostgreSQL's stop-on-error mode. It does not restore uploaded media. Store copies of database backups off-host and back up the `media_data` volume separately.
 
 Never use `docker compose down -v` on a production host. Do not remove PostgreSQL, media or static volumes during routine deployments.
 
@@ -45,4 +45,4 @@ Compose Nginx binds to localhost port 8080 by default. Keep the existing TLS rev
 
 ## Render
 
-See [Render deployment](RENDER.md). Render uses managed PostgreSQL, WhiteNoise and a persistent media disk; the VPS Compose topology is unchanged.
+See [Render deployment](RENDER.md). Render uses managed PostgreSQL, WhiteNoise, a persistent media disk, and Django's opt-in media endpoint; the VPS Compose topology is unchanged.

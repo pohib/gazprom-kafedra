@@ -14,6 +14,7 @@ Render runs the existing Dockerfile directly: Django/Gunicorn is the web service
 ## Storage and operations
 
 - The disk mounted at `/var/data/media` preserves uploaded media across deploys. Static files are collected into the image and served by WhiteNoise.
+- `SERVE_MEDIA_FILES=true` enables Django's media endpoint because Render does not run the VPS Nginx container. This is suitable for the current low-volume public site; move media to object storage/CDN before scaling traffic. VPS deployments leave this flag disabled and serve media through Nginx.
 - A persistent disk is not a database backup. Configure managed PostgreSQL backups and separately back up media.
 - An attached disk prevents horizontal scaling to multiple instances. Keep one instance until media is moved to shared object storage.
 - Do not set `POSTGRES_PASSWORD`, `POSTGRES_USER`, or `POSTGRES_DB` on the web service; `DATABASE_URL` is injected from Render PostgreSQL.
