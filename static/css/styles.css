@@ -3044,3 +3044,101 @@ html body #modal {
 .text-white-custom {
     color: white !important;
 }
+
+/* Gazprom visual system: restrained white, corporate blue and soft blue-gray. */
+:root {
+    --gazprom-blue: #0072CE;
+    --gazprom-blue-dark: #003F7D;
+    --gazprom-blue-light: #35A4E8;
+    --gazprom-surface: #FFFFFF;
+    --gazprom-canvas: #F3F7FB;
+    --gazprom-border: #DCE7F1;
+    --gazprom-text: #17324D;
+}
+
+body {
+    color: var(--gazprom-text);
+    background: var(--gazprom-canvas);
+}
+
+main {
+    background: var(--gazprom-canvas);
+}
+
+a {
+    transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+button, .btn, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.news-card {
+    min-width: 0;
+    border: 1px solid var(--gazprom-border);
+    border-radius: 18px;
+    background: var(--gazprom-surface);
+    box-shadow: 0 8px 26px rgba(0, 63, 125, .07);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 114, 206, .35);
+    box-shadow: 0 16px 34px rgba(0, 63, 125, .13);
+}
+
+.news-card h2 {
+    display: -webkit-box;
+    min-height: 3.8rem;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--gazprom-blue-dark);
+    font-size: 1.08rem;
+    line-height: 1.28;
+    text-decoration: none;
+}
+
+.news-card > p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-height: 1.55;
+}
+
+.event-title {
+    max-width: 960px;
+    margin: 2rem auto 3rem !important;
+    color: var(--gazprom-blue-dark) !important;
+    font-size: clamp(2rem, 4.2vw, 3.5rem) !important;
+    line-height: 1.12 !important;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+footer {
+    background: #003F7D !important;
+    color: #EAF4FC !important;
+}
+
+footer a:hover {
+    color: #FFFFFF !important;
+    text-decoration: underline;
+}
+
+::selection {
+    color: #FFFFFF;
+    background: var(--gazprom-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
