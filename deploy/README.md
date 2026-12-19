@@ -32,7 +32,7 @@ python3 scripts/generate-secrets.py --mode production
 - CSRF_COOKIE_SECURE=true;
 - VK_ACCESS_TOKEN — если нужна синхронизация VK.
 
-Django secret key и пароль PostgreSQL создаются генератором отдельно. Не публикуйте .env и не используйте один env между средами.
+Django secret key и пароль PostgreSQL создаются генератором отдельно. Генератор принимает пробелы вокруг `=`, дополняет отсутствующие ключи и не заменяет уже заданные секреты. В production он включает безопасные значения DEBUG/cookie/HTTPS и создаёт случайный ADMIN_URL. Реальные домены и HTTPS origins всё равно нужно указать вручную. Не публикуйте .env и не используйте один env между средами.
 
 Запустите production deploy:
 
