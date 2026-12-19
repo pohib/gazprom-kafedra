@@ -1,6 +1,6 @@
 # Browser third-party asset inventory
 
-CI runs scripts/audit-third-party-assets.py to inventory statically declared browser requests, check HTTPS and reviewed origins, and report missing Subresource Integrity (SRI). The audit covers template resource attributes (src, srcset, poster, data), external stylesheets/scripts, inline CSS url(), and external URLs found in a subset of inline JavaScript patterns. It also scans static CSS files.
+CI runs scripts/audit-third-party-assets.py to inventory statically declared browser requests, check HTTPS and reviewed origins, report missing Subresource Integrity (SRI), and count inline event handlers, inline style attributes, and Alpine directives. Chromium also records runtime third-party origins for the home, partners, events, calendar, and graduates pages in the runtime-origins.json artifact. The audit covers template resource attributes (src, srcset, poster, data), external stylesheets/scripts, inline CSS url(), and external URLs found in a subset of inline JavaScript patterns. It also scans static CSS files.
 
 A clean audit does not prove that runtime-generated requests are complete: Alpine-bound attributes, dynamically constructed URLs, remote CSS imports, and requests initiated inside third-party scripts still need browser/network inspection. Allowlisting an origin is not an approval of every resource it serves.
 

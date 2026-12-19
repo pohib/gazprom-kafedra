@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inventory third-party browser requests and report SRI/CSP migration work."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -37,6 +37,9 @@ class AssetParser(HTMLParser):
         self.inline_styles = 0
         self.inline_script_urls = []
         self.inline_css_urls = []
+        self.inline_event_handlers = Counter()
+        self.inline_style_attributes = 0
+        self.alpine_directives = Counter()
         self._in_script = False
         self._in_style = False
         self._script_parts = []
@@ -48,6 +51,15 @@ class AssetParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        for attribute, _ in attrs:
+            attribute = (attribute or "").lower()
+            if attribute.startswith("on") and len(attribute) > 2:
+                self.inline_event_handlers[attribute] += 1
+            if attribute == "style":
+                self.inline_style_attributes += 1
+            if attribute.startswith(("x-", "@", ":")):
+                self.alpine_directives[attribute] += 1
+
         if tag == "script":
             if values.get("src"):
                 self._record(tag, values["src"], "integrity" in values, "script")
@@ -99,15 +111,22 @@ def main():
     errors = []
     inline_total = 0
     inline_style_total = 0
+    inline_style_attribute_total = 0
+    inline_event_handlers = Counter()
+    alpine_directives = Counter()
     dynamic_urls = []
     templates = sorted(Path("templates").rglob("*.html"))
     stylesheets = sorted(Path("static").rglob("*.css"))
+    javascript_files = sorted(Path("static").rglob("*.js"))
 
     for path in templates:
         parser = AssetParser()
         parser.feed(path.read_text(encoding="utf-8"))
         inline_total += parser.inline_scripts
         inline_style_total += parser.inline_styles
+        inline_style_attribute_total += parser.inline_style_attributes
+        inline_event_handlers.update(parser.inline_event_handlers)
+        alpine_directives.update(parser.alpine_directives)
         dynamic_urls.extend((path, url) for url in parser.inline_script_urls)
         for url in parser.inline_css_urls:
             # CSS URL extraction returns (quote, URL) pairs.
@@ -136,11 +155,22 @@ def main():
             if host not in ALLOWED_HOSTS:
                 errors.append(f"{path}: unreviewed CSS origin: {host or '(missing host)'}")
 
+    for path in javascript_files:
+        content = path.read_text(encoding="utf-8")
+        dynamic_urls.extend((path, url) for url in JS_URL.findall(content))
+
     print("Third-party browser origins:")
     for host in sorted(hosts):
         print(f"  {host}: {len(hosts[host])} reference(s)")
     print(f"Inline script blocks: {inline_total}")
     print(f"Inline style blocks: {inline_style_total}")
+    print(f"Inline style attributes: {inline_style_attribute_total}")
+    print(f"Inline event handler attributes: {sum(inline_event_handlers.values())}")
+    for attribute, count in sorted(inline_event_handlers.items()):
+        print(f"  {attribute}: {count}")
+    print(f"Alpine directive attributes: {sum(alpine_directives.values())}")
+    for attribute, count in sorted(alpine_directives.items()):
+        print(f"  {attribute}: {count}")
     print(f"External scripts/stylesheets without SRI: {len(missing_sri)}")
     for item in missing_sri:
         print(f"  SRI TODO: {item}")

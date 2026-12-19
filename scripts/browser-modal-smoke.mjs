@@ -1,5 +1,5 @@
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const baseURL = process.env.SMOKE_BASE_URL || "http://127.0.0.1:8080";
 const outputDir = "artifacts/browser-modal-smoke";
@@ -46,6 +46,66 @@ const pinnedAssetUrls = [
     "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js",
 ];
+
+
+async function testRuntimeOriginInventory() {
+    const baseOrigin = new URL(baseURL).origin;
+    const pages = [
+        { name: "home", path: "/", wait: 1500 },
+        { name: "partners", path: "/partners/", wait: 400 },
+        { name: "events", path: "/events/", wait: 400 },
+        { name: "calendar", path: "/events/calendar/", wait: 400 },
+        { name: "graduates", path: "/graduates/", wait: 400 },
+    ];
+    const inventory = [];
+    const allOrigins = new Set();
+
+    for (const item of pages) {
+        const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+        const page = await context.newPage();
+        const origins = new Map();
+        page.on("request", request => {
+            try {
+                const parsed = new URL(request.url());
+                if (!["http:", "https:"].includes(parsed.protocol) || parsed.origin === baseOrigin) return;
+                const entry = origins.get(parsed.origin) || { count: 0, resourceTypes: new Set() };
+                entry.count += 1;
+                entry.resourceTypes.add(request.resourceType());
+                origins.set(parsed.origin, entry);
+                allOrigins.add(parsed.origin);
+            } catch {
+                // Ignore non-URL request targets in the diagnostic inventory.
+            }
+        });
+        const response = await page.goto(baseURL + item.path, {
+            waitUntil: "domcontentloaded",
+            timeout: 30000,
+        });
+        await check(Boolean(response) && response.status() < 400, "Runtime inventory page failed: " + item.path);
+        await page.waitForTimeout(item.wait);
+        inventory.push({
+            page: item.name,
+            origins: Array.from(origins.entries()).map(([origin, data]) => ({
+                origin,
+                requests: data.count,
+                resourceTypes: Array.from(data.resourceTypes).sort(),
+            })),
+        });
+        await context.close();
+    }
+
+    await writeFile(
+        outputDir + "/runtime-origins.json",
+        JSON.stringify(inventory, null, 2) + "\n",
+        "utf8",
+    );
+    console.log("RUNTIME_ORIGIN_INVENTORY=" + JSON.stringify(inventory));
+    return {
+        label: "runtime-origin-inventory",
+        pages: pages.length,
+        origins: Array.from(allOrigins).sort(),
+    };
+}
 
 async function testPinnedAssets() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
@@ -189,6 +249,7 @@ async function testGraduateModal(viewport, suffix) {
 
 try {
     const results = [];
+    results.push(await testRuntimeOriginInventory());
     results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
