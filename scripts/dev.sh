@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+ENV_FILE=".env.dev"
+COMPOSE=(docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
+
+command -v docker >/dev/null 2>&1 || { echo "Docker not found." >&2; exit 1; }
+docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 required." >&2; exit 1; }
+if [[ ! -f "$ENV_FILE" ]]; then
+  python3 scripts/generate-secrets.py --mode dev --env-file "$ENV_FILE"
+fi
+
+usage() {
+  cat <<'EOF'
+Usage: ./scripts/dev.sh [command]
+  up              Build and start PostgreSQL, Django dev server and Nginx
+  down            Stop containers; preserve volumes
+  restart         Restart web and Nginx
+  logs            Follow service logs
+  ps              Show container status
+  shell           Open Django shell
+  test            Run Django tests
+  migrate         Apply migrations
+  makemigrations  Create migrations
+  createsuperuser Create an admin user
+  config          Validate Compose configuration
+Default: up. URL: http://127.0.0.1:8080
+EOF
+}
+
+case "${1:-up}" in
+  up)
+    "${COMPOSE[@]}" up -d --build --wait --wait-timeout 180
+    "${COMPOSE[@]}" ps
+    echo "Application: http://127.0.0.1:8080"
+    ;;
+  down) "${COMPOSE[@]}" down ;;
+  restart) "${COMPOSE[@]}" restart web nginx ;;
+  logs) "${COMPOSE[@]}" logs -f --tail=100 "${@:2}" ;;
+  ps) "${COMPOSE[@]}" ps ;;
+  shell) "${COMPOSE[@]}" exec web python manage.py shell ;;
+  test) "${COMPOSE[@]}" exec web python manage.py test --verbosity 2 ;;
+  migrate) "${COMPOSE[@]}" exec web python manage.py migrate ;;
+  makemigrations) "${COMPOSE[@]}" exec web python manage.py makemigrations "${@:2}" ;;
+  createsuperuser) "${COMPOSE[@]}" exec web python manage.py createsuperuser ;;
+  config) "${COMPOSE[@]}" config ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

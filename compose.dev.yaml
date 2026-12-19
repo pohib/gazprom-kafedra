@@ -1,0 +1,15 @@
+services:
+  web:
+    env_file:
+      - .env.dev
+    command:
+      - python
+      - manage.py
+      - runserver
+      - 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+      - ./geoip:/app/geoip:ro
+      - ./backups:/backups:ro
