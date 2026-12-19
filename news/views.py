@@ -127,16 +127,53 @@ def _get_fallback_news(news_count):
     return [_build_news_card_data(post) for post in news_qs]
 
 
+def _build_news_modal_data(posts_extended):
+    modal_data = []
+    for item in posts_extended:
+        post = item["post"]
+        post_date = post.date
+        if post_date and timezone.is_naive(post_date):
+            post_date = timezone.make_aware(post_date, timezone.get_current_timezone())
+
+        safe_images = []
+        for image in post.images.all():
+            image_url = image.safe_image_url
+            if image_url:
+                safe_images.append(image_url)
+
+        modal_data.append(
+            {
+                "title": post.title or "",
+                "body": post.body or "",
+                "views": int(post.views or 0),
+                "date": int(post_date.timestamp()) if post_date else None,
+                "images": safe_images,
+            }
+        )
+    return modal_data
+
+
+def _render_news_page(request, posts_extended):
+    return render(
+        request,
+        "events.html",
+        {
+            "posts_extended": posts_extended,
+            "posts_data": _build_news_modal_data(posts_extended),
+        },
+    )
+
+
 def _render_fallback_news(request, news_count, cache_timeout=60):
     fallback_data = _get_fallback_news(news_count)
     cache.set("events_page_data_v3", fallback_data, cache_timeout)
-    return render(request, "events.html", {"posts_extended": fallback_data})
+    return _render_news_page(request, fallback_data)
 
 
 def events(request):
     cached_data = cache.get("events_page_data_v3")
     if cached_data is not None:
-        return render(request, "events.html", {"posts_extended": cached_data})
+        return _render_news_page(request, cached_data)
 
     settings = NewsSettings.objects.first()
     news_count = max(1, settings.news_count if settings else 6)
@@ -226,7 +263,7 @@ def events(request):
     )
     extended_posts = [_build_news_card_data(post) for post in news_to_display]
     cache.set("events_page_data_v3", extended_posts, 60 * 15)
-    return render(request, "events.html", {"posts_extended": extended_posts})
+    return _render_news_page(request, extended_posts)
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
 

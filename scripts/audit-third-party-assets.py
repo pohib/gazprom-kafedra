@@ -42,6 +42,7 @@ class AssetParser(HTMLParser):
         self.inline_styles = 0
         self.inline_script_urls = []
         self.inline_css_urls = []
+        self.data_script_blocks = 0
         self.inline_event_handlers = Counter()
         self.inline_style_attributes = 0
         self.alpine_directives = Counter()
@@ -68,6 +69,8 @@ class AssetParser(HTMLParser):
         if tag == "script":
             if values.get("src"):
                 self._record(tag, values["src"], "integrity" in values, "script")
+            elif (values.get("type") or "").lower() in {"application/json", "application/ld+json"}:
+                self.data_script_blocks += 1
             else:
                 self.inline_scripts += 1
                 self._in_script = True
@@ -116,6 +119,7 @@ def main():
     errors = []
     inline_total = 0
     inline_style_total = 0
+    data_script_total = 0
     inline_style_attribute_total = 0
     inline_event_handlers = Counter()
     alpine_directives = Counter()
@@ -129,6 +133,7 @@ def main():
         parser.feed(path.read_text(encoding="utf-8"))
         inline_total += parser.inline_scripts
         inline_style_total += parser.inline_styles
+        data_script_total += parser.data_script_blocks
         inline_style_attribute_total += parser.inline_style_attributes
         inline_event_handlers.update(parser.inline_event_handlers)
         alpine_directives.update(parser.alpine_directives)
@@ -169,6 +174,7 @@ def main():
         print(f"  {host}: {len(hosts[host])} reference(s)")
     print(f"Inline script blocks: {inline_total}")
     print(f"Inline style blocks: {inline_style_total}")
+    print(f"JSON data script blocks: {data_script_total}")
     print(f"Inline style attributes: {inline_style_attribute_total}")
     print(f"Inline event handler attributes: {sum(inline_event_handlers.values())}")
     for attribute, count in sorted(inline_event_handlers.items()):

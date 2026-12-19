@@ -196,6 +196,37 @@ class EventsViewTests(TestCase):
         self.assertEqual(cards["invalid-images"]["logo_choice"], "blue")
         choice.assert_called_once()
 
+    @patch("news.views.VK_ACCESS_TOKEN", "")
+    @patch("news.views.VK_GROUP_ID", "")
+    def test_events_page_serializes_safe_modal_data_with_json_script(self):
+        news = News.objects.create(
+            source_id="modal-json-test",
+            title="</script><script>alert(1)</script>",
+            body="Текст публикации",
+            views=7,
+        )
+        NewsImage.objects.create(
+            news=news,
+            image_url="https://cdn.example.test/safe-modal.jpg",
+        )
+        NewsImage.objects.create(
+            news=news,
+            image_url="javascript:alert(1)",
+        )
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="news-posts-data"')
+        self.assertEqual(response.context["posts_data"][0]["views"], 7)
+        self.assertEqual(
+            response.context["posts_data"][0]["images"],
+            ["https://cdn.example.test/safe-modal.jpg"],
+        )
+        html = response.content.decode("utf-8")
+        self.assertNotIn("</script><script>alert(1)", html)
+        self.assertIn(r"\u003C/script\u003E", html)
+
     @patch("news.views.requests.get")
     def test_events_page_saves_original_posts_and_skips_reposts(self, get):
         original = {
