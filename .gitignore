@@ -20,3 +20,5 @@ env/
 .idea/
 
 cache/
+db.sqlite3
+geoip/*.mmdb
