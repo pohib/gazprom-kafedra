@@ -721,8 +721,8 @@ body {
 }
 
 html body #modal {
-    top: 5rem !important;
-    z-index: 1100 !important;
+    top: 0 !important;
+    z-index: 11000 !important;
 }
 
 #modal-image-full.hidden {
@@ -3260,4 +3260,11 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
     .graduates-section {
         animation: none;
     }
+}
+
+
+/* Keep the graduates canvas aligned with the rest of the site. */
+.graduates-section {
+    background: var(--gazprom-canvas, #F3F7FB) !important;
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(0, 63, 125, .035), transparent 42%) !important;
 }

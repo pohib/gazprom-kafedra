@@ -115,9 +115,11 @@ body > *:nth-child(2) {
         overflow: hidden;
         padding-top: 0;
         padding-bottom: 0;
-        background: #FFFFFF;
-        border-top: 1px solid #E5EDF4;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        background: rgba(0, 57, 108, .97);
+        border-top: 1px solid rgba(255, 255, 255, .16);
+        box-shadow: 0 14px 28px rgba(0, 25, 55, .25);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
         transition: max-height 0.35s ease, padding 0.25s ease;
     }
 
