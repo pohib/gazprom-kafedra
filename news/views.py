@@ -67,7 +67,7 @@ def normalize_vk_post(post):
 def _get_fallback_news(news_count):
     news_qs = (
         News.objects.filter(is_published=True)
-        .exclude(source_id__regex=r"^-?\\d+_-?\\d+$")
+        .exclude(source_id__regex=r"^-?\d+_-?\d+$")
         .order_by("-date")[:news_count]
     )
     return [
