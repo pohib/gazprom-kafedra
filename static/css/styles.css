@@ -3258,6 +3258,7 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
 
 /* Final news lightbox and soft glass navigation refinements. */
 body.news-image-viewer-open,
+body.news-image-viewer-open .news-modal-overlay,
 body.news-image-viewer-open .news-modal-panel {
     overflow: hidden !important;
     scrollbar-width: none !important;
