@@ -7,8 +7,6 @@ import random
 from django.core.paginator import Paginator
 from calendar import monthrange
 import os
-from django.views.decorators.cache import cache_page
-from django.core.cache import cache
 
 VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', 'default_value_if_missing')
 VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
@@ -91,7 +89,6 @@ def events(request):
         }
         for post in news_to_display
     ]
-    cache.set("events_page_data", extended_posts, 60 * 15)
     return render(request, "events.html", {"posts_extended": extended_posts})
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
