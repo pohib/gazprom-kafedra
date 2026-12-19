@@ -102,6 +102,9 @@ def _report_records(payload):
 @csrf_exempt
 @require_POST
 def csp_report(request):
+    if not getattr(settings, "CSP_REPORT_ONLY_ENABLED", False):
+        return HttpResponse(status=404)
+
     content_length = request.META.get("CONTENT_LENGTH", "")
     if content_length:
         try:

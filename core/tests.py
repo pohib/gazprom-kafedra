@@ -232,12 +232,14 @@ class UploadedImageValidationTests(TestCase):
 
 @override_settings(
     SECURE_SSL_REDIRECT=False,
+    CSP_REPORT_ONLY_ENABLED=True,
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
 )
 class CSPReportOnlyTests(TestCase):
     def setUp(self):
         cache.clear()
 
+    @override_settings(CSP_REPORT_ONLY_ENABLED=False)
     def test_report_only_header_is_disabled_by_default(self):
         response = self.client.get("/healthz/")
 
@@ -258,6 +260,17 @@ class CSPReportOnlyTests(TestCase):
             'csp-endpoint="/csp-report/"',
         )
         self.assertNotIn("'unsafe-inline'", response["Content-Security-Policy-Report-Only"])
+
+    @override_settings(CSP_REPORT_ONLY_ENABLED=False)
+    def test_report_collector_is_disabled_until_flag_is_enabled(self):
+        response = self.client.post(
+            reverse("csp-report"),
+            data="{}",
+            content_type="application/csp-report",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Visit.objects.count(), 0)
 
     def test_legacy_report_logs_only_sanitized_origins(self):
         report = {
