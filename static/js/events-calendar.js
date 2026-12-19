@@ -8,7 +8,7 @@ const years = (calendarRoot?.dataset.years || "")
     .filter(Number.isFinite);
 
 function selectDay(day) {
-    const url = \`/events/calendar/year/\${selectedYear}/month/\${selectedMonth}/day/\${day}/\`;
+    const url = "/events/calendar/year/" + selectedYear + "/month/" + selectedMonth + "/day/" + day + "/";
     const params = new URLSearchParams(window.location.search);
     params.delete("page");
     const queryString = params.toString();
@@ -16,7 +16,7 @@ function selectDay(day) {
 }
 
 function selectMonth(month) {
-    const url = \`/events/calendar/year/\${selectedYear}/month/\${month}/\`;
+    const url = "/events/calendar/year/" + selectedYear + "/month/" + month + "/";
     const params = new URLSearchParams(window.location.search);
     params.delete("page");
     params.delete("day");
@@ -28,8 +28,8 @@ function changeYear(direction) {
     const newYear = currentYear + direction;
     if (years.includes(newYear)) {
         const url = selectedMonth
-            ? \`/events/calendar/year/\${newYear}/month/\${selectedMonth}/\`
-            : \`/events/calendar/year/\${newYear}/\`;
+            ? "/events/calendar/year/" + newYear + "/month/" + selectedMonth + "/"
+            : "/events/calendar/year/" + newYear + "/";
         window.location.href = url;
     }
 }
