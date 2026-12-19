@@ -110,7 +110,7 @@ jobs:
           python-version: "3.12"
       - run: pip install ruff
       - name: Lint changed Python modules
-        run: ruff check news/views.py news/models.py news/admin.py news/tests.py
+        run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py
       - name: Validate YAML
         run: |
           python -m pip install yamllint
