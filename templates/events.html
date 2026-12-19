@@ -20,7 +20,7 @@
 
 <div class="news-grid mb-10">
   {% for item in posts_extended %}
-    {% with post=item.post logo_choice=item.logo_choice img=item.card_image|default:post.images.first %}
+    {% with post=item.post logo_choice=item.logo_choice img=item.card_image|default:item.post.images.first %}
       <article class="news-card cursor-pointer flex flex-col" role="button" tabindex="0" aria-label="Открыть новость: {{ post.title|escape }}" onclick="openModal({{ forloop.counter0 }})" onkeydown="if (event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); openModal({{ forloop.counter0 }}); }">
         {% if img and img.safe_image_url %}
             <div class="news-card-media">
