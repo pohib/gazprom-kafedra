@@ -56,7 +56,7 @@ jobs:
           python-version: "3.12"
       - run: pip install bandit
       - name: Scan Python source
-        run: bandit -r core news myproject -lll -x news/migrations
+        run: bandit -r core news halloffame myproject -lll -x news/migrations
 
   sca:
     name: Dependency audit (pip-audit)
