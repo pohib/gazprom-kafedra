@@ -157,6 +157,8 @@ jobs:
           grep -Eq '^DJANGO_SECRET_KEY=.{50,}$' "$tmp_env"
           grep -Eq '^POSTGRES_PASSWORD=[0-9a-f]{64}$' "$tmp_env"
           rm -f "$tmp_env"
+      - name: Audit third-party browser assets
+        run: python scripts/audit-third-party-assets.py
       - name: Validate YAML
         run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml
 
