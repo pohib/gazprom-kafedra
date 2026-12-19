@@ -102,11 +102,12 @@
       </div>
     </div>
   </section>
-  <div id="modal-image-full" class="news-full-image hidden" onclick="closeFullImage()">
-    <button type="button" onclick="event.stopPropagation(); changeImage(-1);" class="news-full-image-nav news-full-image-prev" aria-label="Предыдущее фото">‹</button>
-    <img id="modal-image-full-img" src="" alt="Фотография публикации" class="news-full-image-img">
-    <button type="button" onclick="event.stopPropagation(); changeImage(1);" class="news-full-image-nav news-full-image-next" aria-label="Следующее фото">›</button>
-  </div>
+</div>
+<div id="modal-image-full" class="news-full-image hidden" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" onclick="closeFullImage()">
+  <button type="button" onclick="event.stopPropagation(); changeImage(-1);" class="news-full-image-nav news-full-image-prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+  <img id="modal-image-full-img" src="" alt="Фотография публикации" class="news-full-image-img">
+  <button type="button" onclick="event.stopPropagation(); changeImage(1);" class="news-full-image-nav news-full-image-next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+  <button type="button" class="news-full-image-close" onclick="event.stopPropagation(); closeFullImage();" aria-label="Закрыть просмотр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
 </div>
 {% endblock %}
 
@@ -115,6 +116,7 @@
     
 let currentPostIndex = 0;
 let currentFullImageIndex = 0;
+let modalReturnFocus = null;
 const postsData = [
   {% for item in posts_extended %}
     {% with post=item.post %}
@@ -137,6 +139,7 @@ function openModal(index) {
     const post = postsData[index];
     if (!post) return;
     currentPostIndex = index;
+    modalReturnFocus = document.activeElement;
 
     const modal = document.getElementById('modal');
     const imagesContainer = document.getElementById('modal-images');
@@ -173,13 +176,19 @@ function openModal(index) {
 
 function closeModal() {
     document.getElementById('modal').classList.add('hidden');
-    document.body.classList.remove('no-scroll', 'news-modal-open');
+    document.body.classList.remove('no-scroll', 'news-modal-open', 'news-image-viewer-open');
+    if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') modalReturnFocus.focus();
 }
 
 document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
     const fullImageModal = document.getElementById('modal-image-full');
     const newsModal = document.getElementById('modal');
+    if (!fullImageModal.classList.contains('hidden') && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        event.preventDefault();
+        changeImage(event.key === 'ArrowLeft' ? -1 : 1);
+        return;
+    }
+    if (event.key !== 'Escape') return;
     if (!fullImageModal.classList.contains('hidden')) closeFullImage();
     else if (!newsModal.classList.contains('hidden')) closeModal();
 });
@@ -194,10 +203,14 @@ function openFullImage(src, index = 0) {
     currentFullImageIndex = index;
     document.getElementById('modal-image-full-img').src = src;
     document.getElementById('modal-image-full').classList.remove('hidden');
+    document.body.classList.add('news-image-viewer-open');
+    document.querySelector('.news-full-image-close').focus();
 }
 
 function closeFullImage() {
     document.getElementById('modal-image-full').classList.add('hidden');
+    document.body.classList.remove('news-image-viewer-open');
+    document.querySelector('.news-modal-close').focus();
 }
 
 function changeImage(direction) {
