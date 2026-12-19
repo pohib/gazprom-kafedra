@@ -31,7 +31,7 @@
                     class="news-card-image"
                     style="object-position: center {{ img.safe_crop_position|default:'center' }};">
               {% else %}
-                <img src="{{ img.image_url }}" 
+                <img src="{{ img.safe_image_url }}" 
                     alt="News Image" 
                     class="news-card-image"
                     style="object-position: {{ img.safe_crop_position|default:'center' }};">
@@ -128,7 +128,7 @@ const postsData = [
         date: "{{ item.post.date|date:'U' }}",
         images: [
           {% for img in post.images.all %}
-            "{{ img.image_url|escapejs }}"{% if not forloop.last %},{% endif %}
+            "{{ img.safe_image_url|escapejs }}"{% if not forloop.last %},{% endif %}
           {% endfor %}
         ]
       }{% if not forloop.last %},{% endif %}

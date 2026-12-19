@@ -7,7 +7,6 @@ from datetime import UTC, datetime
 
 import requests
 from django.core.cache import cache
-from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count
