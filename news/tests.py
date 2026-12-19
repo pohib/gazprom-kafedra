@@ -7,6 +7,7 @@ from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from requests.exceptions import Timeout
 
 from .admin import NewsAdmin, NewsSettingsAdmin
 from .models import Event, News, NewsImage, NewsSettings
@@ -181,6 +182,24 @@ class EventsViewTests(TestCase):
         self.assertIn("505", displayed_ids)
         self.assertNotIn("-123456_789", displayed_ids)
 
+
+    @patch("news.views.requests.get", side_effect=Timeout)
+    def test_vk_timeout_caches_database_fallback(self, get):
+        news = News.objects.create(
+            source_id="timeout-fallback",
+            title="Сохранённая новость",
+            body="Доступна при сбое VK",
+        )
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(cache.get("events_page_data_v3"))
+        self.assertIn(
+            news,
+            [item["post"] for item in response.context["posts_extended"]],
+        )
+        get.assert_called_once()
 
     @patch("news.views.requests.get")
     @patch("news.views.VK_GROUP_ID", "")
