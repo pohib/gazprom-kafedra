@@ -34,7 +34,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 request.session.create()
             session_key = request.session.session_key
             city, country = get_location_from_ip(ip)
-            logger.info("New visitor location resolved: %s, %s", city, country)
+            logger.info("New visit recorded.")
             Visit.objects.create(
                 ip_address=ip,
                 city=city,
