@@ -1,84 +1,285 @@
-from django.db import models
+import os
+import random
+import re
+from calendar import monthrange
+from datetime import UTC, datetime
+
+import requests
+from django.core.cache import cache
+from django.db import transaction
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-class News(models.Model):
-    source_id = models.CharField(max_length=100, unique=True, verbose_name='ID поста')
-    title = models.CharField(max_length=2000, verbose_name='Заголовок')
-    body = models.TextField(verbose_name='Наполнение')
-    date = models.DateTimeField(default=timezone.now, verbose_name='Дата публикации')
-    views = models.PositiveIntegerField(default=0, verbose_name='Просмотры')
-    is_published = models.BooleanField(default=True, verbose_name='Показывать на сайте')
-    is_title_edited = models.BooleanField(default=False, verbose_name='Заголовок отредактирован вручную')
-    is_body_edited = models.BooleanField(default=False, verbose_name='Текст отредактирован вручную')
-    auto_title_sentences = models.PositiveSmallIntegerField(
-        default=2,
-        verbose_name='Обрезать заголовок до N предложений (авто)',
-        help_text='Число предложений для автоматического заголовка'
+from .models import Event, News, NewsImage, NewsSettings
+
+VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', 'default_value_if_missing')
+VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
+VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
+
+MAX_NEWS_TITLE_LENGTH = 180
+
+
+def normalize_vk_post(post):
+    """Normalize one original VK wall post; ignore reposts and empty entries."""
+    if not isinstance(post, dict) or post.get("copy_history"):
+        return None
+
+    post_id = post.get("id")
+    body = str(post.get("text") or "").strip()
+    if not post_id or not body:
+        return None
+
+    first_line = next((line.strip() for line in body.splitlines() if line.strip()), "")
+    title = re.split(r"(?<=[.!?])\s+", first_line, maxsplit=1)[0].strip()
+    if len(title) > MAX_NEWS_TITLE_LENGTH:
+        title = title[: MAX_NEWS_TITLE_LENGTH - 1].rstrip() + "…"
+
+    images = []
+    for attachment in post.get("attachments") or []:
+        if not isinstance(attachment, dict) or attachment.get("type") != "photo":
+            continue
+        photo = attachment.get("photo") or {}
+        sizes = [
+            size for size in photo.get("sizes") or []
+            if isinstance(size, dict) and size.get("url")
+        ]
+        if sizes:
+            largest = max(
+                sizes,
+                key=lambda size: (size.get("width") or 0) * (size.get("height") or 0),
+            )
+            image_url = largest["url"]
+            if image_url not in images:
+                images.append(image_url)
+
+    views = post.get("views") or {}
+    return {
+        "source_id": str(post_id),
+        "title": title or first_line or body,
+        "body": body,
+        "date": post.get("date"),
+        "views": views.get("count", 0) if isinstance(views, dict) else 0,
+        "images": images,
+    }
+
+def events(request):
+    cached_data = cache.get("events_page_data_v3")
+    if cached_data is not None:
+        return render(request, "events.html", {"posts_extended": cached_data})
+
+    settings = NewsSettings.objects.first()
+    news_count = max(1, settings.news_count if settings else 6)
+    url = "https://api.vk.com/method/wall.get"
+    params = {
+        "owner_id": f"-{VK_GROUP_ID}",
+        # Reposts are skipped, so read a full wall page to fill the public feed with originals.
+        "count": 100,
+        "access_token": VK_ACCESS_TOKEN,
+        "v": VK_API_VERSION,
+    }
+
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        payload = response.json()
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(payload.get("response"), dict)
+            or not isinstance(payload["response"].get("items"), list)
+            or not payload["response"]["items"]
+        ):
+            raise ValueError("VK API returned an empty or invalid wall response")
+    except (requests.RequestException, ValueError):
+        news_qs = News.objects.filter(is_published=True).exclude(source_id__regex=r"^-?\\d+_-?\\d+$").order_by("-date")[:news_count]
+        extended_posts = [
+            {"post": post, "logo_choice": None if post.images.exists() else random.choice(["blue", "white"])}
+            for post in news_qs
+        ]
+        return render(request, "events.html", {"posts_extended": extended_posts})
+
+
+    for raw_post in payload["response"]["items"]:
+        post = normalize_vk_post(raw_post)
+        if post is None:
+            continue
+
+        source_id = post["source_id"]
+        with transaction.atomic():
+            news_obj, _ = News.objects.get_or_create(source_id=source_id)
+
+            # Keep editor changes and intentionally hidden posts intact.
+            if not news_obj.is_published:
+                continue
+
+            if not news_obj.is_title_edited:
+                news_obj.title = post["title"]
+            if not news_obj.is_body_edited:
+                news_obj.body = post["body"]
+            if post["date"]:
+                news_obj.date = datetime.fromtimestamp(post["date"], tz=UTC)
+            news_obj.views = post["views"]
+            news_obj.save()
+
+            # Preserve editorial image selections; avoid rewriting unchanged lists.
+            if not news_obj.is_images_edited:
+                existing_images = list(news_obj.images.all())
+                existing_urls = [image.image_url for image in existing_images]
+                if existing_urls != post["images"]:
+                    old_positions = {
+                        image.image_url: image.crop_position
+                        for image in existing_images
+                    }
+                    news_obj.images.all().delete()
+                    NewsImage.objects.bulk_create([
+                        NewsImage(
+                            news=news_obj,
+                            image_url=image_url,
+                            crop_position=old_positions.get(image_url, "center"),
+                        )
+                        for image_url in post["images"]
+                    ])
+
+
+    # Do not delete records merely because they are outside the latest VK page.
+    # Older versions stored reposts with a composite "<wall_id>_<original_id>" ID;
+    # hide those legacy rows from the feed without destroying editorial history.
+
+    news_to_display = (
+        News.objects.filter(is_published=True)
+        .exclude(source_id__contains="_")
+        .order_by("-date")[:news_count]
     )
-    class Meta:
-        verbose_name = 'Новость'
-        verbose_name_plural = 'Новости'
-        
-    def __str__(self):
-        return self.title
-
-class NewsImage(models.Model):
-    CROP_CHOICES = [
-        ('top', 'Сверху'),
-        ('center', 'По центру'),
-        ('bottom', 'Снизу'),
-    ] + [(f'{i}%', f'{i}% сверху') for i in range(0, 101, 5)]
-
-    news = models.ForeignKey(News, related_name='images', on_delete=models.CASCADE)
-    image_url = models.URLField(max_length=500, verbose_name='URL картинки')
-    crop_position = models.CharField(
-        max_length=10,
-        choices=CROP_CHOICES,
-        default='center',
-        verbose_name='Позиция обрезки'
-    )
-
-    def __str__(self):
-        return f"Image for {self.news.title}"
-
-class NewsSettings(models.Model):
-    news_count = models.PositiveIntegerField(default=6, verbose_name='Кол-во новостей для парсинга')
-
-    def __str__(self):
-        return f"Настройки новостей"
-
-    class Meta:
-        verbose_name = "Настройка новостей"
-        verbose_name_plural = "Настройки новостей"
-
-class Event(models.Model):
-    title = models.CharField(max_length=200, verbose_name='Название мероприятия')
-    description = models.TextField(verbose_name='Описание')
-    event_date_start = models.DateField('Дата начала', help_text='дд.мм.гггг')
-    event_date_end = models.DateField('Дата окончания', blank=True, null=True)
-    registration_deadline = models.DateField('Дедлайн заявок', blank=True, null=True)
-    location = models.CharField(max_length=200, blank=True, verbose_name='Место проведения')
-    venue = models.CharField(max_length=200, blank=True, verbose_name='Площадка')
-    tags = models.CharField(max_length=500, blank=True, verbose_name='Теги', 
-                        help_text='Через запятую: конференция, семинар, хакатон')
-    image = models.ImageField(upload_to='events/', blank=True, null=True, verbose_name='Изображение')
-    created_at = models.DateTimeField(auto_now_add=True)
-    is_active = models.BooleanField(default=True, verbose_name='Активно')
-    @classmethod
-    def get_month_name(cls, month_num):
-        MONTH_NAMES = {
-            1: 'Январь', 2: 'Февраль', 3: 'Март', 4: 'Апрель',
-            5: 'Май', 6: 'Июнь', 7: 'Июль', 8: 'Август',
-            9: 'Сентябрь', 10: 'Октябрь', 11: 'Ноябрь', 12: 'Декабрь'
+    extended_posts = [
+        {
+            "post": post,
+            "logo_choice": None if post.images.exists() else random.choice(["blue", "white"]),
         }
-        return MONTH_NAMES.get(month_num, f'Месяц {month_num}')
-    class Meta:
-        verbose_name = 'Мероприятие'
-        verbose_name_plural = 'Мероприятия'
-        ordering = ['-event_date_start']
+        for post in news_to_display
+    ]
+    cache.set("events_page_data_v3", extended_posts, 60 * 15)
+    return render(request, "events.html", {"posts_extended": extended_posts})
+def events_calendar(request, year=None, month=None, day=None):
+    now = timezone.now()
 
-    def __str__(self):
-        return self.title
+    now_year = now.year
+    min_year = now_year - 5
+    max_year = now_year + 5
+    
+    selected_year = int(year) if year else now.year
+    selected_month = int(month) if month else now.month
+    selected_day = int(day) if day else None
+    
+    years = list(range(min_year, max_year + 1))
+    
+    if year and (selected_year < min_year or selected_year > max_year):
+        from django.http import Http404
+        raise Http404("Выбранный год недоступен")
 
-    def get_tags_list(self):
-        return [tag.strip() for tag in self.tags.split(',') if tag.strip()]
+    current_year = selected_year
+
+    all_events = Event.objects.filter(is_active=True)
+
+    events = all_events.order_by('event_date_start')
+
+    if year:
+        events = events.filter(event_date_start__year=selected_year)
+    if month:
+        events = events.filter(event_date_start__month=selected_month)
+    if day:
+        events = events.filter(event_date_start__day=selected_day)
+
+    days_in_month = monthrange(selected_year, selected_month)[1]
+    days = list(range(1, days_in_month + 1))
+    months = list(range(1, 13))
+
+    paginator = Paginator(events, 12)
+    page_number = request.GET.get('page')
+    events_page = paginator.get_page(page_number)
+
+    months_with_events = set()
+    if selected_year:
+        months_with_events = set(
+            all_events.filter(event_date_start__year=selected_year)
+            .values_list('event_date_start__month', flat=True)
+            .distinct()
+        )
+
+    days_with_events = set()
+    if selected_year and selected_month:
+        days_with_events = set(
+            all_events.filter(
+                event_date_start__year=selected_year,
+                event_date_start__month=selected_month
+            )
+            .values_list('event_date_start__day', flat=True)
+            .distinct()
+        )
+    
+    
+    context = {
+        'events': events_page,
+        'years': years,
+        'months': months,
+        'days': days,
+        'months_with_events': months_with_events,
+        'days_with_events': days_with_events,
+        
+        'current_year': current_year,
+        'selected_year': selected_year,
+        'selected_month': selected_month,
+        'selected_day': selected_day,
+        
+        'now': now,
+        'current_month': now.month,
+        'current_day': now.day,
+    }
+    
+    days_with_events_count = {}
+    if selected_year and selected_month:
+        events_in_month = all_events.filter(
+            event_date_start__year=selected_year,
+            event_date_start__month=selected_month
+        )
+        
+        for day_num in range(1, days_in_month + 1):
+            count = events_in_month.filter(event_date_start__day=day_num).count()
+            if count > 0:
+                days_with_events_count[day_num] = count
+    
+    context.update({
+        'days_with_events_count': days_with_events_count,
+    })
+    
+    return render(request, 'events_calendar.html', context)
+
+def event_detail(request, pk):
+    event = get_object_or_404(Event, pk=pk, is_active=True)
+    
+    prev_event = (
+        Event.objects.filter(
+            is_active=True,
+            event_date_start__lt=event.event_date_start
+        )
+        .order_by('-event_date_start')
+        .first()
+    )
+
+    next_event = (
+        Event.objects.filter(
+            is_active=True,
+            event_date_start__gt=event.event_date_start
+        )
+        .order_by('event_date_start')
+        .first()
+    )
+
+    return render(
+        request,
+        'event_detail.html',
+        {
+            'event': event,
+            'prev_event': prev_event,
+            'next_event': next_event,
+        },
+    )
