@@ -27,7 +27,10 @@ chmod 700 backups
 docker compose config --quiet
 if docker compose ps --status running -q db 2>/dev/null | grep -q .; then
     log "Creating pre-deploy PostgreSQL backup"
-    scripts/backup-vps.sh
+    BACKUP_FILE="backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump"
+    docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$BACKUP_FILE"
+    [[ -s "$BACKUP_FILE" ]] || die "Pre-deploy database backup is empty."
+    chmod 600 "$BACKUP_FILE"
 fi
 
 PREVIOUS_IMAGE=""
