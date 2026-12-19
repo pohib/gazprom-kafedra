@@ -57,6 +57,8 @@ services:
         value: "false"
       - key: RUN_STARTUP_CACHE_SETUP
         value: "false"
+      - key: RUN_COLLECTSTATIC
+        value: "false"
       - key: VK_GROUP_ID
         value: "218299724"
       - key: VK_API_VERSION
@@ -73,7 +75,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     dockerCommand: python manage.py anonymize_old_visits
-    schedule: "0 3 * * *"
+    schedule: "0 * * * *"
     envVars:
       - key: DJANGO_SECRET_KEY
         generateValue: true

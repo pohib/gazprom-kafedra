@@ -65,7 +65,9 @@ services:
       DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - "while true; do python manage.py anonymize_old_visits || echo 'Visit anonymization failed; retrying in 24 hours.' >&2; sleep 86400; done"
+      - "while true; do python manage.py anonymize_old_visits && find /backups -type f -name '*.dump' -mmin +10080 -delete || echo 'Privacy cleanup failed; retrying in one hour.' >&2; sleep 3600; done"
+    volumes:
+      - ./backups:/backups
     depends_on:
       web:
         condition: service_healthy

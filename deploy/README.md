@@ -55,7 +55,7 @@ Visitor records remain available for aggregate visit counters, but identifying f
 - User-Agent and session key are cleared.
 - The visit row, timestamp, city and country remain for aggregate statistics.
 
-The Docker Compose `privacy-cleanup` service runs the anonymization command immediately at startup and every 24 hours thereafter. On Render, the `gazprom-kafedra-privacy-cleanup` Cron Job runs daily at 03:00 UTC. Both use the same PostgreSQL database as the web service.
+The Docker Compose `privacy-cleanup` service anonymizes visitor records and removes PostgreSQL `.dump` archives in `backups/` older than seven days, checking hourly. On Render, the `gazprom-kafedra-privacy-cleanup` Cron Job runs hourly and anonymizes visitor records in the shared PostgreSQL database. Render-managed PostgreSQL recovery and export retention is controlled by Render; see its current [backup policy](https://render.com/docs/postgresql-backups).
 
 To run the cleanup manually:
 
@@ -63,4 +63,9 @@ To run the cleanup manually:
 docker compose exec web python manage.py anonymize_old_visits
 ```
 
-The operation is idempotent and does not delete aggregate visit records.
+The anonymization operation is idempotent and does not delete aggregate visit records. Keep any copies of database dumps stored outside the VPS `backups/` directory or in external storage under the same seven-day retention policy; the local cleanup service cannot remove off-host copies. Uploaded media files are not affected by this database retention policy.
+
+
+## Uploaded image limits
+
+Graduate photos and event images are validated in Django admin before storage. Each image is limited to 10 MiB and 40 megapixels; invalid or malformed image data is rejected. The VPS Nginx request-body limit remains 20 MiB.

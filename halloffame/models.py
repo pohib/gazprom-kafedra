@@ -6,6 +6,8 @@ from django.core.validators import URLValidator
 from django.db import models
 from django.utils.html import format_html, format_html_join
 
+from core.validators import validate_uploaded_image
+
 MONTHS_RU = {
     1: 'Январь', 2: 'Февраль', 3: 'Март', 4: 'Апрель', 5: 'Май', 6: 'Июнь',
     7: 'Июль', 8: 'Август', 9: 'Сентябрь', 10: 'Октябрь', 11: 'Ноябрь', 12: 'Декабрь',
@@ -47,7 +49,13 @@ def is_safe_contact_url(value):
 
 class Graduate(models.Model):
     full_name = models.CharField('ФИО', max_length=200)
-    photo = models.ImageField('Фото', upload_to='graduates/', blank=True, null=True)
+    photo = models.ImageField(
+        "Фото",
+        upload_to="graduates/",
+        blank=True,
+        null=True,
+        validators=[validate_uploaded_image],
+    )
 
     group = models.CharField('Группа', max_length=50)
     graduation_year = models.IntegerField('Год выпуска')

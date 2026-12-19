@@ -5,6 +5,8 @@ from django.core.validators import URLValidator
 from django.db import models
 from django.utils import timezone
 
+from core.validators import validate_uploaded_image
+
 
 def is_safe_image_url(value):
     """Accept only well-formed absolute HTTPS URLs for remote news images."""
@@ -118,7 +120,13 @@ class Event(models.Model):
     venue = models.CharField(max_length=200, blank=True, verbose_name='Площадка')
     tags = models.CharField(max_length=500, blank=True, verbose_name='Теги', 
                         help_text='Через запятую: конференция, семинар, хакатон')
-    image = models.ImageField(upload_to='events/', blank=True, null=True, verbose_name='Изображение')
+    image = models.ImageField(
+        upload_to="events/",
+        blank=True,
+        null=True,
+        verbose_name="Изображение",
+        validators=[validate_uploaded_image],
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True, verbose_name='Активно')
     @classmethod

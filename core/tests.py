@@ -1,18 +1,22 @@
 from datetime import timedelta
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.template.loader import get_template
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image
 
 from .context_processors import site_stats
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
+from .validators import MAX_IMAGE_PIXELS, MAX_UPLOAD_SIZE, validate_uploaded_image
 
 
 class UniqueVisitMiddlewareTests(TestCase):
@@ -180,3 +184,43 @@ class VisitPrivacyRetentionTests(TestCase):
         visit.refresh_from_db()
         self.assertIsNone(visit.ip_address)
         self.assertEqual(visit.user_agent, "")
+
+
+
+class UploadedImageValidationTests(TestCase):
+    @staticmethod
+    def make_png(size=(2, 2)):
+        buffer = BytesIO()
+        Image.new("RGB", size, color="white").save(buffer, format="PNG")
+        return SimpleUploadedFile(
+            "upload.png",
+            buffer.getvalue(),
+            content_type="image/png",
+        )
+
+    def test_valid_image_is_accepted(self):
+        validate_uploaded_image(self.make_png())
+
+    def test_non_image_upload_is_rejected(self):
+        upload = SimpleUploadedFile(
+            "not-an-image.png",
+            b"this is not an image",
+            content_type="image/png",
+        )
+        with self.assertRaises(ValidationError):
+            validate_uploaded_image(upload)
+
+    def test_oversized_file_is_rejected(self):
+        upload = SimpleUploadedFile(
+            "large.png",
+            b"x" * (MAX_UPLOAD_SIZE + 1),
+            content_type="image/png",
+        )
+        with self.assertRaises(ValidationError):
+            validate_uploaded_image(upload)
+
+    def test_image_with_too_many_pixels_is_rejected(self):
+        upload = self.make_png(size=(3, 2))
+        with patch("core.validators.MAX_IMAGE_PIXELS", 5):
+            with self.assertRaises(ValidationError):
+                validate_uploaded_image(upload)
