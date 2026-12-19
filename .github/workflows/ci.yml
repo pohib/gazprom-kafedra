@@ -204,6 +204,9 @@ jobs:
             -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
             mcr.microsoft.com/playwright:v1.56.1-noble \
             bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
+      - name: Dump Django logs when browser smoke tests fail
+        if: failure()
+        run: docker compose logs --tail=160 web
       - name: Upload browser modal screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -114,6 +114,13 @@ class PageTemplateSmokeTests(TestCase):
             with self.subTest(template=template_name):
                 get_template(template_name)
 
+    def test_plan_page_renders_safe_course_material_link(self):
+        response = self.client.get(reverse("plan"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="course-material-link"')
+        self.assertNotContains(response, 'x-html="coursePO"')
+
     def test_enrollment_page_does_not_create_configuration_on_get(self):
         response = self.client.get(reverse("enrollment"))
 

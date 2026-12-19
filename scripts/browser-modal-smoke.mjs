@@ -82,7 +82,11 @@ async function testRuntimeOriginInventory() {
             waitUntil: "domcontentloaded",
             timeout: 30000,
         });
-        await check(Boolean(response) && response.status() < 400, "Runtime inventory page failed: " + item.path);
+        await check(
+            Boolean(response) && response.status() < 400,
+            "Runtime inventory page failed: " + item.path
+                + " (HTTP " + (response ? response.status() : "no response") + ")",
+        );
         await page.waitForTimeout(item.wait);
         inventory.push({
             page: item.name,
