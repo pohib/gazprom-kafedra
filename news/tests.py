@@ -183,7 +183,9 @@ class EventsViewTests(TestCase):
 
 class NewsAdminCacheTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.request = RequestFactory().post('/admin/')
+
         self.form = Mock()
 
     def assert_events_cache_invalidated(self):
@@ -296,3 +298,20 @@ class NewsAdminCacheTests(TestCase):
         self.client.get(reverse("news:events"))
 
         self.assertEqual(news.images.get().crop_position, "bottom")
+
+    def test_editing_news_image_inline_marks_images_as_manual(self):
+        news = News.objects.create(
+            source_id="admin-images-1",
+            title="Новость",
+            body="Текст",
+        )
+        form = Mock(instance=news)
+        formset = Mock()
+        formset.has_changed.return_value = True
+
+        NewsAdmin(News, admin.site).save_related(
+            self.request, form, [formset], True
+        )
+
+        news.refresh_from_db()
+        self.assertTrue(news.is_images_edited)
