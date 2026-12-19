@@ -11,6 +11,7 @@ class VisitAdmin(admin.ModelAdmin):
     list_filter = ['city', 'country', 'created_at']
     date_hierarchy = 'created_at'
     readonly_fields = ['ip_address', 'city', 'created_at', 'user_agent']
+    exclude = ('session_key',)
 
     def changelist_view(self, request, extra_context=None):
         city_stats = Visit.objects.values('city').annotate(
