@@ -1,17 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 ENV_FILE=".env.dev"
-COMPOSE=(docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
-
-command -v docker >/dev/null 2>&1 || { echo "Docker not found." >&2; exit 1; }
-docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 required." >&2; exit 1; }
-if [[ ! -f "$ENV_FILE" ]]; then
-  python3 scripts/generate-secrets.py --mode dev --env-file "$ENV_FILE"
-fi
-
 usage() {
   cat <<'EOF'
 Usage: ./scripts/dev.sh [command]
@@ -29,8 +20,19 @@ Usage: ./scripts/dev.sh [command]
 Default: up. URL: http://127.0.0.1:8080
 EOF
 }
-
-case "${1:-up}" in
+COMMAND="${1:-up}"
+if [[ "$COMMAND" == "-h" || "$COMMAND" == "--help" || "$COMMAND" == "help" ]]; then
+  usage
+  exit 0
+fi
+command -v docker >/dev/null 2>&1 || { echo "Docker not found." >&2; exit 1; }
+docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 required." >&2; exit 1; }
+if [[ ! -f "$ENV_FILE" ]]; then
+  python3 scripts/generate-secrets.py --mode dev --env-file "$ENV_FILE"
+fi
+export APP_ENV_FILE="$ENV_FILE"
+COMPOSE=(docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
+case "$COMMAND" in
   up)
     "${COMPOSE[@]}" up -d --build --wait --wait-timeout 180
     "${COMPOSE[@]}" ps
@@ -46,6 +48,5 @@ case "${1:-up}" in
   makemigrations) "${COMPOSE[@]}" exec web python manage.py makemigrations "${@:2}" ;;
   createsuperuser) "${COMPOSE[@]}" exec web python manage.py createsuperuser ;;
   config) "${COMPOSE[@]}" config ;;
-  -h|--help|help) usage ;;
   *) usage >&2; exit 2 ;;
 esac

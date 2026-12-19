@@ -161,7 +161,7 @@ jobs:
       - name: Validate production Compose configuration
         run: docker compose config --quiet
       - name: Validate development Compose configuration
-        run: docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
+        run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
       - name: Build Django image
         run: docker compose build web
       - name: Validate Nginx configuration
