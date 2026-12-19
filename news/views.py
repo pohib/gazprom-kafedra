@@ -8,6 +8,7 @@ import requests
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
@@ -258,15 +259,15 @@ def events_calendar(request, year=None, month=None, day=None):
     
     days_with_events_count = {}
     if selected_year and selected_month:
-        events_in_month = all_events.filter(
-            event_date_start__year=selected_year,
-            event_date_start__month=selected_month
+        days_with_events_count = dict(
+            all_events.filter(
+                event_date_start__year=selected_year,
+                event_date_start__month=selected_month,
+            )
+            .values("event_date_start__day")
+            .annotate(event_count=Count("id"))
+            .values_list("event_date_start__day", "event_count")
         )
-        
-        for day_num in range(1, days_in_month + 1):
-            count = events_in_month.filter(event_date_start__day=day_num).count()
-            if count > 0:
-                days_with_events_count[day_num] = count
     
     context.update({
         'days_with_events_count': days_with_events_count,
