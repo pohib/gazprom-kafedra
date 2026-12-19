@@ -1,14 +1,16 @@
-import requests
-from django.shortcuts import render, get_object_or_404
-from datetime import datetime, timezone as dt_timezone
-from django.utils import timezone
-from .models import News, NewsImage, NewsSettings, Event
-import random
-from django.core.paginator import Paginator
-from django.core.cache import cache
-from calendar import monthrange
 import os
+import random
 import re
+from calendar import monthrange
+from datetime import UTC, datetime
+
+import requests
+from django.core.cache import cache
+from django.core.paginator import Paginator
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from .models import Event, News, NewsImage, NewsSettings
 
 VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', 'default_value_if_missing')
 VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
@@ -113,7 +115,7 @@ def events(request):
         if not news_obj.is_body_edited:
             news_obj.body = post["body"]
         if post["date"]:
-            news_obj.date = datetime.fromtimestamp(post["date"], tz=dt_timezone.utc)
+            news_obj.date = datetime.fromtimestamp(post["date"], tz=UTC)
         news_obj.views = post["views"]
         news_obj.save()
 
