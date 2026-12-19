@@ -312,7 +312,17 @@ async function testHomepageImagePreview() {
     const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-    await page.locator(".mobile-gallery [data-preview-image]").first().click();
+    // WOW.js intentionally keeps off-screen content hidden until its animation starts.
+    // Disable only that presentation layer in this interaction test so the click is deterministic.
+    await page.evaluate(() => {
+        document.querySelectorAll(".mobile-gallery .wow").forEach(element => {
+            element.classList.remove("wow");
+            element.classList.add("animated");
+        });
+    });
+    const previewTrigger = page.locator(".mobile-gallery [data-preview-image]").first();
+    await previewTrigger.waitFor({ state: "visible" });
+    await previewTrigger.click();
     await page.locator("#previewModal").waitFor({ state: "visible" });
     await page.locator("#previewModal").click({ position: { x: 5, y: 5 } });
     await page.locator("#previewModal").waitFor({ state: "hidden" });
