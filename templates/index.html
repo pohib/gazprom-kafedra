@@ -75,7 +75,7 @@
                     x-on:scroll.debounce="active = Math.round($event.target.scrollLeft / ($event.target.scrollWidth / items.length))"
                     x-ref="slider">
                     <template x-for="(item, index) in items" :key="index">
-                        <div class="w-full flex-shrink-0 h-custom relative scroll-snap-align-start">
+                        <div data-carousel-slide class="w-full flex-shrink-0 h-custom relative scroll-snap-align-start">
                             <img :src="item.src" alt="..." class="block w-full h-full object-cover rounded-lg shadow-lg">
                             <div class="gradient-overlay"></div>
                             <div class="absolute bottom-10 left-10 text-white">
