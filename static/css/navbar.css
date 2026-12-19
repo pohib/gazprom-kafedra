@@ -202,3 +202,16 @@ nav.glass-header img:first-child {
         background: #EAF4FC !important;
     }
 }
+
+
+.burger-menu {
+    border: 0;
+    padding: .35rem;
+    background: transparent;
+    border-radius: .5rem;
+}
+
+.burger-menu:focus-visible {
+    outline: 3px solid rgba(0, 114, 206, .35);
+    outline-offset: 3px;
+}
