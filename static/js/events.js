@@ -55,6 +55,31 @@ function closeModal() {
     if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') modalReturnFocus.focus();
 }
 
+
+document.querySelectorAll(".news-card[data-news-index]").forEach(card => {
+    const open = () => openModal(Number(card.dataset.newsIndex));
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+        }
+    });
+});
+
+document.querySelector(".news-modal-close")?.addEventListener("click", closeModal);
+
+const fullImageModal = document.getElementById("modal-image-full");
+fullImageModal.addEventListener("click", event => {
+    if (event.target === fullImageModal) closeFullImage();
+});
+fullImageModal.querySelector('[data-news-action="previous-image"]')
+    .addEventListener("click", () => changeImage(-1));
+fullImageModal.querySelector('[data-news-action="next-image"]')
+    .addEventListener("click", () => changeImage(1));
+fullImageModal.querySelector('[data-news-action="close-image"]')
+    .addEventListener("click", closeFullImage);
+
 document.addEventListener('keydown', event => {
     const fullImageModal = document.getElementById('modal-image-full');
     const newsModal = document.getElementById('modal');
