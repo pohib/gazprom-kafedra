@@ -3,6 +3,7 @@
 
 *.log
 db.sqlite3
+geoip/*.mmdb
 staticfiles/
 .ruff_cache/
 .pytest_cache/
