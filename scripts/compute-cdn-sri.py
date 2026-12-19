@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compute SRI digests from the exact pinned browser assets served over HTTPS."""
 import base64
 import hashlib
