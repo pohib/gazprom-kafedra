@@ -2248,6 +2248,10 @@ html body #modal {
 }
 .read-more-link {
     display: inline-flex;
+    border: 0;
+    font-family: inherit;
+    line-height: inherit;
+    text-align: left;
     align-items: center;
     gap: 6px;
     margin-top: auto;

@@ -33,6 +33,7 @@ async function assertCloseAnchored(page, panelSelector, closeSelector, label) {
     await check(metrics.close.right >= metrics.panel.right - 72, label + ": close button is not near panel right edge");
     await check(metrics.close.top >= metrics.panel.top - 1, label + ": close button moved above panel");
     await check(metrics.close.top <= metrics.panel.top + 72, label + ": close button is not pinned near panel top");
+    await check(metrics.position === "sticky", label + ": close button is not sticky within the modal");
     return metrics;
 }
 
