@@ -34,7 +34,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 request.session.create()
             session_key = request.session.session_key
             city, country = get_location_from_ip(ip)
-            logger.info("New visitor: %s -> %s, %s", ip, city, country)
+            logger.info("New visitor location resolved: %s, %s", city, country)
             Visit.objects.create(
                 ip_address=ip,
                 city=city,
@@ -43,7 +43,7 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                 user_agent=request.META.get("HTTP_USER_AGENT", "")[:500],
             )
         else:
-            logger.debug("Repeat visit: %s", ip)
+            logger.debug("Repeat visitor within the aggregation window.")
 
     def get_client_ip(self, request):
         remote_addr = request.META.get("REMOTE_ADDR", "").strip()
