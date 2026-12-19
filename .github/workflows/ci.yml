@@ -144,11 +144,11 @@ jobs:
           CSS_TOOLS_PATH: ${{ runner.temp }}/css-tools
         run: node scripts/audit-css.cjs
       - name: Lint Python modules
-        run: ruff check core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py
+        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py
       - name: Validate deployment scripts
         run: |
           bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh
-          python -m py_compile scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py
+          python -m py_compile core/csp.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
           rm "$tmp_env"
