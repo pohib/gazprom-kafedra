@@ -15,102 +15,84 @@ VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
 VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
 
 def events(request):
-    cached_data = cache.get('events_page_data')
-    if cached_data:
-        return render(request, 'events.html', {'posts_extended': cached_data})
     settings = NewsSettings.objects.first()
-    NEWS_COUNT = settings.news_count if settings else 6
-    url = 'https://api.vk.com/method/wall.get'
+    news_count = settings.news_count if settings else 6
+    url = "https://api.vk.com/method/wall.get"
     params = {
-        'owner_id': f'-{VK_GROUP_ID}',
-        'count': NEWS_COUNT,
-        'access_token': VK_ACCESS_TOKEN,
-        'v': VK_API_VERSION,
+        "owner_id": f"-{VK_GROUP_ID}",
+        # Fetch extra originals because reposts and empty posts are deliberately skipped.
+        "count": min(max(news_count * 3, news_count), 100),
+        "access_token": VK_ACCESS_TOKEN,
+        "v": VK_API_VERSION,
     }
 
-    response = requests.get(url, params=params)
-    data = response.json()
+    try:
+        response = requests.get(url, params=params, timeout=10)
+        response.raise_for_status()
+        payload = response.json()
+        if "response" not in payload:
+            raise ValueError("VK API returned an error payload")
+    except (requests.RequestException, ValueError):
+        news_qs = News.objects.filter(is_published=True).order_by("-date")[:news_count]
+        extended_posts = [
+            {"post": post, "logo_choice": None if post.images.exists() else random.choice(["blue", "white"])}
+            for post in news_qs
+        ]
+        return render(request, "events.html", {"posts_extended": extended_posts})
 
-    if 'response' not in data:
-        news_qs = News.objects.filter(is_published=True).order_by('-date')[:NEWS_COUNT]
-        return render(request, 'events.html', {'posts': news_qs})
+    from .vk import normalize_vk_post
 
-    
-    posts = data['response']['items']
     vk_ids = set()
+    for raw_post in payload["response"].get("items", []):
+        post = normalize_vk_post(raw_post)
+        if post is None:
+            continue
 
-    for post in posts:
-        original_post = post
-        
-        if 'copy_history' in post and post['copy_history']:
-            original_post = post['copy_history'][0]
-            source_id = f"{post['id']}_{original_post.get('id', '')}"
-        else:
-            source_id = str(post['id'])
-        
+        source_id = post["source_id"]
         vk_ids.add(source_id)
+        news_obj, _ = News.objects.get_or_create(source_id=source_id)
 
-        new_title = original_post.get('text', '')
-        new_body = original_post.get('text', '')
-        date = datetime.fromtimestamp(post['date'], tz=dt_timezone.utc)
-
-        views_count = 0
-        if 'views' in post:
-            views_count = post['views'].get('count', 0)
-
-        news_obj, created = News.objects.get_or_create(source_id=source_id)
-
+        # Keep editor changes and intentionally hidden posts intact.
         if news_obj.is_title_edited or news_obj.is_body_edited or not news_obj.is_published:
             continue
-        
-        if not news_obj.is_title_edited:
-            news_obj.title = new_title
-        if not news_obj.is_body_edited:
-            news_obj.body = new_body
 
-        news_obj.date = date
-        news_obj.views = views_count
+        if not news_obj.is_title_edited:
+            news_obj.title = post["title"]
+        if not news_obj.is_body_edited:
+            news_obj.body = post["body"]
+        if post["date"]:
+            news_obj.date = datetime.fromtimestamp(post["date"], tz=dt_timezone.utc)
+        news_obj.views = post["views"]
         news_obj.save()
 
-        old_images = {img.image_url: img.crop_position for img in news_obj.images.all()}
+        old_images = {
+            image.image_url: image.crop_position
+            for image in news_obj.images.all()
+        }
         news_obj.images.all().delete()
+        for image_url in post["images"]:
+            NewsImage.objects.create(
+                news=news_obj,
+                image_url=image_url,
+                crop_position=old_images.get(image_url, "center"),
+            )
 
-        attachments_source = original_post if 'attachments' in original_post else post
-        
-        if 'attachments' in attachments_source:
-            for att in attachments_source['attachments']:
-                if att['type'] == 'photo':
-                    sizes = att['photo']['sizes']
-                    max_photo = max(sizes, key=lambda x: x['height'] * x['width'])
-                    crop_position = old_images.get(max_photo['url'], 'center')
-                    NewsImage.objects.create(
-                        news=news_obj,
-                        image_url=max_photo['url'],
-                        crop_position=crop_position
-                    )
+    # Reposts and removed VK entries are not retained in the public news feed.
+    News.objects.exclude(source_id__in=vk_ids).delete()
 
-    News.objects.filter(source_id__isnull=False).exclude(source_id__in=vk_ids).delete()
-    
-    
-    news_to_display = News.objects.filter(is_published=True).order_by('-date')[:NEWS_COUNT]
-
-    logo_variants = ['blue', 'white']
-    
-    extended_posts = []
-    
-    for post in news_to_display:
-        has_images = post.images.exists()
-        logo_choice = None
-        if not has_images:
-            logo_choice = random.choice(logo_variants)
-        extended_posts.append({
-            'post': post,
-            'logo_choice': logo_choice,
-        })
-        
-    cache.set('events_page_data', extended_posts, 60 * 15)
-    return render(request, 'events.html', {'posts_extended': extended_posts})
-
+    news_to_display = (
+        News.objects.filter(is_published=True)
+        .order_by("-date")[:news_count]
+    )
+    extended_posts = [
+        {
+            "post": post,
+            "logo_choice": None if post.images.exists() else random.choice(["blue", "white"]),
+        }
+        for post in news_to_display
+    ]
+    cache.set("events_page_data", extended_posts, 60 * 15)
+    return render(request, "events.html", {"posts_extended": extended_posts})
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
 
