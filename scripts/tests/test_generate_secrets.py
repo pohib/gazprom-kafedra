@@ -17,17 +17,26 @@ class GenerateSecretsTests(unittest.TestCase):
             text=True,
         )
 
+    @staticmethod
+    def values(path):
+        result = {}
+        for line in path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if stripped and not stripped.startswith("#") and "=" in stripped:
+                key, value = stripped.split("=", 1)
+                result[key.strip()] = value.strip().strip('"').strip("'")
+        return result
+
     def test_creates_distinct_secrets_and_dev_defaults_idempotently(self):
         with tempfile.TemporaryDirectory() as directory:
             env_path = Path(directory) / ".env.dev"
             self.run_generator(env_path)
             first = env_path.read_text(encoding="utf-8")
-            self.assertIn("DJANGO_DEBUG=true", first)
-            django_key = next(line.split("=", 1)[1] for line in first.splitlines() if line.startswith("DJANGO_SECRET_KEY="))
-            postgres_password = next(line.split("=", 1)[1] for line in first.splitlines() if line.startswith("POSTGRES_PASSWORD="))
-            self.assertGreaterEqual(len(django_key), 50)
-            self.assertRegex(postgres_password, r"^[0-9a-f]{64}$")
-            self.assertNotEqual(django_key, postgres_password)
+            values = self.values(env_path)
+            self.assertEqual(values["DJANGO_DEBUG"], "true")
+            self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
+            self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertNotEqual(values["DJANGO_SECRET_KEY"], values["POSTGRES_PASSWORD"])
             self.run_generator(env_path)
             self.assertEqual(env_path.read_text(encoding="utf-8"), first)
             if os.name == "posix":
@@ -37,16 +46,54 @@ class GenerateSecretsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             env_path = Path(directory) / ".env"
             self.run_generator(env_path, mode="production")
-            content = env_path.read_text(encoding="utf-8")
-            admin_path = next(line.split("=", 1)[1] for line in content.splitlines() if line.startswith("ADMIN_URL="))
+            values = self.values(env_path)
+            admin_path = values["ADMIN_URL"]
             self.assertTrue(admin_path.startswith("manage-"))
-            content = content.replace(
-                next(line for line in content.splitlines() if line.startswith("DJANGO_SECRET_KEY=")),
-                "DJANGO_SECRET_KEY=existing-user-secret",
+            env_path.write_text(
+                env_path.read_text(encoding="utf-8").replace(
+                    next(line for line in env_path.read_text(encoding="utf-8").splitlines()
+                         if line.startswith("DJANGO_SECRET_KEY=")),
+                    "DJANGO_SECRET_KEY=existing-user-secret",
+                ),
+                encoding="utf-8",
             )
-            env_path.write_text(content, encoding="utf-8")
             self.run_generator(env_path, mode="production")
-            self.assertIn("DJANGO_SECRET_KEY=existing-user-secret", env_path.read_text(encoding="utf-8"))
+            values = self.values(env_path)
+            self.assertEqual(values["DJANGO_SECRET_KEY"], "existing-user-secret")
+            self.assertEqual(values["ADMIN_URL"], admin_path)
+            self.assertEqual(values["DJANGO_DEBUG"], "false")
+            self.assertEqual(values["SECURE_SSL_REDIRECT"], "true")
+            self.assertEqual(values["SESSION_COOKIE_SECURE"], "true")
+            self.assertEqual(values["CSRF_COOKIE_SECURE"], "true")
+
+    def test_repairs_missing_keys_and_accepts_spaces_around_equals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env_path = Path(directory) / ".env"
+            env_path.write_text(
+                "DJANGO_SECRET_KEY = replace-with-a-unique-random-secret-at-least-50-characters\n"
+                "POSTGRES_DB = my_database\n",
+                encoding="utf-8",
+            )
+            self.run_generator(env_path, mode="production")
+            values = self.values(env_path)
+            self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
+            self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertEqual(values["POSTGRES_DB"], "my_database")
+
+    def test_rejects_duplicate_secret_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env_path = Path(directory) / ".env"
+            env_path.write_text(
+                "DJANGO_SECRET_KEY=first\nDJANGO_SECRET_KEY=second\nPOSTGRES_PASSWORD=old\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--mode", "production", "--env-file", str(env_path)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Duplicate DJANGO_SECRET_KEY", result.stderr)
 
 
 if __name__ == "__main__":
