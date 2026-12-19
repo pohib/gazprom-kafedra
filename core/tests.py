@@ -1,5 +1,5 @@
-from datetime import timedelta
 import json
+from datetime import timedelta
 from io import BytesIO, StringIO
 from unittest.mock import patch
 
@@ -252,6 +252,7 @@ class CSPReportOnlyTests(TestCase):
         self.assertIn("Content-Security-Policy-Report-Only", response)
         self.assertIn("script-src 'self'", response["Content-Security-Policy-Report-Only"])
         self.assertIn("report-uri /csp-report/", response["Content-Security-Policy-Report-Only"])
+        self.assertNotIn("Content-Security-Policy", response)
         self.assertEqual(
             response["Reporting-Endpoints"],
             'csp-endpoint="/csp-report/"',
