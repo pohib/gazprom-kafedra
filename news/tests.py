@@ -99,6 +99,52 @@ class EventsViewTests(TestCase):
         self.assertEqual(NewsImage.objects.filter(news=saved_news).count(), 1)
         self.assertEqual(saved_news.images.get().image_url, "https://example.test/cover.jpg")
 
+
+    @patch("news.views.requests.get")
+    def test_all_reposts_do_not_delete_existing_news(self, get):
+        existing = News.objects.create(
+            source_id="existing-101",
+            title="Сохранённая новость",
+            body="Историческая публикация",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {
+                "items": [{
+                    "id": 202,
+                    "text": "Репост",
+                    "copy_history": [{"id": 100, "text": "Оригинал"}],
+                }]
+            }
+        }
+        get.return_value = api_response
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(News.objects.filter(pk=existing.pk).exists())
+        self.assertEqual(News.objects.count(), 1)
+
+    @patch("news.views.requests.get")
+    def test_posts_outside_latest_vk_page_are_preserved(self, get):
+        existing = News.objects.create(
+            source_id="older-303",
+            title="Старая новость",
+            body="Не должна удаляться при обновлении первой страницы VK",
+        )
+        api_response = Mock()
+        api_response.json.return_value = {
+            "response": {
+                "items": [{"id": 404, "text": "Новая публикация"}]
+            }
+        }
+        get.return_value = api_response
+
+        response = self.client.get(reverse("news:events"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(News.objects.filter(pk=existing.pk).exists())
+
     def test_event_templates_compile(self):
         get_template("events.html")
         get_template("event_detail.html")
