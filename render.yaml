@@ -1,0 +1,61 @@
+databases:
+  - name: gazprom-kafedra-db
+    databaseName: gazprom_kafedra
+    user: gazprom_kafedra
+    plan: 0.5c-1g
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []
+services:
+  - type: web
+    name: gazprom-kafedra
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    preDeployCommand: python manage.py migrate --noinput && python manage.py createcachetable --database default
+    autoDeploy: true
+    disk:
+      name: gazprom-kafedra-media
+      mountPath: /var/data/media
+      sizeGB: 1
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: gazprom-kafedra.onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://gazprom-kafedra.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gazprom-kafedra-db
+          property: connectionString
+      - key: DATABASE_SSL_REQUIRE
+        value: "false"
+      - key: DB_CONN_MAX_AGE
+        value: "60"
+      - key: SECURE_SSL_REDIRECT
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: CSRF_COOKIE_SECURE
+        value: "true"
+      - key: ADMIN_URL
+        generateValue: true
+      - key: MEDIA_ROOT
+        value: /var/data/media
+      - key: RUN_STARTUP_MIGRATIONS
+        value: "false"
+      - key: RUN_STARTUP_CACHE_SETUP
+        value: "false"
+      - key: VK_GROUP_ID
+        value: "218299724"
+      - key: VK_API_VERSION
+        value: "5.131"
+      - key: VK_ACCESS_TOKEN
+        sync: false
