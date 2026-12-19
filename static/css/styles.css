@@ -3180,3 +3180,84 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
  .news-modal-vk{margin-top:26px}.achievements-page{padding-inline:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.graduate-card,.news-card,.news-modal-close,.news-modal-vk-link{transition:none !important}}
+
+
+/* Shared visual corrections: soft glass navigation, event modal cards and neutral page canvas. */
+.graduates-section {
+    background: var(--gazprom-canvas, #F3F7FB);
+    background-image: radial-gradient(ellipse at 12% 0%, rgba(0, 63, 125, .035), transparent 42%);
+    background-size: auto;
+    animation: none;
+}
+
+.graduates-glass {
+    border: 1px solid rgba(23, 50, 77, .09);
+    box-shadow: 0 18px 48px rgba(23, 50, 77, .08);
+}
+
+.news-modal-overlay {
+    background: rgba(8, 25, 43, .72);
+    backdrop-filter: blur(12px) saturate(1.08);
+    -webkit-backdrop-filter: blur(12px) saturate(1.08);
+}
+
+.news-modal-panel {
+    border: 1px solid rgba(0, 63, 125, .12);
+    border-radius: 26px;
+    background: linear-gradient(145deg, #FFFFFF 0%, #F8FBFE 100%);
+    box-shadow: 0 30px 90px rgba(0, 25, 55, .32), 0 4px 18px rgba(0, 63, 125, .08);
+    scrollbar-color: #9BB6CC #EDF3F8;
+}
+
+.news-modal-gallery {
+    gap: 12px;
+    padding: 18px;
+    background: linear-gradient(135deg, #F3F7FB, #EAF1F7);
+    border-bottom: 1px solid rgba(23, 50, 77, .08);
+}
+
+.news-modal-gallery-item {
+    border: 1px solid rgba(23, 50, 77, .12);
+    border-radius: 15px;
+    box-shadow: 0 5px 16px rgba(23, 50, 77, .08);
+}
+
+.news-modal-content {
+    padding: clamp(22px, 4vw, 44px);
+}
+
+.news-modal-meta {
+    border-bottom-color: rgba(23, 50, 77, .1);
+}
+
+.news-modal-vk {
+    border: 1px solid rgba(0, 63, 125, .12);
+    border-radius: 18px;
+    box-shadow: 0 12px 28px rgba(0, 63, 125, .14);
+}
+
+@media (max-width: 600px) {
+    .news-modal-overlay {
+        padding: 8px;
+    }
+
+    .news-modal-panel {
+        max-height: calc(100dvh - 16px);
+        border-radius: 18px;
+    }
+
+    .news-modal-gallery {
+        grid-template-columns: 1fr;
+        padding: 12px;
+    }
+
+    .news-modal-gallery-item {
+        height: 210px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .graduates-section {
+        animation: none;
+    }
+}

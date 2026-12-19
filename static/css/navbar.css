@@ -8,11 +8,39 @@ nav.site-header {
     left: 0;
     z-index: 1000;
     width: 100%;
-    background: #FFFFFF;
-    border-bottom: 1px solid #E5EDF4;
-    box-shadow: 0 2px 8px rgba(0, 45, 85, 0.08);
+    isolation: isolate;
+    color: #FFFFFF;
+    background: linear-gradient(110deg, rgba(0, 49, 96, .94), rgba(0, 91, 157, .91) 52%, rgba(0, 114, 206, .9));
+    background-size: 220% 220%;
+    border-bottom: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: 0 8px 26px rgba(0, 35, 75, .24), inset 0 1px 0 rgba(255, 255, 255, .16);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    animation: nav-glass-flow 16s ease-in-out infinite;
     font-size: 1.1rem;
     font-weight: 500;
+}
+
+nav.site-header::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 15%, rgba(255, 255, 255, .12) 48%, transparent 76%);
+    background-size: 220% 100%;
+    content: "";
+    pointer-events: none;
+    animation: nav-glass-shine 9s ease-in-out infinite;
+}
+
+@keyframes nav-glass-flow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes nav-glass-shine {
+    0%, 20% { background-position: 140% 0; opacity: 0; }
+    45% { opacity: 1; }
+    75%, 100% { background-position: -40% 0; opacity: 0; }
 }
 
 .logo {
@@ -26,7 +54,8 @@ body > *:nth-child(2) {
 .nav-item {
     position: relative;
     overflow: hidden;
-    color: #17324D !important;
+    color: rgba(255, 255, 255, .94) !important;
+    text-shadow: 0 1px 8px rgba(0, 28, 58, .22);
 }
 
 .nav-item::after {
@@ -35,7 +64,7 @@ body > *:nth-child(2) {
     left: 0;
     width: 100%;
     height: 2px;
-    background: #0072CE;
+    background: #8FD3FF;
     content: "";
     transform: translateX(-100%);
     transition: transform 0.3s ease;
@@ -43,7 +72,7 @@ body > *:nth-child(2) {
 
 .nav-item:hover,
 .nav-item.active {
-    color: #0072CE !important;
+    color: #FFFFFF !important;
 }
 
 .nav-item:hover::after,
@@ -57,7 +86,7 @@ body > *:nth-child(2) {
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
-    color: #004A8D;
+    color: #FFFFFF;
     cursor: pointer;
 }
 
@@ -103,7 +132,7 @@ body > *:nth-child(2) {
         width: 100%;
         padding: 1.2rem 1rem;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        color: #17324D !important;
+        color: #FFFFFF !important;
         font-size: 1rem;
         text-align: center;
         transition: color 0.2s ease, background-color 0.2s ease;
@@ -111,7 +140,7 @@ body > *:nth-child(2) {
 
     .nav-item:hover,
     .nav-item.active {
-        background: #EAF4FC;
+        background: rgba(255, 255, 255, .12);
     }
 
     .nav-item::after {
@@ -126,4 +155,12 @@ body > *:nth-child(2) {
 body.news-modal-open > header {
     visibility: hidden;
     pointer-events: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    nav.site-header,
+    nav.site-header::after {
+        animation: none;
+    }
 }
