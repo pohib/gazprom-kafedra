@@ -75,7 +75,7 @@ class GraduateContactRenderingTests(TestCase):
     def test_malformed_http_urls_are_rendered_as_plain_text(self):
         invalid_urls = (
             "https://exa mple.test/path",
-            "https://example.test\\\\@evil.test/path",
+            "https://example.test\\@evil.test/path",
             "https://example.test:99999/path",
         )
         for index, url in enumerate(invalid_urls):
@@ -98,7 +98,7 @@ class GraduateContactRenderingTests(TestCase):
             "//evil.example/path",
             "https://user:password@example.test/profile",
             "https://exa mple.test/path",
-            "https://example.test\\\\@evil.test/path",
+            "https://example.test\\@evil.test/path",
             "https://example.test:99999/path",
         ):
             with self.subTest(url=url):

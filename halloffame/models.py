@@ -23,7 +23,7 @@ def is_safe_contact_url(value):
         not isinstance(value, str)
         or not value
         or value != value.strip()
-        or any(char.isspace() or char == "\\\\" or ord(char) < 32 or ord(char) == 127 for char in value)
+        or any(char.isspace() or char == "\\" or ord(char) < 32 or ord(char) == 127 for char in value)
     ):
         return False
 
