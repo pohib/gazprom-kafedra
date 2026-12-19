@@ -1,5 +1,39 @@
+from urllib.parse import urlsplit
+
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import models
 from django.utils import timezone
+
+
+def is_safe_image_url(value):
+    """Accept only well-formed absolute HTTPS URLs for remote news images."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or len(value) > 500
+        or value != value.strip()
+        or any(char.isspace() or char == "\\" or ord(char) < 32 or ord(char) == 127 for char in value)
+    ):
+        return False
+
+    try:
+        parsed = urlsplit(value)
+        port = parsed.port
+        if not (
+            parsed.scheme.lower() == "https"
+            and bool(parsed.hostname)
+            and bool(parsed.netloc)
+            and parsed.username is None
+            and parsed.password is None
+            and (port is None or 1 <= port <= 65535)
+        ):
+            return False
+        URLValidator(schemes=["https"])(value)
+        return True
+    except (ValueError, ValidationError):
+        return False
+
 
 
 class News(models.Model):
@@ -43,6 +77,17 @@ class NewsImage(models.Model):
         default='center',
         verbose_name='Позиция обрезки'
     )
+
+    def clean(self):
+        super().clean()
+        if self.image_url and not is_safe_image_url(self.image_url):
+            raise ValidationError({
+                "image_url": "Укажите корректный абсолютный HTTPS URL без учётных данных."
+            })
+
+    @property
+    def safe_image_url(self):
+        return self.image_url if is_safe_image_url(self.image_url) else ""
 
     @property
     def safe_crop_position(self):

@@ -22,11 +22,11 @@
   {% for item in posts_extended %}
     {% with post=item.post logo_choice=item.logo_choice %}
       <article class="news-card cursor-pointer flex flex-col" role="button" tabindex="0" aria-label="Открыть новость: {{ post.title|escape }}" onclick="openModal({{ forloop.counter0 }})" onkeydown="if (event.key === &quot;Enter&quot; || event.key === &quot; &quot;) { event.preventDefault(); openModal({{ forloop.counter0 }}); }">
-        {% if post.images.exists %}
+        {% if post.images.first.safe_image_url %}
           {% with img=post.images.first %}
             <div class="news-card-media">
               {% if '%' in img.safe_crop_position %}
-                <img src="{{ img.image_url }}" 
+                <img src="{{ img.safe_image_url }}" 
                     alt="News Image" 
                     class="news-card-image"
                     style="object-position: center {{ img.safe_crop_position|default:'center' }};">

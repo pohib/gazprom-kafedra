@@ -17,10 +17,10 @@ class NewsImageInline(admin.TabularInline):
     readonly_fields = ('image_preview',)
     
     def image_preview(self, obj):
-        if obj.image_url:
+        if obj.safe_image_url:
             return format_html(
                 '<img src="{}" width="100" height="150" style="object-fit: cover; object-position: {}; border-radius: 4px;" />',
-                obj.image_url,
+                obj.safe_image_url,
                 obj.safe_crop_position
             )
         return '' 

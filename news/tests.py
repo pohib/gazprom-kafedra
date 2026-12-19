@@ -3,6 +3,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib import admin
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -10,7 +11,7 @@ from django.utils import timezone
 from requests.exceptions import Timeout
 
 from .admin import NewsAdmin, NewsSettingsAdmin
-from .models import Event, News, NewsImage, NewsSettings
+from .models import Event, News, NewsImage, NewsSettings, is_safe_image_url
 from .views import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
 
 
@@ -26,6 +27,37 @@ class NormalizeVkPostTests(SimpleTestCase):
             with self.subTest(crop_position=crop_position):
                 image = NewsImage(crop_position=crop_position)
                 self.assertEqual(image.safe_crop_position, crop_position)
+
+    def test_remote_news_image_urls_must_be_safe_https(self):
+        valid_urls = (
+            "https://cdn.example.test/image.jpg",
+            "https://cdn.example.test:443/image.jpg",
+        )
+        invalid_urls = (
+            "http://cdn.example.test/image.jpg",
+            "//cdn.example.test/image.jpg",
+            "javascript:alert(1)",
+            "https://user:password@cdn.example.test/image.jpg",
+            "https://cdn.example.test\\\\@evil.test/image.jpg",
+            "https://cdn.example.test:99999/image.jpg",
+            "https://cdn.example.test/image with spaces.jpg",
+            "https://cdn.example.test/" + "a" * 500,
+        )
+        for url in valid_urls:
+            with self.subTest(url=url):
+                self.assertTrue(is_safe_image_url(url))
+        for url in invalid_urls:
+            with self.subTest(url=url):
+                self.assertFalse(is_safe_image_url(url))
+
+    def test_news_image_model_rejects_unsafe_urls(self):
+        image = NewsImage(image_url="http://cdn.example.test/image.jpg")
+        with self.assertRaisesMessage(ValidationError, "HTTPS URL"):
+            image.clean()
+
+    def test_invalid_stored_image_url_is_not_rendered(self):
+        image = NewsImage(image_url="javascript:alert(1)")
+        self.assertEqual(image.safe_image_url, "")
 
     def test_reposts_are_excluded(self):
         self.assertIsNone(

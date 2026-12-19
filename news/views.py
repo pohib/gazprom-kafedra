@@ -4,20 +4,18 @@ import random
 import re
 from calendar import monthrange
 from datetime import UTC, datetime
-from urllib.parse import urlsplit
 
 import requests
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.core.validators import URLValidator
 from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from .models import Event, News, NewsImage, NewsSettings
+from .models import Event, News, NewsImage, NewsSettings, is_safe_image_url
 
 VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', '').strip()
 VK_GROUP_ID = os.getenv('VK_GROUP_ID', '').strip()
@@ -77,24 +75,7 @@ def normalize_vk_post(post):
                 image_url = size.get("url")
                 if not isinstance(image_url, str) or len(image_url) > 500:
                     continue
-                try:
-                    parsed_url = urlsplit(image_url)
-                    parsed_port = parsed_url.port
-                    if (
-                        parsed_url.scheme != "https"
-                        or not parsed_url.hostname
-                        or not parsed_url.netloc
-                        or parsed_url.username is not None
-                        or parsed_url.password is not None
-                        or (parsed_port is not None and not 1 <= parsed_port <= 65535)
-                        or any(
-                            char.isspace() or char == "\\" or ord(char) < 32 or ord(char) == 127
-                            for char in image_url
-                        )
-                    ):
-                        continue
-                    URLValidator(schemes=["https"])(image_url)
-                except (ValueError, ValidationError):
+                if not is_safe_image_url(image_url):
                     continue
                 sizes.append(size)
 
