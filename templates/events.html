@@ -159,7 +159,7 @@ function openModal(index) {
     const post = postsData[index];
     if (!post) return;
     document.getElementById('modal-title').textContent = post.title;
-    document.getElementById('modal-body').innerHTML = post.body;
+    document.getElementById('modal-body').textContent = post.body;
     document.getElementById('modal-views').textContent = post.views;
     document.getElementById('modal-date').textContent =
         new Date(post.date * 1000).toLocaleDateString('ru-RU');
