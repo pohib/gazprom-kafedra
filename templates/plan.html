@@ -18,7 +18,7 @@
             <path d="M18 12v12M12 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
         </svg>
         <a href="https://www.tyuiu.ru/sveden/education/programs/inghiniring-geologorazvedki-i-razrabotki-gazovyh-mestoroghdeniy-21.04.01.html"
-            target="_blank" class="text-lg font-semibold text-white underline hover:text-yellow-200 transition">
+            target="_blank" rel="noopener noreferrer" class="text-lg font-semibold text-white underline hover:text-yellow-200 transition">
             Подробнее о направлении «Инжиниринг геологоразведки и разработки газовых месторождений»
         </a>
     </div>
@@ -334,7 +334,7 @@
     <h1 class="header">Используемое программное обеспечение</h1>
     <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <a href="{% static 'docs/tnavigator.pdf' %}" target="_blank" 
+            <a href="{% static 'docs/tnavigator.pdf' %}" target="_blank" rel="noopener noreferrer" 
                 class="software-card group relative bg-transparent rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
                 <div class="h-1 bg-gradient-to-r from-red-500 to-blue-600"></div>
                 <div class="flex flex-col items-center text-center p-6">
@@ -350,7 +350,7 @@
                     </div>
                 </div>
             </a>
-            <a href="{% static 'docs/IsolineGIS.pdf' %}" target="_blank"
+            <a href="{% static 'docs/IsolineGIS.pdf' %}" target="_blank" rel="noopener noreferrer"
                 class="software-card group relative bg-transparent rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
                 <div class="h-1 bg-gradient-to-r from-green-500 to-blue-600"></div>
                 <div class="flex flex-col items-center text-center p-6">
@@ -366,7 +366,7 @@
                     </div>
                 </div>
             </a>
-            <a href="{% static 'docs/РН-ГРИД.pdf' %}" target="_blank"
+            <a href="{% static 'docs/РН-ГРИД.pdf' %}" target="_blank" rel="noopener noreferrer"
                 class="software-card group relative bg-transparent rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
                 <div class="h-1 bg-gradient-to-r-from-orange-500-to-amber-600"></div>
                 <div class="flex flex-col items-center text-center p-6">
@@ -384,7 +384,7 @@
                     </div>
                 </div>
             </a>
-            <a href="{% static 'docs/monitoring-gdis.pdf' %}" target="_blank"
+            <a href="{% static 'docs/monitoring-gdis.pdf' %}" target="_blank" rel="noopener noreferrer"
                 class="software-card group relative bg-transparent rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 overflow-hidden">
                 <div class="h-1 bg-gradient-to-r-from-cyan-500-to-blue-400"></div>
                 <div class="flex flex-col items-center text-center p-6">
@@ -635,7 +635,7 @@ function curriculum() {
             this.courseDescription = course.description;
             this.coursePO = `
                 Ознакомиться с предметом, а также перечнем материалов можно
-                <a href="${course.pdfUrl}" target="_blank" class="text-blue-600 underline hover:text-blue-800">здесь</a>.
+                <a href="${course.pdfUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">здесь</a>.
             `;
             this.courseImage = course.image || '';
             this.isModalOpen = true;
