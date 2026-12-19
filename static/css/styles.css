@@ -20,10 +20,10 @@ html, body {
 }
 
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
     --main-text-color: #000;
-    --gazprom-blue: rgb(0, 121, 194);
+    --gazprom-blue: rgb(0, 114, 206);
     --gazprom-blue-dark: #004A8D;
     --gazprom-blue-light: #4A90E2;
     --gazprom-gray: #F5F6F5;
@@ -107,7 +107,7 @@ button.outline-none:hover {
 }
 
 .gradient-text {
-    background: linear-gradient(270deg, #1e90ff, #87cefa, #00bfff, #1e90ff);
+    background: linear-gradient(270deg, #1e90ff, #87cefa, #35A4E8, #1e90ff);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -116,7 +116,7 @@ button.outline-none:hover {
 
 .controller {
 
-    background: linear-gradient(#00aaff, rgb(231, 245, 255));
+    background: linear-gradient(#35A4E8, rgb(231, 245, 255));
     backdrop-filter: blur(10px);
     border-bottom-right-radius: 15px;
     border-bottom-left-radius: 15px;
@@ -128,7 +128,7 @@ button.outline-none:hover {
 
 .feature-card {
         overflow: hidden;
-        border: 2px solid #00aaff;
+        border: 2px solid #35A4E8;
         border-radius: 8px;
         padding: 20px;
         position: relative; /* Необходимо для абсолютного позиционирования изображения внутри блока */
@@ -144,7 +144,7 @@ button.outline-none:hover {
 .feature-icon {
     width: 50px;
     height: 50px;
-    background-color: #00aaff;
+    background-color: #35A4E8;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -220,7 +220,7 @@ button.outline-none:hover {
 
 .task-container {
     background-color: #f0f8ff;
-    border: 2px solid #00aaff;
+    border: 2px solid #35A4E8;
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 20px;
@@ -231,7 +231,7 @@ button.outline-none:hover {
     align-items: center;
     font-size: 1.5em;
     font-weight: bold;
-    color: #0070c0;
+    color: #0072CE;
 }
 
 .task-title img {
@@ -247,7 +247,7 @@ button.outline-none:hover {
 
 .task-item {
     background-color: #fff;
-    border: 2px solid #00aaff;
+    border: 2px solid #35A4E8;
     border-radius: 10px;
     padding: 10px;
     position: relative;
@@ -258,7 +258,7 @@ button.outline-none:hover {
 
 .task-item .icon {
     margin-right: 10px;
-    color: #0070c0;
+    color: #0072CE;
 }
 
 .task-item::before {
@@ -267,7 +267,7 @@ button.outline-none:hover {
     position: absolute;
     top: -10px;
     left: -10px;
-    background: #0070c0;
+    background: #0072CE;
     color: #fff;
     width: 24px;
     height: 24px;
@@ -458,8 +458,8 @@ body.modal-open {
 /*plan.html*/
 
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
     --main-text-color: #000;
 }
 
@@ -628,8 +628,8 @@ body.modal-open {
 /*enrollment.html*/
 
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
     --main-text-color: #000;
 }
 
@@ -815,8 +815,8 @@ body {
 /*events.html*/
 
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
 }
 
 .news-card {
@@ -982,8 +982,8 @@ html body #modal {
 /*achievements.html*/
 
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
     --main-text-color: #000;
 }
 
@@ -993,8 +993,8 @@ html body #modal {
 
 /*partners.html*/
 :root {
-    --accent-color: #0070c0;
-    --sub-accent-color: #00aaff;
+    --accent-color: #0072CE;
+    --sub-accent-color: #35A4E8;
 }
 
 .header {
@@ -1263,7 +1263,7 @@ html body #modal {
 }
 
 .sub-accent {
-    color: #00aaff;
+    color: #35A4E8;
 }
 
 .main-text {
@@ -2198,14 +2198,14 @@ html body #modal {
 
 .graduates-header .subtitle {
     font-size: 1.1rem;
-    color: #0070c0;
+    color: #0072CE;
     font-weight: 500;
 }
 
 .header-underline {
     width: 80px;
     height: 4px;
-    background: linear-gradient(90deg, #0070c0, #00aaff);
+    background: linear-gradient(90deg, #0072CE, #35A4E8);
     margin: 20px auto;
     border-radius: 2px;
 }
@@ -2221,9 +2221,9 @@ html body #modal {
 
 .filter-btn-1 {
     padding: 10px 20px;
-    border: 2px solid #0070c0ba;
+    border: 2px solid #0072CEba;
     background: white;
-    color: #0070c0;
+    color: #0072CE;
     border-radius: 25px;
     cursor: pointer;
     font-weight: 600;
@@ -2233,7 +2233,7 @@ html body #modal {
 
 .filter-btn-1:hover,
 .filter-btn-1.active {
-    background: #0070c0;
+    background: #0072CE;
     color: white;
     transform: translateY(-2px);
     box-shadow: 0 10px 25px rgba(0, 112, 192, 0.3);
@@ -2265,7 +2265,7 @@ html body #modal {
 .graduate-card:hover {
     transform: translateY(-15px) scale(1.02);
     box-shadow: 0 25px 50px rgba(0, 112, 192, 0.25);
-    border-color: #00aaff;
+    border-color: #35A4E8;
 }
 
 .graduate-photo-container {
@@ -2283,7 +2283,7 @@ html body #modal {
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, #e0f2ff, #b3e5fc);
-    color: #0070c0;
+    color: #0072CE;
     font-size: 3rem;
 }
 
@@ -2341,7 +2341,7 @@ html body #modal {
     display: flex;
     align-items: center;
     margin-bottom: 12px;
-    color: #0070c0;
+    color: #0072CE;
     font-weight: 600;
     font-size: 0.95rem;
     min-height: 1.2rem;
@@ -2349,7 +2349,7 @@ html body #modal {
 
 .graduate-group i {
     margin-right: 8px;
-    color: #00aaff;
+    color: #35A4E8;
 }
 
 .graduate-date {
@@ -2362,13 +2362,13 @@ html body #modal {
 
 .graduate-date i {
     margin-right: 8px;
-    color: #0070c0;
+    color: #0072CE;
 }
 
 .graduate-specialization {
     background: linear-gradient(135deg, rgba(0, 112, 192, 0.08), rgba(0, 170, 255, 0.08));
     padding: 12px;
-    border-left: 4px solid #0070c0;
+    border-left: 4px solid #0072CE;
     border-radius: 6px;
     font-size: 0.9rem;
     color: #333;
@@ -2386,7 +2386,7 @@ html body #modal {
     align-items: center;
     gap: 6px;
     background: rgba(0, 112, 192, 0.08);
-    color: #0070c0;
+    color: #0072CE;
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 0.8rem;
@@ -2399,7 +2399,7 @@ html body #modal {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(135deg, #0070c0 0%, #005a9e 100%);
+    background: linear-gradient(135deg, #0072CE 0%, #005a9e 100%);
     color: white;
     padding: 6px 16px;
     border-radius: 50px;
@@ -2566,7 +2566,7 @@ html body #modal {
 
 .modal-meta span {
     background: #eef7ff;
-    color: #0070c0;
+    color: #0072CE;
     padding: 6px 14px;
     border-radius: 10px;
     font-size: 0.9rem;
@@ -2594,7 +2594,7 @@ html body #modal {
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 112, 192, 0.1);
-    border-left: 5px solid #0070c0;
+    border-left: 5px solid #0072CE;
     box-shadow: 0 4px 15px rgba(0, 112, 192, 0.05);
     padding: 25px;
     border-radius: 20px;
@@ -2621,7 +2621,7 @@ html body #modal {
     margin-top: auto;
     padding: 8px 18px;
     background: #e0f2fe;
-    color: #0070c0;
+    color: #0072CE;
     font-weight: 700;
     font-size: 0.85rem;
     border-radius: 50px;
@@ -2634,7 +2634,7 @@ html body #modal {
 }
 
 .read-more-link:hover {
-    background: #0070c0;
+    background: #0072CE;
     color: white;
     transform: translateY(-3px) scale(1.02);
     box-shadow: 0 10px 15px -3px rgba(0, 112, 192, 0.3);
@@ -2735,13 +2735,13 @@ html body #modal {
 
 .modal-scrollable-container::-webkit-scrollbar-thumb,
 .modal-info-side::-webkit-scrollbar-thumb {
-    background: #0070c0;
+    background: #0072CE;
     border-radius: 10px;
 }
 
 .specialization-label {
     font-weight: 600;
-    color: #0070c0;
+    color: #0072CE;
     display: block;
     margin-bottom: 5px;
     font-size: 0.85rem;
@@ -2757,7 +2757,7 @@ html body #modal {
 
 .empty-state-icon {
     font-size: 3rem;
-    color: #00aaff;
+    color: #35A4E8;
     margin-bottom: 20px;
 }
 
@@ -2786,7 +2786,7 @@ html body #modal {
 .stat-number {
     font-size: 2.5rem;
     font-weight: 800;
-    color: #0070c0;
+    color: #0072CE;
 }
 
 .stat-label {
@@ -2947,7 +2947,7 @@ html body #modal {
     background: rgba(0, 112, 192, 0.05);
     padding: 12px;
     border-radius: 10px;    
-    border-left: 3px solid #0070c0;
+    border-left: 3px solid #0072CE;
 }
 
 .modal-detail-box.full-width { grid-column: span 2; }
@@ -2996,7 +2996,7 @@ html body #modal {
     margin-right: 5px;
     width: 8px;
     height: 8px;
-    background: #0070c0;
+    background: #0072CE;
     border-radius: 50%;
     opacity: 0.6;
 }
@@ -3014,7 +3014,7 @@ html body #modal {
 }
 
 .contact-link {
-    color: #0070c0;
+    color: #0072CE;
     text-decoration: none;
     font-weight: 600;
     transition: all 0.2s ease;
@@ -3025,7 +3025,7 @@ html body #modal {
 
 .contact-link:hover {
     color: #005a9e;
-    border-bottom-color: #0070c0;
+    border-bottom-color: #0072CE;
     opacity: 0.8;
 }
 
