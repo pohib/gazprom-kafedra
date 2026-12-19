@@ -5,6 +5,7 @@ from django.utils import timezone
 from .models import News, NewsImage, NewsSettings, Event
 import random
 from django.core.paginator import Paginator
+from django.core.cache import cache
 from calendar import monthrange
 import os
 
@@ -13,6 +14,10 @@ VK_GROUP_ID = os.getenv('VK_GROUP_ID', 'default_group_id')
 VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
 
 def events(request):
+    cached_data = cache.get("events_page_data_v2")
+    if cached_data is not None:
+        return render(request, "events.html", {"posts_extended": cached_data})
+
     settings = NewsSettings.objects.first()
     news_count = settings.news_count if settings else 6
     url = "https://api.vk.com/method/wall.get"
@@ -89,6 +94,7 @@ def events(request):
         }
         for post in news_to_display
     ]
+    cache.set("events_page_data_v2", extended_posts, 60 * 15)
     return render(request, "events.html", {"posts_extended": extended_posts})
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
