@@ -44,6 +44,12 @@ class NewsImage(models.Model):
         verbose_name='Позиция обрезки'
     )
 
+    @property
+    def safe_crop_position(self):
+        """Return a known CSS object-position value for rendering."""
+        allowed_positions = {value for value, _label in self.CROP_CHOICES}
+        return self.crop_position if self.crop_position in allowed_positions else "center"
+
     def __str__(self):
         return f"Image for {self.news.title}"
 

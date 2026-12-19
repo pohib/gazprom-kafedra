@@ -25,16 +25,16 @@
         {% if post.images.exists %}
           {% with img=post.images.first %}
             <div class="news-card-media">
-              {% if '%' in img.crop_position %}
+              {% if '%' in img.safe_crop_position %}
                 <img src="{{ img.image_url }}" 
                     alt="News Image" 
                     class="news-card-image"
-                    style="object-position: center {{ img.crop_position|default:'center' }};">
+                    style="object-position: center {{ img.safe_crop_position|default:'center' }};">
               {% else %}
                 <img src="{{ img.image_url }}" 
                     alt="News Image" 
                     class="news-card-image"
-                    style="object-position: {{ img.crop_position|default:'center' }};">
+                    style="object-position: {{ img.safe_crop_position|default:'center' }};">
               {% endif %}
             </div>
           {% endwith %}

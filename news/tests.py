@@ -15,6 +15,18 @@ from .views import MAX_NEWS_TITLE_LENGTH, normalize_vk_post
 
 
 class NormalizeVkPostTests(SimpleTestCase):
+    def test_unknown_crop_positions_fall_back_to_center(self):
+        for crop_position in ("invalid", "top; color", ""):
+            with self.subTest(crop_position=crop_position):
+                image = NewsImage(crop_position=crop_position)
+                self.assertEqual(image.safe_crop_position, "center")
+
+    def test_all_supported_crop_positions_are_preserved(self):
+        for crop_position, _label in NewsImage.CROP_CHOICES:
+            with self.subTest(crop_position=crop_position):
+                image = NewsImage(crop_position=crop_position)
+                self.assertEqual(image.safe_crop_position, crop_position)
+
     def test_reposts_are_excluded(self):
         self.assertIsNone(
             normalize_vk_post({

@@ -21,7 +21,7 @@ class NewsImageInline(admin.TabularInline):
             return format_html(
                 '<img src="{}" width="100" height="150" style="object-fit: cover; object-position: {}; border-radius: 4px;" />',
                 obj.image_url,
-                obj.crop_position if obj.crop_position else 'center'
+                obj.safe_crop_position
             )
         return '' 
     image_preview.allow_tags = True
