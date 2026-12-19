@@ -49,7 +49,7 @@ jobs:
         run: python manage.py test --verbosity 2
 
   sast:
-    name: SAST (Bandit)
+    name: SAST (Bandit + Semgrep)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,11 +57,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install bandit
-      - name: Scan Python source
+      - name: Scan Python source with Bandit
         run: bandit -r core news halloffame myproject -lll -x news/migrations
+      - name: Scan Python and Django patterns with Semgrep
+        run: |
+          pipx run semgrep scan \
+            --config p/python \
+            --config p/django \
+            --error \
+            --metrics=off \
+            .
 
   sca:
-    name: Dependency audit (pip-audit)
+    name: Dependency audit (pip-audit + Trivy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,8 +83,19 @@ jobs:
         run: |
           pip install -r requirements.txt
           pip check
-      - name: Audit production dependencies
+      - name: Audit production dependencies with pip-audit
         run: pip-audit -r requirements.txt
+      - name: Install Trivy
+        uses: aquasecurity/setup-trivy@v0.2.3
+      - name: Scan filesystem dependencies with Trivy
+        run: |
+          trivy fs \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --skip-dirs .git \
+            .
 
   quality:
     name: Lint and configuration
