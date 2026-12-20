@@ -532,14 +532,20 @@ async function testHomepageCarousel() {
     pauseState = await timerState();
     await check(pauseState.intervalId === null && pauseState.reasons.includes("focus"),
         "homepage carousel: leaving hover resumed autoplay while focus remained inside");
-    await carousel.dispatchEvent("focusout", { relatedTarget: document.body });
+    await carousel.evaluate(element => element.dispatchEvent(new FocusEvent("focusout", {
+        bubbles: true,
+        relatedTarget: document.body,
+    })));
     pauseState = await timerState();
     await check(pauseState.intervalId !== null && pauseState.reasons.length === 0,
         "homepage carousel: autoplay did not resume after all pause reasons cleared");
     await carousel.dispatchEvent("mouseenter");
     await carousel.dispatchEvent("focusin", { relatedTarget: null });
     await carousel.dispatchEvent("mouseleave");
-    await carousel.dispatchEvent("focusout", { relatedTarget: document.body });
+    await carousel.evaluate(element => element.dispatchEvent(new FocusEvent("focusout", {
+        bubbles: true,
+        relatedTarget: document.body,
+    })));
     await check((await timerState()).intervalId !== null,
         "homepage carousel: overlapping hover/focus pause cycle left autoplay stopped");
 
