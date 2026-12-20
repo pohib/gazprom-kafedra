@@ -568,15 +568,33 @@ async function testHomepageCarousel() {
     await mobilePage.waitForFunction(() =>
         document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
     );
-    const mobileMetrics = await mobilePage.locator(".homepage-carousel-track").evaluate(element => ({
+    const mobileTrack = mobilePage.locator(".homepage-carousel-track");
+    const mobileMetrics = await mobileTrack.evaluate(element => ({
         width: element.clientWidth,
         scrollWidth: element.scrollWidth,
         height: element.clientHeight,
+        slideCount: element.querySelectorAll("[data-carousel-slide]").length,
+        pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     }));
     await check(mobileMetrics.width > 0 && mobileMetrics.height > 0
         && mobileMetrics.scrollWidth >= mobileMetrics.width * 6,
     "homepage carousel: mobile track dimensions or horizontal slides are incorrect");
-    await mobilePage.screenshot({ path: outputDir + "/homepage-carousel-mobile.png", fullPage: false });
+    await check(mobileMetrics.slideCount === 7,
+        "homepage carousel: mobile layout does not contain all seven slides");
+    await check(!mobileMetrics.pageOverflow,
+        "homepage carousel: mobile slides cause horizontal page overflow");
+    const mobileDots = mobilePage.locator('[aria-label="Choose slide"] .carousel-dot');
+    await check(await mobileDots.count() === 7,
+        "homepage carousel: mobile layout should expose seven slide indicators");
+    await mobilePage.getByRole("button", { name: "Next slide" }).click();
+    await check(await mobilePage.locator(".carousel-dot-active").getAttribute("aria-label") === "Go to slide 2",
+        "homepage carousel: mobile next control did not advance");
+    await mobileDots.nth(0).click();
+    await check(await mobilePage.locator(".carousel-dot-active").getAttribute("aria-label") === "Go to slide 1",
+        "homepage carousel: mobile indicator did not navigate");
+    await mobileTrack.scrollIntoViewIfNeeded();
+    await mobilePage.waitForTimeout(150);
+    await mobileTrack.screenshot({ path: outputDir + "/homepage-carousel-mobile.png" });
     await mobileContext.close();
     return { label: "homepage-carousel", status: "passed", slides: 7, mobileMetrics };
 }
