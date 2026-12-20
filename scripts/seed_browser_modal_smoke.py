@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
 from halloffame.models import Graduate
@@ -33,5 +34,21 @@ Graduate.objects.create(
     achievements=("A deliberately long achievement entry. " * 40),
     current_work_place="CI only",
 )
+User = get_user_model()
+admin_user, _ = User.objects.get_or_create(
+    username="browser-smoke-admin",
+    defaults={
+        "email": "browser-smoke-admin@example.invalid",
+        "is_staff": True,
+        "is_superuser": True,
+        "is_active": True,
+    },
+)
+admin_user.is_staff = True
+admin_user.is_superuser = True
+admin_user.is_active = True
+admin_user.set_password("ci-browser-smoke-password")
+admin_user.save(update_fields=["is_staff", "is_superuser", "is_active", "password"])
+
 cache.delete("events_page_data_v3")
 print("Browser modal smoke fixtures created.")

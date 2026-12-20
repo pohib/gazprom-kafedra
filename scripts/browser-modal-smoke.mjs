@@ -292,6 +292,84 @@ async function testGraduateModal(viewport, suffix) {
 }
 
 
+
+async function testPartnerMapInteractions(viewport, suffix) {
+    const context = await browserInstance.newContext({ viewport });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    const response = await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
+    await check(Boolean(response) && response.status() === 200, suffix + " partners: page did not load");
+    await page.waitForFunction(() => typeof window.jQuery === "function", null, { timeout: 10000 });
+    const markers = page.locator("#map-zoom-wrapper .map-marker");
+    await check(await markers.count() === 8, suffix + " partners: expected eight map markers");
+    const slider = page.locator("#map-zoom");
+    await slider.evaluate(element => {
+        element.value = "400";
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForTimeout(100);
+    const zoomState = await page.locator("#map-zoom-wrapper").evaluate(element => ({
+        transform: element.style.transform,
+        scale: getComputedStyle(element).getPropertyValue("--marker-scale").trim(),
+    }));
+    await check(zoomState.transform.includes("scale(4)"), suffix + " partners: zoom slider did not scale the map");
+    await check(Boolean(zoomState.scale), suffix + " partners: marker scale was not updated");
+    const firstMarker = markers.first();
+    await firstMarker.hover();
+    const popover = firstMarker.locator(".map-popover");
+    await page.waitForFunction(element => {
+        const style = getComputedStyle(element);
+        return style.visibility === "visible" && Number(style.opacity) > 0.9;
+    }, await popover.elementHandle(), { timeout: 5000 });
+    const beforeDrag = await page.locator("#map-zoom-wrapper").evaluate(element => element.style.transform);
+    const bounds = await page.locator(".map-container").boundingBox();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width / 2 + 35, bounds.y + bounds.height / 2 + 20, { steps: 4 });
+    await page.mouse.up();
+    const afterDrag = await page.locator("#map-zoom-wrapper").evaluate(element => element.style.transform);
+    await check(beforeDrag !== afterDrag, suffix + " partners: map drag did not update its transform");
+    await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
+    await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "partners-map-" + suffix, status: "passed", markers: await markers.count(), zoom: zoomState.transform };
+}
+
+async function testAdminBrandingAndStyles() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/admin/login/", { waitUntil: "domcontentloaded" });
+    await page.locator("#id_username").fill("browser-smoke-admin");
+    await page.locator("#id_password").fill("ci-browser-smoke-password");
+    await page.locator('input[type="submit"]').click();
+    await page.waitForURL(url => url.pathname.endsWith("/admin/"));
+    const branding = page.locator(".admin-branding");
+    await branding.waitFor({ state: "visible" });
+    await check(await page.locator(".admin-stat").count() === 3, "admin: expected all three visit statistic cards");
+    const computed = await page.evaluate(() => ({
+        brandingDisplay: getComputedStyle(document.querySelector(".admin-branding")).display,
+        statsDisplay: getComputedStyle(document.querySelector(".admin-stats")).display,
+        statsGap: getComputedStyle(document.querySelector(".admin-stats")).gap,
+        stylesheet: Array.from(document.styleSheets).some(sheet => sheet.href && sheet.href.endsWith("/static/css/admin.css")),
+    }));
+    await check(computed.brandingDisplay === "flex", "admin: custom branding stylesheet was not applied");
+    await check(computed.statsDisplay === "flex", "admin: statistics layout stylesheet was not applied");
+    await check(computed.stylesheet, "admin: admin.css was not loaded");
+    await page.screenshot({ path: outputDir + "/admin-index.png", fullPage: false });
+    const graduateLink = page.locator('a[href*="/halloffame/graduate/"]').first();
+    await check(await graduateLink.count() === 1, "admin: Graduate model link is missing");
+    await graduateLink.click();
+    await page.waitForURL(url => url.pathname.includes("/halloffame/graduate/"));
+    await check(await page.locator("body").count() === 1, "admin: graduate changelist did not render");
+    await page.screenshot({ path: outputDir + "/admin-graduates.png", fullPage: false });
+    await check(pageErrors.length === 0, "admin: browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "admin-branding-and-graduate-changelist", status: "passed", computed };
+}
+
 async function testCalendarInteractions() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
@@ -337,6 +415,9 @@ async function testHomepageImagePreview() {
 try {
     const results = [];
     results.push(await testRuntimeOriginInventory());
+    results.push(await testPartnerMapInteractions({ width: 1440, height: 1000 }, "desktop"));
+    results.push(await testPartnerMapInteractions({ width: 390, height: 844 }, "mobile"));
+    results.push(await testAdminBrandingAndStyles());
     results.push(await testCalendarInteractions());
     results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
