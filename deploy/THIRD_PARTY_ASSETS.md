@@ -24,7 +24,7 @@ Google Fonts remains the one static stylesheet without SRI because its response 
 
 ## Browser regression checks
 
-The Docker Compose CI job starts the real Django/Nginx stack, creates temporary database fixtures, and runs Chromium through Playwright. It checks news and graduate dialogs at desktop and mobile viewport sizes, scrolls the actual modal content, verifies close-button anchoring and scrollbar styling, tests the news image viewer and Escape behavior, and checks focus restoration. Four screenshots are uploaded as the browser-modal-smoke artifact for each successful run.
+The Docker Compose CI job starts the real Django/Nginx stack, creates temporary database fixtures, and runs Chromium through Playwright. It checks the partner map at desktop and mobile viewport sizes (marker count, zoom, popover visibility, and drag behavior), authenticates to Django Admin and verifies the branding/statistics stylesheet and graduate changelist, then checks news and graduate dialogs at desktop and mobile viewport sizes. Modal checks scroll the actual content, verify close-button anchoring and scrollbar styling, test the news image viewer and Escape behavior, and check focus restoration. Browser screenshots are uploaded as the browser-modal-smoke artifact.
 
 ## CSP Report-Only rollout
 

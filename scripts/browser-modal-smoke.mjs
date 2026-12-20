@@ -350,11 +350,21 @@ async function testAdminBrandingAndStyles() {
     const branding = page.locator(".admin-branding");
     await branding.waitFor({ state: "visible" });
     await check(await page.locator(".admin-stat").count() === 3, "admin: expected all three visit statistic cards");
+    await page.locator('link[href*="admin.css"]').waitFor({ state: "attached" });
+    await page.waitForFunction(
+        () => Array.from(document.styleSheets).some(
+            sheet => sheet.href && new URL(sheet.href).pathname.endsWith("/static/css/admin.css"),
+        ),
+        null,
+        { timeout: 10000 },
+    );
     const computed = await page.evaluate(() => ({
         brandingDisplay: getComputedStyle(document.querySelector(".admin-branding")).display,
         statsDisplay: getComputedStyle(document.querySelector(".admin-stats")).display,
         statsGap: getComputedStyle(document.querySelector(".admin-stats")).gap,
-        stylesheet: Array.from(document.styleSheets).some(sheet => sheet.href && sheet.href.endsWith("/static/css/admin.css")),
+        stylesheet: Array.from(document.styleSheets).some(
+            sheet => sheet.href && new URL(sheet.href).pathname.endsWith("/static/css/admin.css"),
+        ),
     }));
     await check(computed.brandingDisplay === "flex", "admin: custom branding stylesheet was not applied");
     await check(computed.statsDisplay === "flex", "admin: statistics layout stylesheet was not applied");
