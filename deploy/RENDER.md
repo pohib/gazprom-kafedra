@@ -1,21 +1,21 @@
-# Render deployment
+# Развёртывание на Render
 
-Render runs the existing Dockerfile directly: Django/Gunicorn is the web service, Render PostgreSQL is the database, WhiteNoise serves static assets, and a Render Persistent Disk stores uploaded media. Nginx and Docker Compose are not used on Render.
+Render запускает существующий Dockerfile напрямую: Django/Gunicorn работает как веб-сервис, Render PostgreSQL используется в качестве базы данных, WhiteNoise обслуживает статические файлы, а Render Persistent Disk хранит загруженные медиафайлы. Nginx и Docker Compose на Render не используются.
 
-## Deploy
+## Развёртывание
 
-1. In Render choose **New → Blueprint**, connect `pohib/gazprom-kafedra`, branch `main`, and apply the root `render.yaml`.
-2. The Blueprint provisions PostgreSQL 17 and a Docker Web Service in Frankfurt. Both plans are paid; review current Render pricing before applying.
-3. The default hostname is `gazprom-kafedra.onrender.com`. If Render assigns another hostname or a custom domain is attached, update `DJANGO_ALLOWED_HOSTS` (hostname only) and `DJANGO_CSRF_TRUSTED_ORIGINS` (full `https://` origin).
-4. Set `VK_ACCESS_TOKEN` to the real token if VK synchronization is needed. It is intentionally requested as a dashboard secret and is never committed.
-5. The pre-deploy command runs migrations and creates the PostgreSQL cache table. The container entrypoint collects static files. Render terminates HTTPS; Django secure cookies and redirect remain enabled.
-6. Create the first admin user from Render Shell: `python manage.py createsuperuser`.
+1. В Render выберите **New → Blueprint**, подключите репозиторий `pohib/gazprom-kafedra`, укажите ветку `main` и примените корневой файл `render.yaml`.
+2. Blueprint создаст PostgreSQL 17 и Docker Web Service во Франкфурте. Оба тарифа платные; перед применением проверьте актуальные цены Render.
+3. По умолчанию сервис получает адрес `gazprom-kafedra.onrender.com`. Если Render назначит другой адрес или будет подключён собственный домен, обновите `DJANGO_ALLOWED_HOSTS` (только имя хоста) и `DJANGO_CSRF_TRUSTED_ORIGINS` (полный origin с `https://`).
+4. Если нужна синхронизация с VK, задайте настоящий `VK_ACCESS_TOKEN`. Он запрашивается как секрет в панели Render и намеренно не хранится в репозитории.
+5. Команда pre-deploy выполняет миграции и создаёт таблицу кэша PostgreSQL. Entry point контейнера собирает статические файлы. Render самостоятельно завершает TLS; защищённые cookie Django и перенаправление на HTTPS остаются включёнными.
+6. Создайте первого администратора через Render Shell: `python manage.py createsuperuser`.
 
-## Storage and operations
+## Хранение данных и эксплуатация
 
-- The disk mounted at `/var/data/media` preserves uploaded media across deploys. Static files are collected into the image and served by WhiteNoise.
-- `SERVE_MEDIA_FILES=true` enables Django's media endpoint because Render does not run the VPS Nginx container. This is suitable for the current low-volume public site; move media to object storage/CDN before scaling traffic. VPS deployments leave this flag disabled and serve media through Nginx.
-- A persistent disk is not a database backup. Configure managed PostgreSQL backups and separately back up media.
-- An attached disk prevents horizontal scaling to multiple instances. Keep one instance until media is moved to shared object storage.
-- Do not set `POSTGRES_PASSWORD`, `POSTGRES_USER`, or `POSTGRES_DB` on the web service; `DATABASE_URL` is injected from Render PostgreSQL.
-- Local development and VPS continue to use Compose + Nginx + PostgreSQL.
+- Диск, смонтированный в `/var/data/media`, сохраняет загруженные медиафайлы между развёртываниями. Статические файлы собираются в образ и обслуживаются через WhiteNoise.
+- Параметр `SERVE_MEDIA_FILES=true` включает endpoint Django для выдачи медиафайлов, поскольку контейнер Nginx VPS на Render не запускается. Это подходит для текущего публичного сайта с небольшой нагрузкой; перед масштабированием перенесите медиафайлы в объектное хранилище или CDN. При развёртывании на VPS этот параметр должен оставаться выключенным: медиафайлы обслуживает Nginx.
+- Постоянный диск не является резервной копией базы данных. Настройте резервное копирование управляемой PostgreSQL и отдельно создавайте копии медиафайлов.
+- Подключённый диск не позволяет горизонтально масштабировать сервис на несколько экземпляров. Оставьте один экземпляр, пока медиафайлы не будут перенесены в общее объектное хранилище.
+- Не задавайте `POSTGRES_PASSWORD`, `POSTGRES_USER` или `POSTGRES_DB` для веб-сервиса: Render передаёт ему `DATABASE_URL` из подключённой PostgreSQL.
+- Локальная разработка и VPS по-прежнему используют Compose + Nginx + PostgreSQL.

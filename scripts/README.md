@@ -1,9 +1,9 @@
-# Deployment scripts
+# Скрипты развёртывания и обслуживания
 
-- `generate-secrets.py`: generate or repair private environment files.
-- `validate-production-env.py`: validate VPS production environment without printing secrets.
-- `deploy-vps.sh`: guarded fast-forward deployment, PostgreSQL pre-deploy backup, Compose health checks, smoke tests, and best-effort previous-image rollback.
-- `backup-vps.sh`: create a PostgreSQL custom-format backup.
-- `restore-vps.sh`: destructive restore with explicit confirmation.
+- `generate-secrets.py` — создание или восстановление защищённых файлов переменных окружения.
+- `validate-production-env.py` — проверка production-переменных окружения VPS без вывода секретов.
+- `deploy-vps.sh` — контролируемое обновление fast-forward, резервное копирование PostgreSQL перед обновлением, проверки работоспособности Compose, smoke-тесты и попытка восстановления предыдущего образа при ошибке.
+- `backup-vps.sh` — создание резервной копии PostgreSQL в пользовательском формате PostgreSQL.
+- `restore-vps.sh` — восстановление с удалением/перезаписью данных и обязательным явным подтверждением.
 
-For Render deployment see [deploy/RENDER.md](../deploy/RENDER.md). For VPS details see [deploy/README.md](../deploy/README.md). Local development uses `scripts/dev.ps1` or `scripts/dev.sh` with `.env.dev`.
+Инструкции по развёртыванию на Render приведены в [deploy/RENDER.md](../deploy/RENDER.md), подробная инструкция для VPS — в [deploy/README.md](../deploy/README.md). Для локальной разработки используйте `scripts/dev.ps1` или `scripts/dev.sh` совместно с файлом `.env.dev`.

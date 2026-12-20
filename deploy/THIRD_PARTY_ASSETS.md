@@ -1,67 +1,64 @@
-# Browser third-party asset inventory
+# Инвентаризация сторонних ресурсов браузера
 
-CI runs scripts/audit-third-party-assets.py to inventory statically declared browser requests, check HTTPS and reviewed origins, report missing Subresource Integrity (SRI), and count inline event handlers, inline style attributes, and Alpine directives. Chromium also records runtime third-party origins for the home, plan, partners, enrollment, events, calendar, achievements, contact, and graduates pages in the runtime-origins.json artifact. The audit covers template resource attributes (src, srcset, poster, data), external stylesheets/scripts, inline CSS url(), and external URLs found in a subset of inline JavaScript patterns. It also scans static CSS files.
+CI запускает `scripts/audit-third-party-assets.py`, чтобы составить перечень статически объявленных браузерных запросов, проверить использование HTTPS и наличие проверенных источников, выявить отсутствие Subresource Integrity (SRI), а также подсчитать встроенные обработчики событий, встроенные атрибуты стилей и директивы Alpine. Chromium дополнительно записывает источники сторонних запросов, возникающих во время работы страниц главной, учебного плана, партнёров, поступления, событий, календаря, достижений, контактов и выпускников. Результат сохраняется в артефакт `runtime-origins.json`. Аудит охватывает атрибуты ресурсов в шаблонах (`src`, `srcset`, `poster`, `data`), внешние таблицы стилей и скрипты, конструкции `url()` во встроенном CSS, внешние URL в некоторых шаблонах встроенного JavaScript, а также статические CSS-файлы.
 
-A clean audit does not prove that runtime-generated requests are complete: Alpine-bound attributes, dynamically constructed URLs, remote CSS imports, and requests initiated inside third-party scripts still need browser/network inspection. Allowlisting an origin is not an approval of every resource it serves.
+Успешный статический аудит не доказывает, что учтены все запросы, создаваемые во время выполнения: атрибуты, связанные через Alpine, динамически формируемые URL, удалённые CSS-импорты и запросы из сторонних скриптов всё ещё требуют проверки в браузере и сетевых инструментах. Добавление источника в список разрешённых не означает одобрения всех ресурсов, которые он размещает.
 
-| Origin | Current use | Assessment / next action |
+| Источник | Текущее использование | Оценка и дальнейшие действия |
 |---|---|---|
-| fonts.googleapis.com / fonts.gstatic.com | Montserrat stylesheet and font files | The stylesheet remains without SRI because its response is dynamically tailored. Consider self-hosting Montserrat to remove a third-party request and reduce visitor metadata exposure. SRI on the stylesheet would not pin the font files it imports. |
-| cdnjs.cloudflare.com | Font Awesome 6.0.0-beta3, animate.css 4.1.1, WOW.js 1.1.2, jQuery 3.6.0 | Exact pinned files now have SRI. CI recomputes SHA-384 from the HTTPS response and fails if the bytes no longer match the committed integrity value. |
-| cdn.jsdelivr.net | Tailwind CSS 2.2.19, Alpine.js 3.17.6 | Exact pinned files now have SRI and are checked in CI. Tailwind's browser CDN build is legacy and should be replaced with a generated local stylesheet. Alpine's standard build uses dynamic evaluation and complicates a strict CSP; assess the CSP-compatible build against all current expressions before changing it. |
-| yandex.ru | Embedded map document on the homepage | Keep the map working; its frame is loaded from this origin. |
-| maps.yastatic.net | Map scripts, stylesheets, and fetch requests | Observed by Chromium on the homepage; included in the report-only script/style/connect allowlist. |
-| mc.yandex.ru | Map-related script | Observed at runtime on the homepage; included in script-src. |
-| static-mon.yandex.net | Map monitoring fetch | Observed at runtime; included in connect-src. |
-| core-renderer-tiles.maps.yandex.ru | Map tile fetches | Observed at runtime; included in img-src and connect-src. |
-| mc.yandex.com | Map telemetry and image requests | Observed at runtime; included in img-src and connect-src. |
+| `fonts.googleapis.com` / `fonts.gstatic.com` | Таблица стилей Montserrat и файлы шрифтов | Таблица стилей пока не защищена SRI, поскольку её ответ динамически адаптируется. Рассмотрите локальное размещение Montserrat: это позволит убрать сторонний запрос и сократить передачу метаданных посетителей. SRI для таблицы стилей не фиксирует содержимое файлов шрифтов, которые она загружает. |
+| `cdnjs.cloudflare.com` | Font Awesome 6.0.0-beta3, animate.css 4.1.1, WOW.js 1.1.2, jQuery 3.6.0 | Для точных зафиксированных файлов добавлены SRI-хеши. CI повторно вычисляет SHA-384 по HTTPS-ответу и завершает проверку ошибкой, если полученное содержимое отличается от сохранённого значения целостности. |
+| `cdn.jsdelivr.net` | Tailwind CSS 2.2.19, Alpine.js 3.17.6 | Для точных зафиксированных файлов добавлены SRI-хеши, которые проверяются в CI. Браузерная CDN-сборка Tailwind устарела и должна быть заменена локально собранной таблицей стилей. Стандартная сборка Alpine использует динамическое выполнение кода, что усложняет применение строгой CSP. Перед переходом на CSP-совместимую сборку необходимо проверить все используемые выражения и сценарии. |
+| `yandex.ru` | Встроенный документ карты на главной странице | Необходимо сохранить работоспособность карты; iframe загружается с этого источника. |
+| `maps.yastatic.net` | Скрипты, таблицы стилей и fetch-запросы карты | Обнаружен Chromium на главной странице; источник включён в список разрешённых для script/style/connect в режиме Report-Only. |
+| `mc.yandex.ru` | Скрипт, связанный с картой | Обнаружен во время работы главной страницы; включён в script-src. |
+| `static-mon.yandex.net` | Запросы мониторинга карты | Обнаружен во время работы; включён в connect-src. |
+| `core-renderer-tiles.maps.yandex.ru` | Запросы тайлов карты | Обнаружен во время работы; включён в img-src и connect-src. |
+| `mc.yandex.com` | Телеметрия карты и запросы изображений | Обнаружен во время работы; включён в img-src и connect-src. |
 
-## SRI status
+## Состояние SRI
 
-Six immutable external CSS/JS assets now use SHA-384 SRI with crossorigin=anonymous and referrerpolicy=no-referrer. The CI verifier checks both the exact template attributes and the bytes currently returned for each pinned URL. A changed CDN response fails CI rather than silently updating the expected hash.
+Шесть неизменяемых внешних CSS/JS-ресурсов используют SHA-384 SRI вместе с `crossorigin=anonymous` и `referrerpolicy=no-referrer`. Проверка в CI контролирует как точные атрибуты в шаблонах, так и содержимое, которое сейчас возвращается по каждому зафиксированному URL. Если ответ CDN изменится, CI завершится ошибкой вместо незаметного обновления ожидаемого хеша.
 
-Google Fonts remains the one static stylesheet without SRI because its response may vary by user agent. Font files loaded by a stylesheet are separate requests and are not protected by the stylesheet's integrity attribute; self-hosting is the preferred next step.
+Google Fonts остаётся единственной статической таблицей стилей без SRI, поскольку её ответ может зависеть от User-Agent. Файлы шрифтов, загружаемые таблицей стилей, являются отдельными запросами и не защищены атрибутом целостности самой таблицы. Предпочтительный следующий шаг — локальное размещение шрифтов.
 
-## Browser regression checks
+## Браузерные регрессионные проверки
 
-The Docker Compose CI job starts the real Django/Nginx stack, creates temporary database fixtures, and runs Chromium through Playwright. It checks the partner map at desktop and mobile viewport sizes (marker count, zoom, popover visibility, and drag behavior), authenticates to Django Admin and verifies the branding/statistics stylesheet and graduate changelist, then checks news and graduate dialogs at desktop and mobile viewport sizes. Modal checks scroll the actual content, verify close-button anchoring and scrollbar styling, test the news image viewer and Escape behavior, and check focus restoration. Browser screenshots are uploaded as the browser-modal-smoke artifact.
+Задание Docker Compose в CI запускает настоящий стек Django/Nginx, создаёт временные записи в базе данных и выполняет проверки в Chromium через Playwright. Проверяется карта партнёров на настольном и мобильном размерах экрана: количество маркеров, масштабирование, видимость всплывающих окон и перетаскивание. Затем тест выполняет вход в Django Admin и проверяет таблицу стилей оформления/статистики и список выпускников. После этого проверяются диалоги новостей и выпускников на настольном и мобильном экранах. Тесты модальных окон прокручивают реальное содержимое, проверяют расположение кнопки закрытия и оформление полосы прокрутки, работу просмотра изображения новости и клавиши Escape, а также восстановление фокуса. Скриншоты браузерных проверок загружаются как артефакт `browser-modal-smoke`.
 
-## CSP Report-Only rollout
+## Поэтапное внедрение CSP Report-Only
 
-CSP is not enabled yet. The homepage contains inline scripts, inline event handlers, Alpine expressions, and an embedded Yandex map. The shared base template also initializes WOW.js inline. A policy that omits these cases will produce violations and may break functionality once enforced.
+CSP пока не включена. Главная страница содержит встроенные скрипты, встроенные обработчики событий, выражения Alpine и встроенную карту Яндекса. Общий базовый шаблон также инициализирует WOW.js встроенным скриптом. Политика, не учитывающая эти случаи, будет генерировать нарушения и может сломать функциональность после включения принудительного применения.
 
-Safe rollout sequence:
-1. Complete static and runtime request inventory on the home, partners, news, graduates, calendar, and admin-facing pages.
-2. Self-host stable CSS/JS where practical; add independently verified SRI to remaining immutable CDN assets.
-3. Move inline scripts and event handlers into static files or introduce per-response nonces. Evaluate Alpine's CSP-compatible build with a regression suite.
-4. Add a report collector that validates and size-limits incoming reports, avoids logging full URLs or user-controlled samples, and rate-limits abusive submissions.
-5. Enable a deliberately broad Content-Security-Policy-Report-Only header behind an environment flag. Review real reports and browser behavior before tightening directives.
-6. Only consider enforcement after violations are understood and the full UI has been tested.
+Безопасная последовательность внедрения:
 
-Do not deploy a strict or enforcing policy based only on the current static scan. Third-party fonts, CDNs, map providers, and embedded services can receive visitor network metadata when loaded.
+1. Завершить инвентаризацию статических и возникающих во время выполнения запросов на главной странице, страницах партнёров, новостей, выпускников, календаря и административной части.
+2. По возможности размещать стабильные CSS/JS локально; для оставшихся неизменяемых CDN-ресурсов добавлять независимо проверенные SRI-хеши.
+3. Перенести встроенные скрипты и обработчики событий в статические файлы либо использовать nonce, уникальный для каждого ответа. Проверить CSP-совместимую сборку Alpine вместе с регрессионными тестами.
+4. Добавить обработчик отчётов, который проверяет входящие данные, ограничивает их размер, не записывает в журналы полные URL или пользовательские фрагменты и ограничивает частоту злоупотреблений.
+5. Включить достаточно широкую политику Content-Security-Policy-Report-Only за флагом окружения. Изучить реальные отчёты и поведение браузера до ужесточения директив.
+6. Рассматривать принудительное применение политики только после анализа нарушений и полного тестирования интерфейса.
 
+Не развёртывайте строгую или принудительную CSP, опираясь только на текущий статический анализ. При загрузке сторонних шрифтов, CDN-ресурсов, карт и встроенных сервисов их поставщики могут получать сетевые метаданные посетителей.
 
-## CSP Report-Only collector
+## Сборщик отчётов CSP Report-Only
 
-A report-only middleware and collector are available behind the CSP_REPORT_ONLY_ENABLED environment flag, which defaults to false. When enabled, responses receive a Content-Security-Policy-Report-Only policy and a Reporting-Endpoints declaration; no enforcing Content-Security-Policy header is added.
+Middleware и endpoint для сбора отчётов CSP доступны за флагом окружения `CSP_REPORT_ONLY_ENABLED`, который по умолчанию выключен (`false`). При включении ответы получают заголовок с политикой Content-Security-Policy-Report-Only и объявление Reporting-Endpoints. Принудительный заголовок Content-Security-Policy при этом не добавляется.
 
-The initial policy intentionally omits inline-script/style allowances so the browser can report those migration targets without breaking the page. It allows the currently inventoried CDN and font origins, while external image and connection origins remain reportable. Yandex frames are allowed in the report-only policy, but their nested network requests still need review.
+Начальная политика намеренно не разрешает встроенные скрипты и стили: браузер может сообщать о них как о задачах для миграции, но страницы при этом не ломаются. Разрешены уже учтённые источники CDN и шрифтов; внешние источники изображений и соединений остаются объектами наблюдения. Встроенные фреймы Яндекса разрешены в режиме Report-Only, однако вложенные сетевые запросы карты всё ещё необходимо анализировать.
 
-The POST collector accepts legacy CSP reports and the Reporting API JSON format. It caps the request body at 16 KiB, accepts only JSON report content types, applies a global cache-backed rate limit, and logs only the directive and sanitized origins. It does not log full URLs, query strings, report samples, or visitor IP addresses. The report endpoint is excluded from unique-visit analytics.
+POST endpoint принимает устаревший формат CSP reports и JSON-формат Reporting API. Размер тела запроса ограничен 16 КиБ, принимаются только JSON-типы содержимого, действует общий лимит частоты запросов на основе кэша. В журнал записываются только директива и очищенные от лишних данных источники. Полные URL, строки запроса, фрагменты отчётов и IP-адреса посетителей не записываются. Endpoint отчётов исключён из аналитики уникальных посещений.
 
-To begin collection, set CSP_REPORT_ONLY_ENABLED=true in a staging environment and restart the web service. Review the Django application logs while testing all public pages and the Yandex map. Keep enforcement disabled until reports are understood, inline code has been migrated, and browser regression checks remain green.
+Чтобы начать сбор, задайте `CSP_REPORT_ONLY_ENABLED=true` в тестовом окружении и перезапустите веб-сервис. Во время проверки всех публичных страниц и карты Яндекса изучайте журналы приложения Django. Не включайте принудительное применение CSP, пока отчёты не будут проанализированы, встроенный код не будет перенесён, а браузерные регрессионные проверки не будут стабильно проходить.
 
+## Инвентаризация встроенного содержимого и потенциальных XSS-точек
 
-## Inline-content and XSS sink inventory
+Последнее статическое сканирование шаблонов обнаружило: 0 исполняемых встроенных блоков script, 0 встроенных блоков style, 0 атрибутов style, 0 встроенных атрибутов обработчиков событий и 77 атрибутов-директив Alpine. Это задачи для перехода к строгой CSP, а не самостоятельное доказательство наличия эксплуатируемой уязвимости.
 
-The latest static template scan found 0 executable inline script blocks, 0 inline style blocks, 0 style attributes, 0 inline event-handler attributes, and 77 Alpine directive attributes. These are migration work for a strict CSP, not proof of an exploitable vulnerability by themselves.
+Общая инициализация WOW/прокрутки и скрипты страниц достижений, поступления, партнёров, главной, выпускников, учебного плана и календаря перенесены в одноимённые статические JavaScript-файлы того же источника. Фильтры годов выпуска теперь используют data-атрибуты и делегированные обработчики вместо встроенных onclick. Динамическая ссылка на учебные материалы в модальном окне учебного плана заменена обычным anchor с привязанным href вместо формирования строки через x-html. Оставшееся использование x-html в учебном плане предназначено для заранее заданных и проверенных строк описания навыков, содержащих разметку strong. HTML контактных данных выпускников формируется через Django format_html/format_html_join; URL контактов отдельно проверяются до создания ссылок. Оставшееся использование innerHTML для контактов получает только эту безопасно сформированную разметку; теги навыков создаются через textContent/innerText.
 
-Shared WOW/scroll initialization and the achievements, enrollment, partners, homepage, graduates, plan, and calendar scripts were moved into same-origin static JavaScript. Graduate year filters now use data attributes and delegated listeners instead of inline onclick handlers. The plan modal's dynamic course-material link was changed from x-html string construction to a normal anchor with a bound href. The remaining x-html use in the plan is for hard-coded, reviewed skill-description strings containing strong markup. Graduate contact markup is built with Django format_html/format_html_join, and contact URLs are separately validated before links are rendered. The remaining innerHTML use for graduate contacts receives only that generated safe markup; skill tags are created with textContent/innerText.
+Шаблон новостей и событий теперь передаёт данные модальных окон через фильтр Django json_script, а поведение загружается из статического JavaScript того же источника. Блок JSON не исполняется и учитывается аудитом ресурсов отдельно.
 
+Карточки новостей, кнопка закрытия статьи и полноэкранный просмотрщик изображений теперь используют обработчики, зарегистрированные в `static/js/events.js`; в шаблоне событий больше нет встроенных атрибутов обработчиков событий.
 
-The news/events template now serializes modal data through Django's json_script filter and loads behavior from same-origin static JavaScript. The JSON data block is non-executable and is tracked separately by the asset auditor.
-
-The news cards, article close control, and full-screen image viewer now use listeners registered by `static/js/events.js`; the events template no longer contains inline event-handler attributes.
-
-
-The events calendar, graduate detail dialogs, and homepage schema image preview now use same-origin JavaScript event listeners and data attributes. Graduate details are carried in HTML-escaped data attributes rather than interpolated into executable JavaScript. Overlay handlers close only when the backdrop itself is clicked, so clicks inside dialog content do not need inline propagation-stopping code.
+Календарь событий, диалоги с подробностями выпускников и предпросмотр изображений схемы на главной теперь используют JavaScript-обработчики того же источника и data-атрибуты. Данные карточек выпускников передаются через экранированные HTML-атрибуты, а не подставляются в исполняемый JavaScript. Обработчики оверлеев закрывают диалог только при нажатии непосредственно на фон; обработчики остановки распространения событий внутри разметки больше не нужны.

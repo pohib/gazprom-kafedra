@@ -1,40 +1,40 @@
-# Deployment
+# Развёртывание
 
-## Local development with the production-shaped stack
+## Локальная разработка с конфигурацией, близкой к production
 
-The default Compose stack starts the complete topology: PostgreSQL, Django/Gunicorn, the privacy cleanup worker and Nginx. Nginx is the only reverse proxy; no external proxy is required.
+Стандартный Compose-стек запускает всю необходимую инфраструктуру: PostgreSQL, Django/Gunicorn, фоновый процесс очистки данных посетителей и Nginx. Nginx — единственный обратный прокси; дополнительный внешний прокси не требуется.
 
     cp .env.example .env
     python3 scripts/generate-secrets.py --mode dev --env-file .env
     docker compose up -d --build --wait
 
-Open http://127.0.0.1:8080/. The same app and Nginx configuration are used on VPS; only host port bindings and the optional TLS listener differ.
+Откройте http://127.0.0.1:8080/. На VPS используется то же приложение и та же конфигурация Nginx; отличаются только привязки портов хоста и наличие дополнительного TLS-слушателя.
 
-### Optional local HTTPS
+### Необязательный локальный HTTPS
 
-Create a self-signed certificate. Browsers will warn until the local certificate/CA is trusted:
+Создайте самоподписанный сертификат. Браузер будет показывать предупреждение, пока локальный сертификат или центр сертификации не добавлен в доверенные:
 
     mkdir -p certs
     openssl req -x509 -nodes -newkey rsa:3072 -days 365 \
       -keyout certs/privkey.pem -out certs/fullchain.pem \
       -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
-Uncomment COMPOSE_FILE=compose.yaml:compose.tls.yaml in .env, keep HTTPS_BIND=127.0.0.1 and HTTPS_PORT=8443, then run:
+Раскомментируйте COMPOSE_FILE=compose.yaml:compose.tls.yaml в .env, оставьте HTTPS_BIND=127.0.0.1 и HTTPS_PORT=8443, затем выполните:
 
     docker compose up -d --build --wait
 
-Open https://localhost:8443/. The TLS overlay adds a TLS listener to the existing Nginx virtual host; it does not add another proxy. The same overlay is used on VPS with a publicly trusted certificate.
+Откройте https://localhost:8443/. TLS overlay добавляет TLS-слушатель к существующему виртуальному хосту Nginx и не создаёт ещё один прокси. На VPS используется тот же overlay, но с сертификатом, которому доверяют публичные центры сертификации.
 
-## First VPS deployment
+## Первое развёртывание на VPS
 
-Install Docker Engine, Compose v2, Git, Python 3 and OpenSSL. Clone the repository and check out main:
+Установите Docker Engine, Compose v2, Git, Python 3 и OpenSSL. Клонируйте репозиторий и переключитесь на ветку main:
 
     git clone https://github.com/pohib/gazprom-kafedra.git
     cd gazprom-kafedra
     git switch main
     python3 scripts/generate-secrets.py --mode production --env-file .env
 
-Set real DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS, and VK_ACCESS_TOKEN in .env. Put the certificate chain and matching private key on the VPS, then configure:
+Укажите реальные значения DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS и VK_ACCESS_TOKEN в .env. Разместите цепочку сертификатов и соответствующий ей закрытый ключ на VPS, затем задайте параметры:
 
     HTTP_BIND=0.0.0.0
     HTTP_PORT=80
@@ -44,57 +44,57 @@ Set real DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS, and VK_ACCESS_TOKEN 
     TLS_PRIVATE_KEY_FILE=./certs/privkey.pem
     COMPOSE_FILE=compose.yaml:compose.tls.yaml
 
-TLS_CERTIFICATE_FILE points to the PEM full chain (server certificate followed by intermediate certificates); TLS_PRIVATE_KEY_FILE points to its matching unencrypted PEM private key. Keep the key outside Git, restrict the .env and key permissions, and ensure the Nginx container's unprivileged UID (101) can read the key (for example, grant group-read access through a dedicated host group). Do not paste PEM contents into .env: Compose env files are not a safe secret-file transport and multiline key material is fragile. The paths belong in .env; the key bytes stay in a protected file.
+TLS_CERTIFICATE_FILE должен указывать на PEM-файл полной цепочки сертификатов (сертификат сервера, за которым следуют промежуточные сертификаты). TLS_PRIVATE_KEY_FILE должен указывать на соответствующий незашифрованный закрытый ключ в формате PEM. Храните ключ вне Git, ограничьте права доступа к .env и файлу ключа и убедитесь, что непривилегированный пользователь контейнера Nginx (UID 101) может прочитать ключ. Например, можно предоставить группе чтение через отдельную группу на хосте. Не вставляйте содержимое PEM-файлов в .env: Compose env-файлы не предназначены для безопасной передачи секретов, а многострочные значения ключей ненадёжны. В .env указываются пути; содержимое ключа остаётся в защищённом файле.
 
-Open inbound TCP ports 80 and 443 in the VPS firewall/security group. Nginx serves HTTPS directly on 443 and redirects HTTP on port 80 to HTTPS. No Caddy, Certbot, host-level reverse proxy, or ACME account is needed when you supply an existing certificate.
+Откройте входящие TCP-порты 80 и 443 в firewall VPS или в настройках группы безопасности. Nginx самостоятельно обслуживает HTTPS на порту 443 и перенаправляет HTTP с порта 80 на HTTPS. Если у вас уже есть сертификат, Caddy, Certbot, системный обратный прокси и учётная запись ACME не требуются.
 
-Run:
+Выполните:
 
     scripts/deploy-vps.sh
     docker compose exec web python manage.py createsuperuser
 
-The deploy script validates production env without printing secrets, requires a clean checkout on main, checks that the branch can fast-forward, starts PostgreSQL and waits for health, creates and verifies a PostgreSQL backup before pulling, builds the app image, waits for health checks, and smoke-tests Nginx internally. If an updated app fails, it attempts to restore the previous image. Database schema changes are not automatically rolled back; write backward-compatible migrations.
+Скрипт развёртывания проверяет production-переменные окружения, не выводя секреты, требует чистую рабочую копию на ветке main, проверяет возможность обновления ветки без merge-коммита, запускает PostgreSQL и ожидает его готовности, создаёт и проверяет резервную копию PostgreSQL до получения обновлений, собирает образ приложения, ожидает прохождения проверок работоспособности и выполняет внутренний smoke-тест Nginx. Если обновлённое приложение не запускается, скрипт пытается восстановить предыдущий образ. Изменения схемы базы данных автоматически не откатываются: миграции необходимо проектировать с сохранением обратной совместимости.
 
-## Routine deployment
+## Обычное обновление
 
     scripts/deploy-vps.sh
 
-## Backup and restore
+## Резервное копирование и восстановление
 
     scripts/backup-vps.sh
     scripts/restore-vps.sh backups/postgres-YYYYMMDDTHHMMSSZ.dump
 
-Backups are written with restrictive permissions and checked with pg_restore --list before being accepted. Restore validates the archive before stopping web/nginx, requires typing RESTORE, and uses PostgreSQL's stop-on-error mode. It does not restore uploaded media. Store copies of database backups off-host and back up the media_data volume separately.
+Резервные копии создаются с ограниченными правами доступа и проверяются командой pg_restore --list. Перед восстановлением архив проверяется, сервисы web/nginx останавливаются, а для подтверждения необходимо ввести RESTORE. Восстановление использует режим PostgreSQL stop-on-error. Загруженные пользователями медиафайлы в эту копию не входят. Храните копии базы данных вне VPS и отдельно резервируйте volume media_data.
 
-Never use docker compose down -v on a production host. Do not remove PostgreSQL, media or static volumes during routine deployments.
+Никогда не выполняйте docker compose down -v на production-сервере. Не удаляйте volumes PostgreSQL, media и static при обычном развёртывании.
 
 ## Render
 
-See RENDER.md. Render uses managed PostgreSQL, WhiteNoise, a persistent media disk, and Django's opt-in media endpoint; the VPS Compose topology is unchanged. Render terminates TLS itself and does not use the Compose TLS overlay.
+См. [RENDER.md](RENDER.md). Render использует управляемую PostgreSQL, WhiteNoise, постоянный диск для пользовательских медиафайлов и включаемый endpoint Django для их выдачи. Топология VPS на Docker Compose не меняется. На Render TLS завершается на стороне платформы.
 
-## Visitor privacy retention
+## Срок хранения данных посетителей
 
-Visitor records remain available for aggregate visit counters, but identifying fields are automatically anonymized after seven days:
-- IP address is set to NULL.
-- User-Agent and session key are cleared.
-- The visit row, timestamp, city and country remain for aggregate statistics.
+Записи о посещениях сохраняются для расчёта агрегированной статистики, но идентифицирующие поля автоматически анонимизируются через семь дней:
+- IP-адрес заменяется на NULL.
+- User-Agent и ключ сессии очищаются.
+- Запись о посещении, временная метка, город и страна сохраняются для агрегированной статистики.
 
-The Docker Compose privacy-cleanup service anonymizes visitor records hourly. On Render, the gazprom-kafedra-privacy-cleanup Cron Job runs hourly and anonymizes visitor records in the shared PostgreSQL database. Render-managed PostgreSQL recovery and export retention is controlled by Render; see its current backup policy: https://render.com/docs/postgresql-backups. Render Cron Jobs have a minimum monthly charge of $1 per service.
+Сервис очистки в Docker Compose анонимизирует записи посетителей каждый час. На Render для этого каждый час запускается Cron Job gazprom-kafedra-privacy-cleanup, который анонимизирует записи в общей базе PostgreSQL. Политика восстановления и сроки хранения экспортов управляемой PostgreSQL на Render определяются самой платформой; см. актуальную [политику резервного копирования Render](https://render.com/docs/postgresql-backups). Минимальная ежемесячная стоимость Render Cron Job составляет 1 доллар за сервис.
 
-To run the cleanup manually:
+Для ручного запуска очистки выполните:
 
     docker compose exec web python manage.py anonymize_old_visits
 
-The anonymization operation is idempotent and does not delete aggregate visit records.
+Операция анонимизации идемпотентна и не удаляет агрегированные записи о посещениях.
 
-Database dump archives are separate copies of personal data. On VPS, schedule the supplied backup-pruning script on the host; copies stored off-host must have the same retention configured at their destination. Uploaded media files are not affected by this database retention policy.
+Архивы дампов базы данных являются отдельными копиями персональных данных. На VPS добавьте скрипт очистки старых резервных копий в планировщик задач хоста; для копий, хранящихся вне сервера, настройте такой же срок хранения на стороне целевого хранилища. Загруженные медиафайлы не подпадают под эту политику хранения данных базы.
 
-Add this host cron entry (replace the path with the actual checkout path):
+Добавьте в cron хоста следующую запись (замените путь на фактический путь к рабочей копии проекта):
 
     0 * * * * /path/to/gazprom-kafedra/scripts/prune-db-backups.sh
 
-The script only removes PostgreSQL .dump files older than seven days from the repository's backups/ directory.
+Скрипт удаляет только файлы резервных копий PostgreSQL с расширением .dump старше семи дней из каталога backups/ репозитория.
 
-## Uploaded image limits
+## Ограничения на загружаемые изображения
 
-Graduate photos and event images are validated in Django admin before storage. Each image is limited to 10 MiB and 40 megapixels; invalid or malformed image data is rejected. The VPS Nginx request-body limit remains 20 MiB.
+Фотографии выпускников и изображения событий проверяются в Django Admin до сохранения. Размер каждого изображения не должен превышать 10 МиБ, разрешение — 40 мегапикселей. Некорректные или повреждённые изображения отклоняются. Ограничение размера тела HTTP-запроса в Nginx на VPS составляет 20 МиБ.
