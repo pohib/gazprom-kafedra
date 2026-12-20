@@ -332,8 +332,9 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(beforeDrag !== afterDrag, suffix + " partners: map drag did not update its transform");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
+    const markerCount = await markers.count();
     await context.close();
-    return { label: "partners-map-" + suffix, status: "passed", markers: await markers.count(), zoom: zoomState.transform };
+    return { label: "partners-map-" + suffix, status: "passed", markers: markerCount, zoom: zoomState.transform };
 }
 
 async function testAdminBrandingAndStyles() {
