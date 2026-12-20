@@ -587,10 +587,20 @@ async function testHomepageCarousel() {
         "homepage carousel: overlapping hover/focus pause cycle left autoplay stopped");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForFunction(() => {
+        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
+        const state = root && window.Alpine && window.Alpine.$data(root);
+        return state && state.intervalId === null && state.pauseReasons.has("reduced-motion");
+    });
     pauseState = await timerState();
     await check(pauseState.intervalId === null && pauseState.reasons.includes("reduced-motion"),
         "homepage carousel: reduced-motion preference did not stop autoplay");
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.waitForFunction(() => {
+        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
+        const state = root && window.Alpine && window.Alpine.$data(root);
+        return state && state.intervalId !== null && !state.pauseReasons.has("reduced-motion");
+    });
     pauseState = await timerState();
     await check(pauseState.intervalId !== null && !pauseState.reasons.includes("reduced-motion"),
         "homepage carousel: autoplay did not resume after reduced-motion preference cleared");
