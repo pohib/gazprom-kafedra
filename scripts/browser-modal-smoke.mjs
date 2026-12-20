@@ -262,9 +262,25 @@ async function testNewsModal(viewport, suffix) {
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " news page error: " + error.message));
     await page.goto(baseURL + "/events/", { waitUntil: "networkidle" });
-    await page.locator(".news-card").first().click();
-    const modal = page.locator("#modal");
+    const trigger = page.locator(".news-card").first();
+    const modal = page.getByRole("dialog", { name: /.+/ });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
     await modal.waitFor({ state: "visible" });
+    const closeButton = page.locator(".news-modal-close");
+    await check(await closeButton.evaluate(element => document.activeElement === element),
+        suffix + " news: focus was not moved to the close button");
+    await page.keyboard.press("Tab");
+    await check(await page.locator(".news-modal-gallery-item").first()
+        .evaluate(element => document.activeElement === element),
+        suffix + " news: Tab did not move focus into the image gallery");
+    await page.keyboard.press("Shift+Tab");
+    await check(await page.locator(".news-modal-vk-link")
+        .evaluate(element => document.activeElement === element),
+        suffix + " news: reverse Tab did not wrap to the last modal link");
+    await page.keyboard.press("Tab");
+    await check(await closeButton.evaluate(element => document.activeElement === element),
+        suffix + " news: Tab did not wrap to the close button");
     const panel = page.locator(".news-modal-panel");
     await panel.evaluate(element => { element.scrollTop = element.scrollHeight; });
     await page.waitForTimeout(100);
@@ -275,11 +291,29 @@ async function testNewsModal(viewport, suffix) {
     });
     await check(scrollbar.width === "thin", suffix + " news: scrollbar is not styled thin");
     await page.screenshot({ path: outputDir + "/news-" + suffix + ".png", fullPage: false });
-    await page.locator(".news-modal-gallery-item").first().click();
-    await page.locator("#modal-image-full").waitFor({ state: "visible" });
+    const galleryTrigger = page.locator(".news-modal-gallery-item").first();
+    await galleryTrigger.click();
+    const fullImageModal = page.locator("#modal-image-full");
+    await fullImageModal.waitFor({ state: "visible" });
+    const fullImageClose = page.locator(".news-full-image-close");
+    await check(await fullImageClose.evaluate(element => document.activeElement === element),
+        suffix + " news image viewer: focus was not moved to its close button");
+    await page.keyboard.press("Tab");
+    await check(await page.locator(".news-full-image-prev")
+        .evaluate(element => document.activeElement === element),
+        suffix + " news image viewer: focus did not wrap inside the viewer");
     await page.keyboard.press("Escape");
-    await page.locator("#modal-image-full").waitFor({ state: "hidden" });
-    await page.locator(".news-modal-close").click();
+    await fullImageModal.waitFor({ state: "hidden" });
+    await check(await galleryTrigger.evaluate(element => document.activeElement === element),
+        suffix + " news image viewer: focus was not restored to the gallery trigger");
+    await page.keyboard.press("Escape");
+    await modal.waitFor({ state: "hidden" });
+    await check(await trigger.evaluate(element => document.activeElement === element),
+        suffix + " news modal: focus was not restored to the news card");
+    await check(!(await page.locator("body").evaluate(element => element.classList.contains("no-scroll"))),
+        suffix + " news modal: body scrolling remained locked after close");
+    await trigger.click();
+    await closeButton.click();
     await modal.waitFor({ state: "hidden" });
     await context.close();
     return { label: "news-" + suffix, metrics, scrollbar };
