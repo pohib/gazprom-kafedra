@@ -3646,3 +3646,16 @@ body.graduate-modal-open::-webkit-scrollbar {
         transition: none;
     }
 }
+
+
+/* Keep the homepage hero copy inside narrow mobile viewports. */
+@media (max-width: 480px) {
+    .homepage-hero-copy {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .homepage-hero-title {
+        overflow-wrap: anywhere;
+    }
+}
