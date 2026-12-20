@@ -528,7 +528,9 @@ async function testHomepageCarousel() {
         const state = window.Alpine.$data(element);
         return { intervalId: state.intervalId, reasons: Array.from(state.pauseReasons) };
     });
-    const rotationButton = page.getByRole("button", { name: "Остановить автопрокрутку" });
+    const rotationButton = page.locator(".homepage-carousel-rotation");
+    await check(await rotationButton.getAttribute("aria-label") === "Остановить автопрокрутку",
+        "homepage carousel: rotation control has an incorrect initial accessible name");
     await check(await rotationButton.isVisible(),
         "homepage carousel: accessible rotation control is missing");
     const carouselRegion = page.getByRole("region", { name: "Фотогалерея кафедры" });
