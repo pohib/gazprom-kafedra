@@ -128,7 +128,7 @@
                         <template
                                 :key="skill"
                                 x-for="skill in professorList[selectedProfessor].disciplines[selectedDiscipline].skills">
-                            <li x-html="skill"></li>
+                            <li><strong x-text="skill.split(':')[0] + ':'"></strong> <span x-text="skill.slice(skill.indexOf(':') + 1).trim()"></span></li>
                         </template>
                     </ul>
                 </div>

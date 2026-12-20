@@ -206,6 +206,33 @@ async function testPlanCourseModal() {
     return { label: "plan-course-modal", status: "passed" };
 }
 
+async function testPlanSkillsRendering() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => {
+        const firstSkill = document.querySelector("#plan-page .professor-section ul li");
+        return firstSkill && firstSkill.children.length === 2;
+    }, null, { timeout: 10000 });
+    const result = await page.locator("#plan-page .professor-section ul li").first().evaluate(element => ({
+        childTags: Array.from(element.children, child => child.tagName),
+        label: element.querySelector("strong")?.textContent.trim(),
+        description: element.querySelector("span")?.textContent.trim(),
+        hasHtmlDirective: Boolean(element.closest("[x-html]")),
+    }));
+    await check(result.childTags.join(",") === "STRONG,SPAN", "Plan skills: expected safe strong/span text structure");
+    await check(["Знать:", "Уметь:", "Владеть:"].includes(result.label), "Plan skills: label was not rendered as text");
+    await check(Boolean(result.description), "Plan skills: description is empty");
+    await check(!result.hasHtmlDirective, "Plan skills: x-html remains on rendered content");
+    await check(await page.locator("#plan-page [x-html]").count() === 0, "Plan page still contains x-html directives");
+    await check(pageErrors.length === 0, "Plan skills: browser errors: " + pageErrors.join(" | "));
+    await page.screenshot({ path: outputDir + "/plan-skills.png", fullPage: false });
+    await context.close();
+    return { label: "plan-skills-safe-rendering", status: "passed", result };
+}
+
 async function testNewsModal(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
     const page = await context.newPage();
@@ -434,6 +461,7 @@ try {
     results.push(await testCalendarInteractions());
     results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
+    results.push(await testPlanSkillsRendering());
     results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
