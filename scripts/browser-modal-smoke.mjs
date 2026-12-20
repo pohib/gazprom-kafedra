@@ -533,7 +533,6 @@ async function testHomepageCarousel() {
         "homepage carousel: rotation control has an incorrect initial accessible name");
     await check(await rotationButton.isVisible(),
         "homepage carousel: accessible rotation control is missing");
-    const carouselRegion = page.getByRole("region", { name: "Фотогалерея кафедры" });
     await check(await carouselRegion.getAttribute("aria-live") === "off",
         "homepage carousel: live region should be off while autoplay is active");
     await rotationButton.click();
