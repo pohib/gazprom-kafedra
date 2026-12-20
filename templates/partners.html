@@ -11,9 +11,9 @@
 <div class="map-container relative w-full max-w-6xl mx-auto mt-8 bg-gradient-to-b from-gray-900/80 to-transparent rounded-2xl shadow-2xl border-4 border-blue-500/30 overflow-hidden aspect-[16/9] h-[70vh] md:h-[600px]">
     <div id="map-zoom-wrapper" class="w-full h-full transition-all duration-500 ease-out relative origin-center scale-marker draggable">
         <img alt="Map of Russia" class="w-full h-full" src="{% static 'img/russia.svg' %}" class="map-image-contain">
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-new-urengoy">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-new-urengoy">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-lg drop-shadow-lg">5</div>
-            <div class="city-label" class="city-label city-label-new-urengoy">Новый Уренгой</div>
+            <div class="city-label city-label city-label-new-urengoy">Новый Уренгой</div>
             <div class="popover map-popover">
                 <strong>Новый Уренгой</strong><br>
                 <span class="text-gray-600 font-normal">
@@ -22,62 +22,62 @@
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-irkutsk">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-irkutsk">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-sm drop-shadow-lg">2</div>
-            <div class="city-label" class="city-label city-label-standard">Иркутск</div>
-            <div class="popover map-popover" class="popover-position popover-position-high">
+            <div class="city-label city-label city-label-standard">Иркутск</div>
+            <div class="popover map-popover popover-position popover-position-high">
                 <strong>Иркутск</strong><br>
                 <span class="text-gray-600 font-normal">ООО «Газпром добыча Иркутск», ООО «Русгазбурение»</span>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-yuzhno-sakhalinsk">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-yuzhno-sakhalinsk">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-sm drop-shadow-lg">2</div>
-            <div class="city-label" class="city-label city-label-standard">Южно-Сахалинск</div>
-            <div class="popover map-popover" class="popover-position popover-position-sakhalinsk">
+            <div class="city-label city-label city-label-standard">Южно-Сахалинск</div>
+            <div class="popover map-popover popover-position popover-position-sakhalinsk">
                 <strong>Южно-Сахалинск</strong><br>
                 <span class="text-gray-600 font-normal">ООО «Газпром добыча шельф Южно-Сахалинск», ООО «Сахалинская Энергия»</span>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-moscow">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-moscow">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label" class="city-label city-label-small">Москва</div>
+            <div class="city-label city-label city-label-small">Москва</div>
             <div class="popover map-popover">
                 <strong>ООО «Газпром бурение»</strong><br>
                 <span class="text-gray-600 font-normal">бурение всех скважин ПАО Газпром</span>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-innopolis">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-innopolis">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label" class="city-label city-label-innopolis">Иннополис</div>
-            <div class="popover map-popover" class="popover-position popover-position-innopolis">
+            <div class="city-label city-label city-label-innopolis">Иннополис</div>
+            <div class="popover map-popover popover-position popover-position-innopolis">
                 <strong>АНО ВО Университет Иннополис</strong><br>
                 <span class="text-gray-600 font-normal">IT решения по задачам ПАО Газпром</span>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-tomsk">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-tomsk">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label" class="city-label city-label-small">Томск</div>
-            <div class="popover map-popover" class="popover-position popover-position-high">
+            <div class="city-label city-label city-label-small">Томск</div>
+            <div class="popover map-popover popover-position popover-position-high">
                 <strong>ООО «Компания Ойлтим»</strong><br>
                 <span class="text-gray-600 font-normal">современный сервис по исследованию скважин месторождений ПАО Газпром</span>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-orenburg">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-orenburg">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label" class="city-label city-label-small">Оренбург</div>
+            <div class="city-label city-label city-label-small">Оренбург</div>
             <div class="popover map-popover">
                 <strong>ООО «Газпром добыча Оренбург»</strong>
             </div>
         </div>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20" class="map-marker-position map-marker-nadym">
+        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-nadym">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label" class="city-label city-label-small">Надым</div>
+            <div class="city-label city-label city-label-small">Надым</div>
             <div class="popover map-popover">
                 <strong>ООО «Газпром добыча Надым»</strong>
             </div>
