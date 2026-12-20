@@ -576,20 +576,44 @@ async function testHomepageCarousel() {
         document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
     );
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
-    const mobileMetrics = await mobileTrack.evaluate(element => ({
-        width: element.clientWidth,
-        scrollWidth: element.scrollWidth,
-        height: element.clientHeight,
-        slideCount: element.querySelectorAll("[data-carousel-slide]").length,
-        pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    }));
+    const mobileMetrics = await mobileTrack.evaluate(element => {
+        const viewportWidth = document.documentElement.clientWidth;
+        const overflowingElements = Array.from(document.querySelectorAll("body *"))
+            .map(node => {
+                const rect = node.getBoundingClientRect();
+                return {
+                    tag: node.tagName.toLowerCase(),
+                    id: node.id || null,
+                    className: typeof node.className === "string" ? node.className.slice(0, 120) : null,
+                    left: Math.round(rect.left * 10) / 10,
+                    right: Math.round(rect.right * 10) / 10,
+                    width: Math.round(rect.width * 10) / 10,
+                    scrollWidth: node.scrollWidth,
+                    clientWidth: node.clientWidth,
+                };
+            })
+            .filter(item => item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
+            .sort((a, b) => b.right - a.right)
+            .slice(0, 20);
+        return {
+            width: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            height: element.clientHeight,
+            slideCount: element.querySelectorAll("[data-carousel-slide]").length,
+            viewportWidth,
+            documentScrollWidth: document.documentElement.scrollWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            pageOverflow: document.documentElement.scrollWidth > viewportWidth,
+            overflowingElements,
+        };
+    });
     await check(mobileMetrics.width > 0 && mobileMetrics.height > 0
         && mobileMetrics.scrollWidth >= mobileMetrics.width * 6,
     "homepage carousel: mobile track dimensions or horizontal slides are incorrect");
     await check(mobileMetrics.slideCount === 7,
         "homepage carousel: mobile layout does not contain all seven slides");
     await check(!mobileMetrics.pageOverflow,
-        "homepage carousel: mobile slides cause horizontal page overflow");
+        "homepage carousel: mobile slides cause horizontal page overflow: " + JSON.stringify(mobileMetrics));
     const mobileDots = mobilePage.locator('[aria-label="Choose slide"] .carousel-dot');
     await check(await mobileDots.count() === 7,
         "homepage carousel: mobile layout should expose seven slide indicators");
