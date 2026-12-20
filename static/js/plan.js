@@ -244,7 +244,9 @@ function curriculum() {
             this.isModalOpen = true;
             document.body.classList.add('modal-open');
             document.getElementById('modal').classList.remove('hidden');
-            document.getElementById('course-modal-close')?.focus();
+            requestAnimationFrame(() => {
+                if (this.isModalOpen) document.getElementById('course-modal-close')?.focus();
+            });
         },
         closeModal() {
             document.body.classList.remove('modal-open');

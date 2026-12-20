@@ -203,6 +203,7 @@ async function testPlanCourseModal() {
     await page.keyboard.press("Enter");
     await modal.waitFor({ state: "visible" });
     await check(await modal.getAttribute("aria-hidden") === "false", "Plan modal did not expose its open state");
+    await page.waitForFunction(() => document.activeElement?.id === "course-modal-close");
     await check(await closeButton.evaluate(element => document.activeElement === element), "Plan modal did not move focus to its close button");
     await page.keyboard.press("Tab");
     await check(await page.locator("#course-material-link").evaluate(element => document.activeElement === element), "Plan modal tab order did not advance to the material link");
