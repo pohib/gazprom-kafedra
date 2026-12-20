@@ -1,58 +1,81 @@
-(() => {
-        const slider = document.querySelector('.snap');
-        if (!slider) return;
+window.homepageCarousel = ({ items }) => ({
+    items,
+    active: 0,
+    intervalId: null,
+    isPaused: false,
 
-        let intervalId = null;
-        const slideElements = () => Array.from(slider.children)
-            .filter(element => element.matches('[data-carousel-slide]'));
+    init() {
+        this.visibilityHandler = () => {
+            if (document.hidden) this.stopAutoSlide();
+            else this.startAutoSlide();
+        };
+        document.addEventListener('visibilitychange', this.visibilityHandler);
+        this.$nextTick(() => this.startAutoSlide());
+    },
 
-        function autoSlide() {
-            const slides = slideElements();
-            if (slides.length < 2 || !slider.clientWidth) return;
+    destroy() {
+        this.stopAutoSlide();
+        document.removeEventListener('visibilitychange', this.visibilityHandler);
+    },
 
-            const activeIndex = Math.min(
-                slides.length - 1,
-                Math.max(0, Math.round(slider.scrollLeft / slider.clientWidth))
-            );
-            const nextIndex = activeIndex === slides.length - 1 ? 0 : activeIndex + 1;
-            slider.scrollTo({
-                left: nextIndex * slider.clientWidth,
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    ? 'auto'
-                    : 'smooth'
-            });
-        }
+    prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    },
 
-        function stopAutoSlide() {
-            if (intervalId !== null) {
-                window.clearInterval(intervalId);
-                intervalId = null;
-            }
-        }
+    goTo(index, restart = true) {
+        const slider = this.$refs.slider;
+        if (!slider || !this.items.length) return;
 
-        function startAutoSlide() {
-            stopAutoSlide();
-            if (slideElements().length < 2 || document.hidden) return;
-            intervalId = window.setInterval(autoSlide, 7000);
-        }
-
-        window.stopAutoSlide = stopAutoSlide;
-        window.startAutoSlide = startAutoSlide;
-
-        slider.addEventListener('mouseenter', stopAutoSlide);
-        slider.addEventListener('mouseleave', startAutoSlide);
-        slider.addEventListener('focusin', stopAutoSlide);
-        slider.addEventListener('focusout', startAutoSlide);
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) stopAutoSlide();
-            else startAutoSlide();
+        this.active = Math.max(0, Math.min(index, this.items.length - 1));
+        slider.scrollTo({
+            left: this.active * slider.clientWidth,
+            behavior: this.prefersReducedMotion() ? 'auto' : 'smooth'
         });
+        if (restart) this.startAutoSlide();
+    },
 
-        // Alpine renders x-for slides after deferred script loading.
-        // Wait for its initial render before starting the timer.
-        document.addEventListener('alpine:initialized', startAutoSlide, { once: true });
-        window.addEventListener('load', startAutoSlide, { once: true });
-    })();
+    previous() {
+        this.goTo(Math.max(0, this.active - 1));
+    },
+
+    next() {
+        this.goTo((this.active + 1) % this.items.length);
+    },
+
+    onScroll() {
+        const slider = this.$refs.slider;
+        if (!slider || !slider.clientWidth) return;
+        this.active = Math.max(0, Math.min(
+            this.items.length - 1,
+            Math.round(slider.scrollLeft / slider.clientWidth)
+        ));
+    },
+
+    pauseAutoSlide() {
+        this.isPaused = true;
+        this.stopAutoSlide();
+    },
+
+    resumeAutoSlide() {
+        this.isPaused = false;
+        this.startAutoSlide();
+    },
+
+    startAutoSlide() {
+        this.stopAutoSlide();
+        if (this.isPaused || document.hidden || this.items.length < 2) return;
+        this.intervalId = window.setInterval(() => {
+            this.goTo((this.active + 1) % this.items.length, false);
+        }, 7000);
+    },
+
+    stopAutoSlide() {
+        if (this.intervalId !== null) {
+            window.clearInterval(this.intervalId);
+            this.intervalId = null;
+        }
+    }
+});
 
     let currentImageIndex = 0;
     const images = document.querySelectorAll('.mobile-gallery img');
@@ -92,12 +115,7 @@
         }
     }
 
-    document.getElementById('scrollIcon')?.addEventListener('click', () => {
-        document.getElementById('targetSection')?.scrollIntoView({ behavior: 'smooth' });
-    });
-
-
-document.querySelectorAll("[data-preview-image]").forEach(image => {
+    document.querySelectorAll("[data-preview-image]").forEach(image => {
     image.addEventListener("click", () => openPreview(image));
 });
 const previewOverlay = document.getElementById("previewModal");

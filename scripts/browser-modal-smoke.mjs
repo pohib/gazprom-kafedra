@@ -426,6 +426,65 @@ async function testCalendarInteractions() {
     return { label: "calendar-controls", status: "passed" };
 }
 
+async function testHomepageCarousel() {
+    const context = await browserInstance.newContext({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    const slider = page.locator(".homepage-carousel-track");
+    await page.waitForFunction(() => {
+        const track = document.querySelector(".homepage-carousel-track");
+        return track && track.querySelectorAll("[data-carousel-slide]").length === 7;
+    });
+    const dots = page.locator('[aria-label="Choose slide"] .carousel-dot');
+    await check(await dots.count() === 7, "homepage carousel: expected seven slide indicators");
+    const activeDot = () => page.locator('[aria-label="Choose slide"] .carousel-dot-active');
+    await check(await activeDot().getAttribute("aria-label") === "Go to slide 1",
+        "homepage carousel: first slide should be active initially");
+
+    await page.getByRole("button", { name: "Next slide" }).click();
+    await check(await activeDot().getAttribute("aria-label") === "Go to slide 2",
+        "homepage carousel: next button did not advance");
+    await dots.nth(4).click();
+    await check(await activeDot().getAttribute("aria-label") === "Go to slide 5",
+        "homepage carousel: indicator did not navigate to requested slide");
+    await page.getByRole("button", { name: "Previous slide" }).click();
+    await check(await activeDot().getAttribute("aria-label") === "Go to slide 4",
+        "homepage carousel: previous button did not move backwards");
+
+    const slideImages = await slider.locator("img").evaluateAll(images =>
+        images.map(image => ({ alt: image.alt, complete: image.complete })),
+    );
+    await check(slideImages.every(image => image.alt && image.complete),
+        "homepage carousel: slide images must load and have descriptive alt text");
+    await check(pageErrors.length === 0,
+        "homepage carousel: browser errors: " + pageErrors.join(" | "));
+    await page.screenshot({ path: outputDir + "/homepage-carousel-desktop.png", fullPage: false });
+    await context.close();
+
+    const mobileContext = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
+    const mobilePage = await mobileContext.newPage();
+    await mobilePage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    await mobilePage.waitForFunction(() =>
+        document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
+    );
+    const mobileMetrics = await mobilePage.locator(".homepage-carousel-track").evaluate(element => ({
+        width: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        height: element.clientHeight,
+    }));
+    await check(mobileMetrics.width > 0 && mobileMetrics.height > 0
+        && mobileMetrics.scrollWidth >= mobileMetrics.width * 6,
+    "homepage carousel: mobile track dimensions or horizontal slides are incorrect");
+    await mobilePage.screenshot({ path: outputDir + "/homepage-carousel-mobile.png", fullPage: false });
+    await mobileContext.close();
+    return { label: "homepage-carousel", status: "passed", slides: 7, mobileMetrics };
+}
+
 async function testHomepageImagePreview() {
     const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -459,6 +518,7 @@ try {
     results.push(await testPartnerMapInteractions({ width: 390, height: 844 }, "mobile"));
     results.push(await testAdminBrandingAndStyles());
     results.push(await testCalendarInteractions());
+    results.push(await testHomepageCarousel());
     results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
     results.push(await testPlanSkillsRendering());

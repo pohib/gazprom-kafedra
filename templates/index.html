@@ -57,7 +57,7 @@
         </div>
     </div>
     <section class="container mt-8 mx-auto wow animate__animated animate__fadeInUp" id="targetSection">
-        <div x-data="{
+        <div x-data="homepageCarousel({
             items: [
                 { src: '{% static 'img/carousel/image-1.jpg' %}', title: 'Выступление на форуме «Россия»', description: 'Студентка базовой кафедры ВНИИГАЗа ТИУ на выставке-форуме «Россия».' },
                 { src: '{% static 'img/carousel/image-2.jpg' %}', title: 'Уникальные проекты магистрантов', description: 'Магистранты создают уникальные проекты и вносят значительный вклад в научно-исследовательскую деятельность Института.' },
@@ -66,16 +66,15 @@
                 { src: '{% static 'img/carousel/image-6.jpg' %}', title: 'Практика в Тюмени', description: 'Магистранты проходят практику в Тюменском центре исследований пластовых систем ООО «Газпром ВНИИГАЗ».' },
                 { src: '{% static 'img/carousel/image-7.jpg' %}', title: 'Посещение Сибирского Учебного Центра', description: 'Магистранты базовой кафедры ООО «Газпром ВНИИГАЗ» ТИУ посетили один из крупнейших тренинговых центров Тюменской области, Сибирский Учебный Центр.' },
                 { src: '{% static 'img/carousel/image-8.jpg' %}', title: 'Выступление на международной олимпиаде', description: 'Студенты базовой кафедры «Газпром ВНИИГАЗ» ТИУ выступили в Лиге Северной Евразии Международной олимпиады PetroCup.' }
-            ],
-            active: 0
-        }">
+            ]
+        })" @mouseenter="pauseAutoSlide" @mouseleave="resumeAutoSlide"
+            @focusin="pauseAutoSlide" @focusout="resumeAutoSlide">
             <div class="relative w-full h-custom">
                 <div class="snap overflow-auto relative flex-nowrap flex transition-all homepage-carousel-track"
-                    x-on:scroll.debounce="active = Math.round($event.target.scrollLeft / ($event.target.scrollWidth / items.length))"
-                    x-ref="slider">
-                    <template x-for="(item, index) in items" :key="index">
+                    x-ref="slider" @scroll.debounce="onScroll">
+                    <template x-for="(item, index) in items" :key="item.src">
                         <div data-carousel-slide class="w-full flex-shrink-0 h-custom relative scroll-snap-align-start">
-                            <img :src="item.src" alt="..." class="block w-full h-full object-cover rounded-lg shadow-lg">
+                            <img :src="item.src" :alt="item.title" class="block w-full h-full object-cover rounded-lg shadow-lg">
                             <div class="gradient-overlay"></div>
                             <div class="absolute bottom-10 left-10 text-white">
                                 <h2 class="text-2xl font-bold" x-text="item.title"></h2>
@@ -84,36 +83,29 @@
                         </div>
                     </template>
                 </div>
-                <button aria-label="Previous"
+                <button type="button" aria-label="Previous slide"
                     class="absolute top-0 bottom-0 left-0 w-1/12 bg-transparent transition-shadow duration-300 hover:shadow-xl flex items-center justify-center"
-                    x-on:click="
-                        stopAutoSlide();
-                        $refs.slider.scrollLeft = Math.max(0, $refs.slider.scrollLeft - $refs.slider.clientWidth);
-                        startAutoSlide();
-                    ">
-                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    @click="previous()">
+                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
                 </button>
-                <button aria-label="Next"
-                        class="absolute top-0 bottom-0 right-0 w-1/12 bg-transparent transition-shadow duration-300 hover:shadow-xl flex items-center justify-center"
-                        x-on:click="
-                            stopAutoSlide();
-                            $refs.slider.scrollLeft = Math.max(0, $refs.slider.scrollLeft + $refs.slider.clientWidth);
-                            startAutoSlide();
-                        ">
-                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                <button type="button" aria-label="Next slide"
+                    class="absolute top-0 bottom-0 right-0 w-1/12 bg-transparent transition-shadow duration-300 hover:shadow-xl flex items-center justify-center"
+                    @click="next()">
+                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
-                <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
-                    <template x-for="(item, index) in items" :key="index">
-                        <span
-                            class="carousel-dot"
+                <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2" role="group" aria-label="Choose slide">
+                    <template x-for="(item, index) in items" :key="item.src">
+                        <button type="button" class="carousel-dot"
                             :class="active === index ? 'carousel-dot-active' : ''"
-                            @click="stopAutoSlide(); $refs.slider.scrollLeft = index * $refs.slider.clientWidth; active = index; startAutoSlide();">
-                        </span>
+                            :aria-label="'Go to slide ' + (index + 1)"
+                            :aria-current="active === index ? 'true' : 'false'"
+                            @click="goTo(index)"></button>
                     </template>
                 </div>
             </div>
+        </div>
         </div>
     </section>
     <section class="container mt-16 mx-auto">
