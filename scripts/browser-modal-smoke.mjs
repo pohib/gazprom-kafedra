@@ -492,6 +492,13 @@ async function testHomepageCarousel() {
     });
     const dots = page.locator('[aria-label="Choose slide"] .carousel-dot');
     await check(await dots.count() === 7, "homepage carousel: expected seven slide indicators");
+    const carouselRegion = page.getByRole("region", { name: "Фотогалерея кафедры" });
+    await check(await carouselRegion.getAttribute("aria-roledescription") === "carousel",
+        "homepage carousel: accessible carousel role description is missing");
+    await check(await carouselRegion.locator('[data-carousel-slide][role="group"]').count() === 7,
+        "homepage carousel: slides are not exposed as accessible groups");
+    await check(await carouselRegion.locator('[data-carousel-slide]').first().getAttribute("aria-label") === "Слайд 1 из 7",
+        "homepage carousel: slide position is not announced to assistive technology");
     const activeDot = () => page.locator('[aria-label="Choose slide"] .carousel-dot-active');
     await check(await activeDot().getAttribute("aria-label") === "Go to slide 1",
         "homepage carousel: first slide should be active initially");

@@ -72,9 +72,12 @@
             @focusout="if (!$el.contains($event.relatedTarget)) setPauseReason('focus', false)">
             <div class="relative w-full h-custom">
                 <div class="snap overflow-auto relative flex-nowrap flex transition-all homepage-carousel-track"
-                    x-ref="slider" @scroll.debounce="onScroll">
+                    x-ref="slider" role="region" aria-roledescription="carousel" aria-label="Фотогалерея кафедры"
+                    @scroll.debounce="onScroll">
                     <template x-for="(item, index) in items" :key="item.src">
-                        <div data-carousel-slide class="w-full flex-shrink-0 h-custom relative scroll-snap-align-start">
+                        <div data-carousel-slide role="group" aria-roledescription="slide"
+                            :aria-label="'Слайд ' + (index + 1) + ' из ' + items.length"
+                            class="w-full flex-shrink-0 h-custom relative scroll-snap-align-start">
                             <img :src="item.src" :alt="item.title" class="block w-full h-full object-cover rounded-lg shadow-lg">
                             <div class="gradient-overlay"></div>
                             <div class="absolute bottom-10 left-10 text-white">
