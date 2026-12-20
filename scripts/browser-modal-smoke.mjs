@@ -576,6 +576,13 @@ async function testHomepageCarousel() {
         document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
     );
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
+    // WOW.js keeps off-screen sections hidden until their reveal animation starts.
+    // Scroll the carousel into view before checking that its controls are interactive.
+    await mobileTrack.scrollIntoViewIfNeeded();
+    await mobilePage.waitForFunction(() => {
+        const section = document.querySelector("#targetSection");
+        return section && getComputedStyle(section).visibility === "visible";
+    });
     const mobileMetrics = await mobileTrack.evaluate(element => {
         const viewportWidth = document.documentElement.clientWidth;
         const overflowingElements = Array.from(document.querySelectorAll("body *"))
