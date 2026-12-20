@@ -82,6 +82,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: pip install bandit
       - name: Scan Python source with Bandit
         id: bandit
@@ -183,10 +185,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
       - run: pip install ruff yamllint
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Cache npm package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
       - name: Install CSS audit tools
         run: npm install --prefix "$RUNNER_TEMP/css-tools" --no-save --no-package-lock stylelint@16.23.1 purgecss@7.0.2
       - name: Lint CSS
@@ -247,6 +258,13 @@ jobs:
           docker compose ps
       - name: Seed browser modal fixtures
         run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
+      - name: Cache npm package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
       - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
         run: |
           mkdir -p artifacts/browser-modal-smoke
