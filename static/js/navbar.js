@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const mobileQuery = window.matchMedia('(max-width: 768px)');
     let isOpen = false;
-    let previousFocus = null;
 
     function setMenuOpen(open, { returnFocus = false } = {}) {
         if (!mobileQuery.matches && open) return;
@@ -24,7 +23,6 @@ document.addEventListener('DOMContentLoaded', function () {
         backdrop.tabIndex = open ? 0 : -1;
 
         if (open) {
-            previousFocus = document.activeElement;
             requestAnimationFrame(() => navMenu.querySelector('a')?.focus());
         } else if (returnFocus) {
             burger.focus();

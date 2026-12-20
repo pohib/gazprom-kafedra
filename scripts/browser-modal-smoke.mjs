@@ -444,6 +444,7 @@ async function testMobileNavigation() {
     await check(await page.getByRole("button", { name: "Закрыть меню" }).getAttribute("aria-expanded") === "true",
         "mobile navigation: expanded state was not updated");
     await check(await menu.isVisible(), "mobile navigation: menu did not open");
+    await page.screenshot({ path: outputDir + "/mobile-navigation-open.png", fullPage: false });
     await check(await page.locator("body").evaluate(element => element.classList.contains("mobile-menu-open")),
         "mobile navigation: page scrolling was not locked");
     await check(await menu.locator("a").first().evaluate(element => element === document.activeElement),
@@ -463,7 +464,6 @@ async function testMobileNavigation() {
     await page.waitForURL("**/plan/");
     await check(await menu.isHidden(), "mobile navigation: selecting a link did not close the menu");
     await check(pageErrors.length === 0, "mobile navigation: browser errors: " + pageErrors.join(" | "));
-    await page.screenshot({ path: outputDir + "/mobile-navigation.png", fullPage: false });
     await context.close();
 
     const desktopContext = await browserInstance.newContext({ viewport: { width: 1280, height: 900 } });
