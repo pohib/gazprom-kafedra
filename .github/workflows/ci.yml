@@ -248,6 +248,7 @@ jobs:
             -keyout "$RUNNER_TEMP/tls/privkey.pem" \
             -out "$RUNNER_TEMP/tls/fullchain.pem" \
             -subj "/CN=example.test"
+          chmod 644 "$RUNNER_TEMP/tls/privkey.pem"
       - name: Validate native Nginx TLS Compose overlay
         run: |
           TLS_CERTIFICATE_FILE="$RUNNER_TEMP/tls/fullchain.pem" \
