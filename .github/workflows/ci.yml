@@ -246,8 +246,8 @@ jobs:
         run: docker compose build web
       - name: Verify the image defaults to a non-root user
         run: |
-          image_id="$(docker compose images -q web)"
-          test -n "$image_id"
+          image_id="gazprom-kafedra-web:latest"
+          docker image inspect "$image_id" >/dev/null
           image_user="$(docker image inspect --format '{{.Config.User}}' "$image_id")"
           test "$image_user" = "app"
           runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
