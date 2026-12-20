@@ -14,6 +14,30 @@ class GraduateContactRenderingTests(TestCase):
             status="Выпускник",
         )
 
+
+    def test_contacts_data_is_structured_and_never_contains_markup(self):
+        GraduateContact.objects.create(
+            graduate=self.graduate,
+            contact_type="social",
+            label='<img src=x onerror="alert(1)">',
+            url="https://example.test/profile",
+        )
+        GraduateContact.objects.create(
+            graduate=self.graduate,
+            contact_type="link",
+            label="Опасная ссылка",
+            url="javascript:alert(1)",
+        )
+
+        import json
+        contacts = json.loads(self.graduate.get_contacts_data_json())
+
+        self.assertEqual(len(contacts), 2)
+        self.assertEqual(contacts[0]["label"], '<img src=x onerror="alert(1)">')
+        self.assertEqual(contacts[0]["url"], "https://example.test/profile")
+        self.assertEqual(contacts[1]["url"], "")
+        self.assertEqual(contacts[1]["label"], "Опасная ссылка")
+
     def test_contact_labels_are_escaped_before_html_rendering(self):
         GraduateContact.objects.create(
             graduate=self.graduate,

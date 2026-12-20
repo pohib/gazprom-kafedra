@@ -1,4 +1,5 @@
 from datetime import date
+import json
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -91,6 +92,32 @@ class Graduate(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.graduation_year})"
+
+    def get_contacts_data_json(self):
+        """Return contact data for safe client-side DOM construction."""
+        contacts = []
+        for contact in self.contacts_set.all():
+            if contact.contact_type not in {'text', 'link', 'social'}:
+                continue
+            label = (contact.label or '').strip()
+            url = contact.url if is_safe_contact_url(contact.url) else ''
+            if contact.contact_type == 'text':
+                if label:
+                    contacts.append({'type': 'text', 'label': label})
+            elif contact.contact_type == 'link':
+                display_text = label or (contact.url if not url else url) or 'Контакт'
+                contacts.append({
+                    'type': 'link',
+                    'label': display_text,
+                    'url': url,
+                })
+            else:
+                contacts.append({
+                    'type': 'social',
+                    'label': label or 'Контакт',
+                    'url': url,
+                })
+        return json.dumps(contacts, ensure_ascii=False)
 
     def get_contacts_html(self):
         html_parts = []

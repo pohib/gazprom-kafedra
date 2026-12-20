@@ -75,16 +75,12 @@ function setVisible(element, visible) {
                 setVisible(placeholder, true);
             }
         }
-        const setField = (id, value, boxId, isHTML = false) => {
+        const setField = (id, value, boxId) => {
             const field = document.getElementById(id);
             const box = document.getElementById(boxId);
             if (field && box) {
                 if (isValid(value)) {
-                    if (isHTML) {
-                        field.innerHTML = value;
-                    } else {
-                        field.innerText = value;
-                    }
+                    field.textContent = value;
                     setVisible(box, true);
                 } else {
                     setVisible(box, false);
@@ -95,7 +91,62 @@ function setVisible(element, visible) {
         setField('modalSupervisor', supervisor, 'boxSupervisor');
         setField('modalWork', work, 'boxWork');
         setField('modalAchievements', achievements, 'boxAchievements');
-        setField('modalContacts', contacts, 'boxContacts', true);
+
+        const contactsField = document.getElementById('modalContacts');
+        const contactsBox = document.getElementById('boxContacts');
+        if (contactsField && contactsBox) {
+            contactsField.replaceChildren();
+            let contactItems = [];
+            try {
+                const parsed = JSON.parse(contacts || '[]');
+                if (Array.isArray(parsed)) contactItems = parsed;
+            } catch (error) {
+                console.error('Unable to parse graduate contact data.', error);
+            }
+            contactItems.forEach((contact, index) => {
+                if (!contact || typeof contact.label !== 'string') return;
+                if (index > 0) contactsField.appendChild(document.createTextNode('; '));
+                if (contact.type === 'text') {
+                    contactsField.appendChild(document.createTextNode(contact.label));
+                    return;
+                }
+                if (contact.type !== 'link' && contact.type !== 'social') return;
+                const appendLinkOrText = (label, url) => {
+                    let safeUrl = '';
+                    try {
+                        const parsedUrl = new URL(url, window.location.origin);
+                        if (
+                            ['http:', 'https:'].includes(parsedUrl.protocol)
+                            && parsedUrl.hostname
+                            && !parsedUrl.username
+                            && !parsedUrl.password
+                            && !/[\\\\\\u0000-\\\\\\u001f\\\\\\u007f]/.test(url)
+                            && !url.includes('\\\\')
+                        ) safeUrl = parsedUrl.href;
+                    } catch (error) {
+                        safeUrl = '';
+                    }
+                    if (!safeUrl) {
+                        contactsField.appendChild(document.createTextNode(label));
+                        return;
+                    }
+                    const link = document.createElement('a');
+                    link.className = 'contact-link';
+                    link.href = safeUrl;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = label;
+                    contactsField.appendChild(link);
+                };
+                if (contact.type === 'social') {
+                    contactsField.appendChild(document.createTextNode(contact.label + ': '));
+                    appendLinkOrText('перейти', contact.url);
+                } else {
+                    appendLinkOrText(contact.label, contact.url);
+                }
+            });
+            setVisible(contactsBox, contactsField.childNodes.length > 0);
+        }
         const skillsContainer = document.getElementById('modalSkills');
         const boxSkills = document.getElementById('boxSkills');
         if (skillsContainer && boxSkills) {
