@@ -3567,7 +3567,21 @@ body.graduate-modal-open::-webkit-scrollbar {
 .popover-position-innopolis { top: -60px; left: 170px; }
 
 .homepage-study-mode { animation-delay: 0.3s; }
-.homepage-carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+.homepage-carousel-track {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+}
+
+#targetSection {
+    min-width: 0;
+    max-width: 100%;
+}
 .homepage-carousel-arrow { margin-top: 30px; }
 
 
