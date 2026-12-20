@@ -3569,3 +3569,9 @@ body.graduate-modal-open::-webkit-scrollbar {
 .homepage-study-mode { animation-delay: 0.3s; }
 .homepage-carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; }
 .homepage-carousel-arrow { margin-top: 30px; }
+
+
+/* Preserve the former inline popover offsets with selector specificity. */
+.map-container .popover.map-popover.popover-position-high { top: -170px; }
+.map-container .popover.map-popover.popover-position-sakhalinsk { left: -160px; top: -70px; }
+.map-container .popover.map-popover.popover-position-innopolis { top: -60px; left: 170px; }
