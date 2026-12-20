@@ -5,15 +5,14 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 BRANCH="${DEPLOY_BRANCH:-main}"
 WAIT_TIMEOUT="${DEPLOY_WAIT_TIMEOUT:-300}"
-HEALTH_URL="${DEPLOY_HEALTH_URL:-http://127.0.0.1:8080/}"
 PROJECT="${COMPOSE_PROJECT_NAME:-$(basename "$ROOT")}"
 IMAGE_TAG="${PROJECT}-web:latest"
-die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
-log() { printf '\n[%s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
+die() { printf 'ERROR: %s\\n' "$*" >&2; exit 1; }
+log() { printf '\\n[%s] %s\\n' "$(date -u +%FT%TZ)" "$*"; }
 
-for command in git docker python3 curl; do command -v "$command" >/dev/null 2>&1 || die "Missing command: $command"; done
+for command in git docker python3; do command -v "$command" >/dev/null 2>&1 || die "Missing command: $command"; done
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."
-[[ -f .env ]] || { python3 scripts/generate-secrets.py --mode production --env-file .env; die ".env created. Set production domains and rerun."; }
+[[ -f .env ]] || { python3 scripts/generate-secrets.py --mode production --env-file .env; die ".env created. Set production domains and TLS certificate paths, then rerun."; }
 chmod 600 .env 2>/dev/null || true
 python3 scripts/validate-production-env.py .env || die "Production environment validation failed."
 [[ "$(git branch --show-current)" == "$BRANCH" ]] || die "Checkout $BRANCH before deployment."
@@ -26,8 +25,6 @@ mkdir -p backups
 chmod 700 backups
 docker compose config --quiet
 
-# Start PostgreSQL even after a planned host reboot so every deployment of
-# an existing environment is protected by a fresh database backup.
 log "Ensuring PostgreSQL is healthy before deployment"
 docker compose up -d --wait --wait-timeout "$WAIT_TIMEOUT" db
 
@@ -69,9 +66,10 @@ log "Building application image"
 docker compose build --pull web
 log "Starting services and waiting for health checks"
 docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
-log "Checking application and static asset endpoints"
-curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 3 "$HEALTH_URL" >/dev/null
-curl --fail --silent --show-error --retry 5 --retry-connrefused --retry-delay 2 "${HEALTH_URL%/}/static/css/styles.css" >/dev/null
+log "Checking application and static asset endpoints through Nginx"
+docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/healthz/
+docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/
+docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/static/css/styles.css
 trap - ERR
 docker compose ps
 log "Deployment successful: $(git rev-parse --short HEAD)"

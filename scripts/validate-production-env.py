@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$")
+ASSIGNMENT = re.compile(r"^\\s*(?:export\\s+)?([A-Z][A-Z0-9_]*)\\s*=\\s*(.*?)\\s*$")
 
 
 def parse(path):
@@ -47,8 +47,17 @@ def validate(values):
     admin = values.get("ADMIN_URL", "").strip("/")
     if not admin or admin == "admin" or not re.fullmatch(r"[A-Za-z0-9_-]+", admin):
         raise ValueError("Set a non-default URL-safe ADMIN_URL")
-    if values.get("HTTP_BIND", "127.0.0.1") != "127.0.0.1":
-        raise ValueError("Keep HTTP_BIND=127.0.0.1 behind the trusted HTTPS proxy")
+    if values.get("HTTP_BIND", "127.0.0.1") not in {"127.0.0.1", "0.0.0.0"}:
+        raise ValueError("HTTP_BIND must be 127.0.0.1 or 0.0.0.0")
+    compose_files = values.get("COMPOSE_FILE", "compose.yaml").split(":")
+    if "compose.tls.yaml" not in compose_files:
+        raise ValueError("Production requires COMPOSE_FILE=compose.yaml:compose.tls.yaml")
+    for key in ("TLS_CERTIFICATE_FILE", "TLS_PRIVATE_KEY_FILE"):
+        value = values.get(key, "")
+        if not value or not Path(value).is_file():
+            raise ValueError(f"{key} must point to an existing certificate/key file")
+    if values.get("HTTPS_PORT", "443") != "443":
+        raise ValueError("Production HTTPS_PORT must be 443")
 
 
 if __name__ == "__main__":
