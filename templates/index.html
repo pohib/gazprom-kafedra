@@ -33,7 +33,7 @@
                         <span class="block text-2xl font-bold gradient-text">6</span>
                     </div>
                     -->
-                    <div class="animate__animated animate__fadeInUp col-span-2" style="animation-delay: 0.3s;">
+                    <div class="animate__animated animate__fadeInUp col-span-2 homepage-study-mode">
                         <span class="block text-sm text-gray-702">Форма обучения:</span>
                         <span class="text-2xl font-bold gradient-text">очная</span>
                     </div>
@@ -70,8 +70,7 @@
             active: 0
         }">
             <div class="relative w-full h-custom">
-                <div class="snap overflow-auto relative flex-nowrap flex transition-all"
-                    style="scroll-behavior: smooth; scroll-snap-type: x mandatory;"
+                <div class="snap overflow-auto relative flex-nowrap flex transition-all homepage-carousel-track"
                     x-on:scroll.debounce="active = Math.round($event.target.scrollLeft / ($event.target.scrollWidth / items.length))"
                     x-ref="slider">
                     <template x-for="(item, index) in items" :key="index">
@@ -92,7 +91,7 @@
                         $refs.slider.scrollLeft = Math.max(0, $refs.slider.scrollLeft - $refs.slider.clientWidth);
                         startAutoSlide();
                     ">
-                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300" style="margin-top: 30px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="15 18 9 12 15 6"/>
                     </svg>
                 </button>
@@ -103,7 +102,7 @@
                             $refs.slider.scrollLeft = Math.max(0, $refs.slider.scrollLeft + $refs.slider.clientWidth);
                             startAutoSlide();
                         ">
-                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300" style="margin-top: 30px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    <svg class="h-12 w-12 text-gray-400 hover:text-white transition-colors duration-300 homepage-carousel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
                 <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex space-x-2">
                     <template x-for="(item, index) in items" :key="index">

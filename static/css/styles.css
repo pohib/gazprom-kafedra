@@ -3545,3 +3545,27 @@ body.graduate-modal-open::-webkit-scrollbar {
         radial-gradient(circle at 20% 0%, rgba(0,94,184,0.4), transparent 55%),
         radial-gradient(circle at 80% 100%, rgba(0,160,255,0.35), transparent 55%);
 }
+
+
+/* Partner map positions migrated from template style attributes. */
+.map-image-contain { object-fit: contain; }
+.map-marker-position { transform: translate(-50%, -50%); }
+.map-marker-new-urengoy { top: 47.2%; left: 43%; width: 40px; height: 40px; }
+.map-marker-irkutsk { top: 88.4%; left: 58.5%; width: 32px; height: 32px; }
+.map-marker-yuzhno-sakhalinsk { top: 81.5%; left: 94.6%; width: 32px; height: 32px; }
+.map-marker-moscow { top: 41.2%; left: 13.8%; width: 20px; height: 20px; }
+.map-marker-innopolis { top: 53.2%; left: 19.3%; width: 20px; height: 20px; }
+.map-marker-tomsk { top: 75.2%; left: 44.02%; width: 20px; height: 20px; }
+.map-marker-orenburg { top: 67.2%; left: 20.3%; width: 20px; height: 20px; }
+.map-marker-nadym { top: 48%; left: 39%; width: 20px; height: 20px; }
+.city-label-new-urengoy { top: 55px; left: 50%; }
+.city-label-standard { top: 30px; left: 50%; }
+.city-label-small { top: 16px; left: 50%; }
+.city-label-innopolis { top: 12px; left: 50%; }
+.popover-position-high { top: -170px; }
+.popover-position-sakhalinsk { left: -160px; top: -70px; }
+.popover-position-innopolis { top: -60px; left: 170px; }
+
+.homepage-study-mode { animation-delay: 0.3s; }
+.homepage-carousel-track { scroll-behavior: smooth; scroll-snap-type: x mandatory; }
+.homepage-carousel-arrow { margin-top: 30px; }
