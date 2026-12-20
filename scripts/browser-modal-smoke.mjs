@@ -363,7 +363,7 @@ async function testAdminBrandingAndStyles() {
         statsDisplay: getComputedStyle(document.querySelector(".admin-stats")).display,
         statsGap: getComputedStyle(document.querySelector(".admin-stats")).gap,
         stylesheet: Array.from(document.styleSheets).some(
-            sheet => sheet.href && new URL(sheet.href).pathname.endsWith("/static/css/admin.css"),
+            sheet => sheet.href && /^\/static\/css\/admin\.[^/]+\.css$/.test(new URL(sheet.href).pathname),
         ),
     }));
     await check(computed.brandingDisplay === "flex", "admin: custom branding stylesheet was not applied");
