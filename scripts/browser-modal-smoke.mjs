@@ -441,7 +441,7 @@ async function testMobileNavigation() {
     await check(await toggle.isVisible(), "mobile navigation: burger button is not visible");
     await check(!(await menu.isVisible()), "mobile navigation: menu should start closed");
     await toggle.click();
-    await check(await page.getByRole("button", { name: "Закрыть меню" }).getAttribute("aria-expanded") === "true",
+    await check(await page.locator(".burger-menu").getAttribute("aria-expanded") === "true",
         "mobile navigation: expanded state was not updated");
     await check(await menu.isVisible(), "mobile navigation: menu did not open");
     await page.screenshot({ path: outputDir + "/mobile-navigation-open.png", fullPage: false });
@@ -512,6 +512,37 @@ async function testHomepageCarousel() {
     );
     await check(slideImages.every(image => image.alt && image.complete),
         "homepage carousel: slide images must load and have descriptive alt text");
+
+    const carousel = page.locator("#targetSection [x-data^='homepageCarousel']");
+    await page.waitForFunction(() => {
+        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
+        return root && window.Alpine && window.Alpine.$data(root)?.intervalId !== undefined;
+    });
+    const timerState = () => carousel.evaluate(element => {
+        const state = window.Alpine.$data(element);
+        return { intervalId: state.intervalId, reasons: Array.from(state.pauseReasons) };
+    });
+    await carousel.dispatchEvent("mouseenter");
+    await carousel.dispatchEvent("focusin", { relatedTarget: null });
+    let pauseState = await timerState();
+    await check(pauseState.intervalId === null
+        && pauseState.reasons.includes("hover") && pauseState.reasons.includes("focus"),
+    "homepage carousel: hover and focus should independently pause autoplay");
+    await carousel.dispatchEvent("mouseleave");
+    pauseState = await timerState();
+    await check(pauseState.intervalId === null && pauseState.reasons.includes("focus"),
+        "homepage carousel: leaving hover resumed autoplay while focus remained inside");
+    await carousel.dispatchEvent("focusout", { relatedTarget: document.body });
+    pauseState = await timerState();
+    await check(pauseState.intervalId !== null && pauseState.reasons.length === 0,
+        "homepage carousel: autoplay did not resume after all pause reasons cleared");
+    await carousel.dispatchEvent("mouseenter");
+    await carousel.dispatchEvent("focusin", { relatedTarget: null });
+    await carousel.dispatchEvent("mouseleave");
+    await carousel.dispatchEvent("focusout", { relatedTarget: document.body });
+    await check((await timerState()).intervalId !== null,
+        "homepage carousel: overlapping hover/focus pause cycle left autoplay stopped");
+
     await check(pageErrors.length === 0,
         "homepage carousel: browser errors: " + pageErrors.join(" | "));
     await page.screenshot({ path: outputDir + "/homepage-carousel-desktop.png", fullPage: false });

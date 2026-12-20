@@ -67,8 +67,9 @@
                 { src: '{% static 'img/carousel/image-7.jpg' %}', title: 'Посещение Сибирского Учебного Центра', description: 'Магистранты базовой кафедры ООО «Газпром ВНИИГАЗ» ТИУ посетили один из крупнейших тренинговых центров Тюменской области, Сибирский Учебный Центр.' },
                 { src: '{% static 'img/carousel/image-8.jpg' %}', title: 'Выступление на международной олимпиаде', description: 'Студенты базовой кафедры «Газпром ВНИИГАЗ» ТИУ выступили в Лиге Северной Евразии Международной олимпиады PetroCup.' }
             ]
-        })" @mouseenter="pauseAutoSlide" @mouseleave="resumeAutoSlide"
-            @focusin="pauseAutoSlide" @focusout="resumeAutoSlide">
+        })" @mouseenter="setPauseReason('hover', true)" @mouseleave="setPauseReason('hover', false)"
+            @focusin="setPauseReason('focus', true)"
+            @focusout="if (!$el.contains($event.relatedTarget)) setPauseReason('focus', false)">
             <div class="relative w-full h-custom">
                 <div class="snap overflow-auto relative flex-nowrap flex transition-all homepage-carousel-track"
                     x-ref="slider" @scroll.debounce="onScroll">

@@ -2,15 +2,12 @@ window.homepageCarousel = ({ items }) => ({
     items,
     active: 0,
     intervalId: null,
-    isPaused: false,
+    pauseReasons: new Set(),
 
     init() {
-        this.visibilityHandler = () => {
-            if (document.hidden) this.stopAutoSlide();
-            else this.startAutoSlide();
-        };
+        this.visibilityHandler = () => this.syncAutoSlide();
         document.addEventListener('visibilitychange', this.visibilityHandler);
-        this.$nextTick(() => this.startAutoSlide());
+        this.$nextTick(() => this.syncAutoSlide());
     },
 
     destroy() {
@@ -31,7 +28,7 @@ window.homepageCarousel = ({ items }) => ({
             left: this.active * slider.clientWidth,
             behavior: this.prefersReducedMotion() ? 'auto' : 'smooth'
         });
-        if (restart) this.startAutoSlide();
+        if (restart) this.syncAutoSlide();
     },
 
     previous() {
@@ -51,19 +48,15 @@ window.homepageCarousel = ({ items }) => ({
         ));
     },
 
-    pauseAutoSlide() {
-        this.isPaused = true;
-        this.stopAutoSlide();
+    setPauseReason(reason, paused) {
+        if (paused) this.pauseReasons.add(reason);
+        else this.pauseReasons.delete(reason);
+        this.syncAutoSlide();
     },
 
-    resumeAutoSlide() {
-        this.isPaused = false;
-        this.startAutoSlide();
-    },
-
-    startAutoSlide() {
+    syncAutoSlide() {
         this.stopAutoSlide();
-        if (this.isPaused || document.hidden || this.items.length < 2) return;
+        if (this.pauseReasons.size > 0 || document.hidden || this.items.length < 2) return;
         this.intervalId = window.setInterval(() => {
             this.goTo((this.active + 1) % this.items.length, false);
         }, 7000);
