@@ -120,7 +120,8 @@ function setVisible(element, visible) {
                             && parsedUrl.hostname
                             && !parsedUrl.username
                             && !parsedUrl.password
-                            && !/[\\\\\\u0000-\\\\\\u001f\\\\\\u007f]/.test(url)
+                            && /^https?:\\/\\//i.test(url)
+                            && ![...url].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
                             && !url.includes('\\\\')
                         ) safeUrl = parsedUrl.href;
                     } catch (error) {
