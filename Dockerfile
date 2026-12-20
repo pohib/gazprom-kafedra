@@ -27,10 +27,11 @@ RUN sed -i 's/\r$//' /app/docker/entrypoint.sh \
     && mkdir -p /app/staticfiles /app/media /app/geoip \
     && chown -R app:app /app
 
-# Entrypoint can initialize Render's persistent media mount as root, then
-# drops privileges to the unprivileged app account. Compose overrides this
-# with user: app for the VPS deployment.
-USER root
+# The image is non-root by default. Render explicitly sets CONTAINER_USER=root
+# because its persistent disk is mounted at runtime and needs a one-time
+# ownership adjustment in the entrypoint. The entrypoint then execs as app.
+ARG CONTAINER_USER=app
+USER ${CONTAINER_USER}
 
 EXPOSE 8000
 

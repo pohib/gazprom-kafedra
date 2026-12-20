@@ -244,6 +244,14 @@ jobs:
         run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
       - name: Build Django image
         run: docker compose build web
+      - name: Verify the image defaults to a non-root user
+        run: |
+          image_id="$(docker compose images -q web)"
+          test -n "$image_id"
+          image_user="$(docker image inspect --format '{{.Config.User}}' "$image_id")"
+          test "$image_user" = "app"
+          runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
+          test "$runtime_uid" != "0"
       - name: Validate Nginx configuration
         run: |
           docker run --rm \

@@ -51,6 +51,8 @@ services:
         value: /var/data/media
       - key: SERVE_MEDIA_FILES
         value: "true"
+      - key: CONTAINER_USER
+        value: root
       - key: DROP_PRIVILEGES
         value: "true"
       - key: RUN_STARTUP_MIGRATIONS
