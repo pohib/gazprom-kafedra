@@ -33,8 +33,11 @@
                     </a>
                 </div>
                 <button type="button" class="burger-menu md:hidden ml-4 cursor-pointer" aria-label="Открыть меню" aria-controls="site-navigation" aria-expanded="false">
-                    <i class="fas fa-bars fa-2x" aria-hidden="true"></i>
+                    <span class="burger-line" aria-hidden="true"></span>
+                    <span class="burger-line" aria-hidden="true"></span>
+                    <span class="burger-line" aria-hidden="true"></span>
                 </button>
+                <button type="button" class="mobile-menu-backdrop" tabindex="-1" aria-label="Закрыть меню" aria-hidden="true"></button>
                 <div id="site-navigation" class="nav-menu md:flex flex-nowrap flex-1 justify-between items-center min-w-0 overflow-x-auto">
                     <a class="nav-item px-2 lg:px-3 py-2 rounded-md text-base nav-text font-medium text-black
                         {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">Главная</a>

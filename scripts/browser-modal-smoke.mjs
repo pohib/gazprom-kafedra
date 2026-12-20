@@ -426,6 +426,57 @@ async function testCalendarInteractions() {
     return { label: "calendar-controls", status: "passed" };
 }
 
+async function testMobileNavigation() {
+    const context = await browserInstance.newContext({
+        viewport: { width: 390, height: 844 },
+        reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+
+    const toggle = page.getByRole("button", { name: "Открыть меню" });
+    const menu = page.locator("#site-navigation");
+    await check(await toggle.isVisible(), "mobile navigation: burger button is not visible");
+    await check(!(await menu.isVisible()), "mobile navigation: menu should start closed");
+    await toggle.click();
+    await check(await page.getByRole("button", { name: "Закрыть меню" }).getAttribute("aria-expanded") === "true",
+        "mobile navigation: expanded state was not updated");
+    await check(await menu.isVisible(), "mobile navigation: menu did not open");
+    await check(await page.locator("body").evaluate(element => element.classList.contains("mobile-menu-open")),
+        "mobile navigation: page scrolling was not locked");
+    await check(await menu.locator("a").first().evaluate(element => element === document.activeElement),
+        "mobile navigation: focus was not moved into the menu");
+    await page.keyboard.press("Escape");
+    await check(await menu.isHidden(), "mobile navigation: Escape did not close the menu");
+    await check(await toggle.evaluate(element => element === document.activeElement),
+        "mobile navigation: focus was not restored to burger");
+    await check(!(await page.locator("body").evaluate(element => element.classList.contains("mobile-menu-open"))),
+        "mobile navigation: page scrolling remained locked after close");
+
+    await toggle.click();
+    await page.locator(".mobile-menu-backdrop").click({ position: { x: 8, y: 8 } });
+    await check(await menu.isHidden(), "mobile navigation: backdrop click did not close the menu");
+    await toggle.click();
+    await menu.getByRole("link", { name: "Учебный план" }).click();
+    await page.waitForURL("**/plan/");
+    await check(await menu.isHidden(), "mobile navigation: selecting a link did not close the menu");
+    await check(pageErrors.length === 0, "mobile navigation: browser errors: " + pageErrors.join(" | "));
+    await page.screenshot({ path: outputDir + "/mobile-navigation.png", fullPage: false });
+    await context.close();
+
+    const desktopContext = await browserInstance.newContext({ viewport: { width: 1280, height: 900 } });
+    const desktopPage = await desktopContext.newPage();
+    await desktopPage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    await check(!(await desktopPage.locator(".burger-menu").isVisible()),
+        "desktop navigation: burger should not be visible");
+    await check(await desktopPage.locator("#site-navigation a:visible").count() === 8,
+        "desktop navigation: all eight links should remain visible");
+    await desktopContext.close();
+    return { label: "mobile-navigation", status: "passed", mobileViewport: "390x844", desktopViewport: "1280x900" };
+}
+
 async function testHomepageCarousel() {
     const context = await browserInstance.newContext({
         viewport: { width: 1440, height: 900 },
@@ -518,6 +569,7 @@ try {
     results.push(await testPartnerMapInteractions({ width: 390, height: 844 }, "mobile"));
     results.push(await testAdminBrandingAndStyles());
     results.push(await testCalendarInteractions());
+    results.push(await testMobileNavigation());
     results.push(await testHomepageCarousel());
     results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
