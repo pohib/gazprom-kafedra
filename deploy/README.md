@@ -41,7 +41,24 @@ Never use `docker compose down -v` on a production host. Do not remove PostgreSQ
 
 ## Network and TLS
 
-Compose Nginx binds to localhost port 8080 by default. Keep the existing TLS reverse proxy or tunnel in front of it. Do not expose PostgreSQL or Gunicorn publicly. If changing the Compose subnet, update `TRUSTED_PROXY_IPS` and `nginx/default.conf` consistently.
+By default, Compose Nginx binds to localhost port 8080 and expects an existing TLS reverse proxy or tunnel in front of it. Do not expose PostgreSQL or Gunicorn publicly.
+
+### Automatic HTTPS with Let's Encrypt (VPS)
+
+For a VPS where this stack should terminate public HTTPS itself, enable the optional Caddy profile. Caddy obtains certificates directly from the Let's Encrypt production ACME directory, serves the complete certificate chain, redirects HTTP to HTTPS, and renews certificates automatically. No host Certbot installation or manual certificate copying is required.
+
+1. Point the domain's public A record (and AAAA record, if present and routable) to this VPS. Make sure inbound TCP ports 80 and 443 are reachable and not occupied by another service.
+2. In `.env`, set `LETSENCRYPT_DOMAIN=www.example.org` to the exact public hostname. Uncomment:
+   `COMPOSE_FILE=compose.yaml:compose.letsencrypt.yaml`
+3. Keep `HTTP_BIND=127.0.0.1` and `HTTP_PORT=8080`; Nginx remains private and Caddy is the only public web entry point.
+4. Run `scripts/deploy-vps.sh`. Compose will start Caddy alongside the existing stack. On first startup Caddy completes the HTTP-01 challenge and obtains the certificate; allow a short time for issuance.
+5. Verify with `curl -I https://www.example.org/` and inspect the served chain with `openssl s_client -connect www.example.org:443 -servername www.example.org -showcerts`.
+
+Caddy persists ACME account data and certificates in the `caddy_data` volume. Do not delete this volume during routine deployments. Caddy renews certificates before expiry and reloads them without a manual cron job. The direct Nginx health check remains on `http://127.0.0.1:8080/`.
+
+To return to an externally managed TLS proxy, remove or comment out `COMPOSE_FILE` in `.env` and redeploy. Render is unaffected: it terminates HTTPS itself and does not use this Compose profile.
+
+If changing the Compose subnet or Caddy's static address, update the trusted proxy entries in `nginx/default.conf` consistently.
 
 ## Render
 

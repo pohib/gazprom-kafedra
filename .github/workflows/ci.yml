@@ -242,6 +242,12 @@ jobs:
         run: docker compose config --quiet
       - name: Validate development Compose configuration
         run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
+      - name: Validate optional Let's Encrypt Compose profile
+        env:
+          LETSENCRYPT_DOMAIN: example.test
+        run: docker compose -f compose.yaml -f compose.letsencrypt.yaml config --quiet
+      - name: Validate Caddy ACME configuration
+        run: docker run --rm -e LETSENCRYPT_DOMAIN=example.test -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Build Django image
         run: docker compose build web
       - name: Verify the image defaults to a non-root user

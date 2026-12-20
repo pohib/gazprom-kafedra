@@ -1,0 +1,10 @@
+{$LETSENCRYPT_DOMAIN} {
+    tls {
+        issuer acme {
+            ca https://acme-v02.api.letsencrypt.org/directory
+        }
+    }
+
+    encode zstd gzip
+    reverse_proxy nginx:8080
+}
