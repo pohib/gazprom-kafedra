@@ -634,7 +634,37 @@ async function testHomepageCarousel() {
     const mobileDots = mobilePage.locator('[aria-label="Choose slide"] .carousel-dot');
     await check(await mobileDots.count() === 7,
         "homepage carousel: mobile layout should expose seven slide indicators");
-    await mobilePage.getByRole("button", { name: "Next slide" }).click();
+    const mobileNextButton = mobilePage.locator('button[aria-label="Next slide"]');
+    const mobileNextDiagnostics = await mobileNextButton.evaluateAll(buttons => buttons.map(button => {
+        const rect = button.getBoundingClientRect();
+        const style = getComputedStyle(button);
+        const hiddenAncestors = [];
+        for (let parent = button; parent; parent = parent.parentElement) {
+            if (parent.getAttribute("aria-hidden") === "true" || parent.inert) {
+                hiddenAncestors.push({
+                    tag: parent.tagName.toLowerCase(),
+                    id: parent.id || null,
+                    className: typeof parent.className === "string" ? parent.className : null,
+                    ariaHidden: parent.getAttribute("aria-hidden"),
+                    inert: parent.inert,
+                });
+            }
+        }
+        return {
+            outerHTML: button.outerHTML,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            width: rect.width,
+            height: rect.height,
+            hiddenAncestors,
+        };
+    }));
+    await check(await mobileNextButton.count() === 1,
+        "homepage carousel: mobile next control is missing from DOM: " + JSON.stringify(mobileNextDiagnostics));
+    await check(await mobileNextButton.isVisible(),
+        "homepage carousel: mobile next control is not visible: " + JSON.stringify(mobileNextDiagnostics));
+    await mobileNextButton.click();
     await check(await mobilePage.locator(".carousel-dot-active").getAttribute("aria-label") === "Go to slide 2",
         "homepage carousel: mobile next control did not advance");
     await mobileDots.nth(0).click();
