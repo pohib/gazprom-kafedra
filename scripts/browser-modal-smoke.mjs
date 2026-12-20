@@ -528,6 +528,9 @@ async function testHomepageCarousel() {
         const state = window.Alpine.$data(element);
         return { intervalId: state.intervalId, reasons: Array.from(state.pauseReasons) };
     });
+    // Clear focus and pointer hover left by the preceding navigation checks.
+    await page.locator('button[aria-label="Previous slide"]').evaluate(element => element.blur());
+    await page.mouse.move(5, 5);
     const rotationButton = page.locator(".homepage-carousel-rotation");
     await check(await rotationButton.getAttribute("aria-label") === "Остановить автопрокрутку",
         "homepage carousel: rotation control has an incorrect initial accessible name");
