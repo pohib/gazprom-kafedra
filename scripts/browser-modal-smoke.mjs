@@ -239,6 +239,7 @@ async function testGraduateModal(viewport, suffix) {
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " graduates page error: " + error.message));
     await page.goto(baseURL + "/graduates/", { waitUntil: "networkidle" });
+    await check(pageErrors.length === 0, suffix + " graduates: JavaScript failed before interactions: " + pageErrors.join(" | "));
     const filterButtons = page.locator(".filter-btn-1");
     await check(await filterButtons.count() >= 2, suffix + " graduates filter buttons are missing");
     await filterButtons.nth(1).click();
