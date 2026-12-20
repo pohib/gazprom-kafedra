@@ -3,6 +3,6 @@ services:
     ports:
       - "${HTTPS_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:8443"
     volumes:
-      - ./nginx/tls-server.conf:/etc/nginx/tls-enabled/tls.conf:ro
+      - ./nginx/tls-server.conf:/etc/nginx/tls-enabled.conf:ro
       - "${TLS_CERTIFICATE_FILE:?Set TLS_CERTIFICATE_FILE in .env}:/etc/nginx/certs/fullchain.pem:ro"
       - "${TLS_PRIVATE_KEY_FILE:?Set TLS_PRIVATE_KEY_FILE in .env}:/etc/nginx/certs/privkey.pem:ro"

@@ -83,6 +83,7 @@ services:
       - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/tls-enabled.conf:/etc/nginx/tls-enabled.conf:ro
       - static_data:/srv/staticfiles:ro
       - media_data:/srv/media:ro
     depends_on:
