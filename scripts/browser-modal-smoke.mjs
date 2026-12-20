@@ -857,11 +857,12 @@ async function testHomepageImagePreview() {
         // WOW.js intentionally keeps off-screen content hidden until its animation starts.
         // Disable only that presentation layer in this interaction test.
         await page.evaluate(() => {
-            document.querySelectorAll(".mobile-gallery .wow").forEach(element => {
+            // WOW.js may hide either the gallery itself or an ancestor section.
+            document.querySelectorAll(".wow").forEach(element => {
                 element.classList.remove("wow");
                 element.style.removeProperty("visibility");
             });
-            document.querySelectorAll(".mobile-gallery *").forEach(element => {
+            document.querySelectorAll(".mobile-gallery, .mobile-gallery *").forEach(element => {
                 element.style.removeProperty("visibility");
             });
         });
