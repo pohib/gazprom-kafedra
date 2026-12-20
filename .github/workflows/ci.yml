@@ -84,7 +84,9 @@ jobs:
           python-version: "3.12"
       - run: pip install bandit
       - name: Scan Python source with Bandit
-        run: bandit -r core news halloffame myproject -lll -x news/migrations
+        id: bandit
+        continue-on-error: true
+        run: bandit -r core news halloffame myproject -lll -f json -o bandit.json -x news/migrations
       - name: Scan Python and Django patterns with Semgrep
         id: semgrep
         continue-on-error: true
@@ -107,10 +109,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sast-sarif
-          path: semgrep.sarif
+          path: |
+            semgrep.sarif
+            bandit.json
           if-no-files-found: ignore
-      - name: Preserve Semgrep security gate
-        if: always() && steps.semgrep.outcome == 'failure'
+      - name: Preserve SAST security gate
+        if: always() && (steps.bandit.outcome == 'failure' || steps.semgrep.outcome == 'failure')
         run: exit 1
 
   sca:
@@ -132,7 +136,9 @@ jobs:
           pip install -r requirements.txt
           pip check
       - name: Audit production dependencies with pip-audit
-        run: pip-audit -r requirements.txt
+        id: pip_audit
+        continue-on-error: true
+        run: pip-audit -r requirements.txt --format json --output pip-audit.json
       - name: Install Trivy
         uses: aquasecurity/setup-trivy@v0.3.1
         with:
@@ -161,10 +167,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sca-sarif
-          path: trivy.sarif
+          path: |
+            trivy.sarif
+            pip-audit.json
           if-no-files-found: ignore
-      - name: Preserve Trivy security gate
-        if: always() && steps.trivy.outcome == 'failure'
+      - name: Preserve SCA security gate
+        if: always() && (steps.pip_audit.outcome == 'failure' || steps.trivy.outcome == 'failure')
         run: exit 1
 
   quality:
