@@ -6,13 +6,18 @@ window.homepageCarousel = ({ items }) => ({
 
     init() {
         this.visibilityHandler = () => this.syncAutoSlide();
+        this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.motionHandler = event => this.setPauseReason('reduced-motion', event.matches);
         document.addEventListener('visibilitychange', this.visibilityHandler);
+        this.motionQuery.addEventListener('change', this.motionHandler);
+        this.setPauseReason('reduced-motion', this.motionQuery.matches);
         this.$nextTick(() => this.syncAutoSlide());
     },
 
     destroy() {
         this.stopAutoSlide();
         document.removeEventListener('visibilitychange', this.visibilityHandler);
+        this.motionQuery?.removeEventListener('change', this.motionHandler);
     },
 
     prefersReducedMotion() {

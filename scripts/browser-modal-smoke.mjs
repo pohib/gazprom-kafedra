@@ -480,7 +480,6 @@ async function testMobileNavigation() {
 async function testHomepageCarousel() {
     const context = await browserInstance.newContext({
         viewport: { width: 1440, height: 900 },
-        reducedMotion: "reduce",
     });
     const page = await context.newPage();
     const pageErrors = [];
@@ -548,6 +547,15 @@ async function testHomepageCarousel() {
     })));
     await check((await timerState()).intervalId !== null,
         "homepage carousel: overlapping hover/focus pause cycle left autoplay stopped");
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    pauseState = await timerState();
+    await check(pauseState.intervalId === null && pauseState.reasons.includes("reduced-motion"),
+        "homepage carousel: reduced-motion preference did not stop autoplay");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    pauseState = await timerState();
+    await check(pauseState.intervalId !== null && !pauseState.reasons.includes("reduced-motion"),
+        "homepage carousel: autoplay did not resume after reduced-motion preference cleared");
 
     await check(pageErrors.length === 0,
         "homepage carousel: browser errors: " + pageErrors.join(" | "));
