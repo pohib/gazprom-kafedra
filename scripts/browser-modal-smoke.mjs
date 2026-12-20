@@ -270,10 +270,6 @@ async function testNewsModal(viewport, suffix) {
     const closeButton = page.locator(".news-modal-close");
     await check(await closeButton.evaluate(element => document.activeElement === element),
         suffix + " news: focus was not moved to the close button");
-    await page.keyboard.press("Tab");
-    await check(await page.locator(".news-modal-gallery-item").first()
-        .evaluate(element => document.activeElement === element),
-        suffix + " news: Tab did not move focus into the image gallery");
     await page.keyboard.press("Shift+Tab");
     await check(await page.locator(".news-modal-vk-link")
         .evaluate(element => document.activeElement === element),
@@ -281,6 +277,13 @@ async function testNewsModal(viewport, suffix) {
     await page.keyboard.press("Tab");
     await check(await closeButton.evaluate(element => document.activeElement === element),
         suffix + " news: Tab did not wrap to the close button");
+    await page.keyboard.press("Tab");
+    await check(await page.locator(".news-modal-gallery-item").first()
+        .evaluate(element => document.activeElement === element),
+        suffix + " news: Tab did not move focus into the image gallery");
+    await page.keyboard.press("Shift+Tab");
+    await check(await closeButton.evaluate(element => document.activeElement === element),
+        suffix + " news: reverse Tab did not return to the close button");
     const panel = page.locator(".news-modal-panel");
     await panel.evaluate(element => { element.scrollTop = element.scrollHeight; });
     await page.waitForTimeout(100);
