@@ -350,10 +350,10 @@ async function testAdminBrandingAndStyles() {
     const branding = page.locator(".admin-branding");
     await branding.waitFor({ state: "visible" });
     await check(await page.locator(".admin-stat").count() === 3, "admin: expected all three visit statistic cards");
-    await page.locator('link[href*="admin.css"]').waitFor({ state: "attached" });
+    await page.locator('link[href*="/static/css/admin"]').waitFor({ state: "attached" });
     await page.waitForFunction(
         () => Array.from(document.styleSheets).some(
-            sheet => sheet.href && new URL(sheet.href).pathname.endsWith("/static/css/admin.css"),
+            sheet => sheet.href && /^\/static\/css\/admin\.[^/]+\.css$/.test(new URL(sheet.href).pathname),
         ),
         null,
         { timeout: 10000 },
