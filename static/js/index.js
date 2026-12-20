@@ -44,6 +44,10 @@ window.homepageCarousel = ({ items }) => ({
         this.goTo((this.active + 1) % this.items.length);
     },
 
+    toggleRotation() {
+        this.setPauseReason('manual', !this.pauseReasons.has('manual'));
+    },
+
     onScroll() {
         const slider = this.$refs.slider;
         if (!slider || !slider.clientWidth) return;

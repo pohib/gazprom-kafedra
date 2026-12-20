@@ -528,6 +528,31 @@ async function testHomepageCarousel() {
         const state = window.Alpine.$data(element);
         return { intervalId: state.intervalId, reasons: Array.from(state.pauseReasons) };
     });
+    const rotationButton = page.getByRole("button", { name: "Остановить автопрокрутку" });
+    await check(await rotationButton.isVisible(),
+        "homepage carousel: accessible rotation control is missing");
+    const carouselRegion = page.getByRole("region", { name: "Фотогалерея кафедры" });
+    await check(await carouselRegion.getAttribute("aria-live") === "off",
+        "homepage carousel: live region should be off while autoplay is active");
+    await rotationButton.click();
+    let rotationState = await timerState();
+    await check(rotationState.intervalId === null && rotationState.reasons.includes("manual"),
+        "homepage carousel: rotation control did not pause autoplay");
+    await check(await page.getByRole("button", { name: "Включить автопрокрутку" }).getAttribute("aria-pressed") === "true",
+        "homepage carousel: paused state is not exposed to assistive technology");
+    await check(await carouselRegion.getAttribute("aria-live") === "polite",
+        "homepage carousel: live region should announce manually controlled slides while paused");
+    await rotationButton.evaluate(element => element.blur());
+    await page.getByRole("button", { name: "Включить автопрокрутку" }).click();
+    rotationState = await timerState();
+    await check(!rotationState.reasons.includes("manual"),
+        "homepage carousel: rotation control did not clear the manual pause");
+    await page.getByRole("button", { name: "Включить автопрокрутку" }).evaluate(element => element.blur());
+    rotationState = await timerState();
+    await check(rotationState.intervalId !== null && rotationState.reasons.length === 0,
+        "homepage carousel: autoplay did not resume after explicit restart");
+    await check(await carouselRegion.getAttribute("aria-live") === "off",
+        "homepage carousel: live region did not return to off during autoplay");
     await carousel.dispatchEvent("mouseenter");
     await carousel.dispatchEvent("focusin", { relatedTarget: null });
     let pauseState = await timerState();

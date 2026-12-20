@@ -71,8 +71,17 @@
             @focusin="setPauseReason('focus', true)"
             @focusout="if (!$el.contains($event.relatedTarget)) setPauseReason('focus', false)">
             <div class="relative w-full h-custom">
+                <button type="button" class="homepage-carousel-rotation"
+                    :aria-label="pauseReasons.has('manual') ? 'Включить автопрокрутку' : 'Остановить автопрокрутку'"
+                    :aria-pressed="pauseReasons.has('manual') ? 'true' : 'false'"
+                    :title="pauseReasons.has('manual') ? 'Включить автопрокрутку' : 'Остановить автопрокрутку'"
+                    @click="toggleRotation()">
+                    <span aria-hidden="true" x-text="pauseReasons.has('manual') ? '▶' : 'Ⅱ'"></span>
+                    <span x-text="pauseReasons.has('manual') ? 'Включить' : 'Остановить'"></span>
+                </button>
                 <div class="snap overflow-auto relative flex-nowrap flex transition-all homepage-carousel-track"
                     x-ref="slider" role="region" aria-roledescription="carousel" aria-label="Фотогалерея кафедры"
+                    :aria-live="pauseReasons.size > 0 ? 'polite' : 'off'"
                     @scroll.debounce="onScroll">
                     <template x-for="(item, index) in items" :key="item.src">
                         <div data-carousel-slide role="group" aria-roledescription="slide"
