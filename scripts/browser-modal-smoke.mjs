@@ -192,16 +192,39 @@ async function testPinnedAssets() {
 async function testPlanCourseModal() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
-    await page.locator(".course-item").first().click();
-    await page.locator("#modal").waitFor({ state: "visible" });
-    await page.waitForTimeout(350);
+    const trigger = page.locator(".course-item").first();
+    const modal = page.getByRole("dialog", { name: /Философские проблемы в науке и технике/ });
+    const closeButton = page.getByRole("button", { name: "Закрыть окно курса" });
+    await check(await trigger.getAttribute("tabindex") === "0", "Plan modal trigger is not keyboard focusable");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await modal.waitFor({ state: "visible" });
+    await check(await modal.getAttribute("aria-hidden") === "false", "Plan modal did not expose its open state");
+    await check(await closeButton.evaluate(element => document.activeElement === element), "Plan modal did not move focus to its close button");
+    await page.keyboard.press("Tab");
+    await check(await page.locator("#course-material-link").evaluate(element => document.activeElement === element), "Plan modal tab order did not advance to the material link");
+    await page.keyboard.press("Tab");
+    await check(await page.locator("#course-modal-dismiss").evaluate(element => document.activeElement === element), "Plan modal tab order did not reach the bottom close button");
+    await page.keyboard.press("Tab");
+    await check(await closeButton.evaluate(element => document.activeElement === element), "Plan modal did not trap focus at the end of the tab order");
+    await page.keyboard.press("Shift+Tab");
+    await check(await page.locator("#course-modal-dismiss").evaluate(element => document.activeElement === element), "Plan modal did not trap reverse focus at the start of the tab order");
     const link = page.locator("#course-material-link");
-    await check((await link.getAttribute("href")).startsWith("https://www.tyuiu.ru/"),
-        "Plan modal material link is missing its HTTPS destination");
-    await check((await link.getAttribute("rel")).includes("noopener"),
-        "Plan modal external link is missing noopener");
+    await check((await link.getAttribute("href")).startsWith("https://www.tyuiu.ru/"), "Plan modal material link is missing its HTTPS destination");
+    await check((await link.getAttribute("rel")).includes("noopener"), "Plan modal external link is missing noopener");
     await page.screenshot({ path: outputDir + "/plan-course-modal.png", fullPage: false });
+    await page.keyboard.press("Escape");
+    await modal.waitFor({ state: "hidden" });
+    await check(await trigger.evaluate(element => document.activeElement === element), "Plan modal did not restore focus to the course trigger after Escape");
+    await check(!(await page.locator("body").evaluate(element => element.classList.contains("modal-open"))), "Plan modal left body scrolling locked after close");
+    await trigger.click();
+    await closeButton.click();
+    await modal.waitFor({ state: "hidden" });
+    await check(await trigger.evaluate(element => document.activeElement === element), "Plan modal close button did not restore focus");
+    await check(pageErrors.length === 0, "Plan modal browser errors: " + pageErrors.join(" | "));
     await context.close();
     return { label: "plan-course-modal", status: "passed" };
 }

@@ -3706,3 +3706,10 @@ body.graduate-modal-open::-webkit-scrollbar {
     outline: 3px solid #fff;
     outline-offset: 3px;
 }
+
+
+/* Keyboard focus for interactive curriculum course cards. */
+.course-item[role="button"]:focus-visible {
+    outline: 3px solid #0072CE;
+    outline-offset: 3px;
+}

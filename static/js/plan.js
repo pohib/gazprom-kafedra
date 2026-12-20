@@ -22,6 +22,7 @@ function curriculum() {
         courseDescription: '',
         coursePdfUrl: '',
         courseImage: '',
+        modalReturnFocus: null,
         semesters: [
             {
                 name: '1 семестр',
@@ -235,6 +236,7 @@ function curriculum() {
             this.selectedSemester = index;
         },
         openModal(course) {
+            this.modalReturnFocus = document.activeElement;
             this.selectedCourse = course.title;
             this.courseDescription = course.description;
             this.coursePdfUrl = course.pdfUrl;
@@ -242,10 +244,37 @@ function curriculum() {
             this.isModalOpen = true;
             document.body.classList.add('modal-open');
             document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('course-modal-close')?.focus();
         },
         closeModal() {
             document.body.classList.remove('modal-open');
             this.isModalOpen = false;
+            document.getElementById('modal')?.classList.add('hidden');
+            const returnFocus = this.modalReturnFocus;
+            this.modalReturnFocus = null;
+            if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') {
+                returnFocus.focus();
+            }
+        },
+        trapModalFocus(event) {
+            const modal = document.getElementById('modal');
+            if (!modal) return;
+            const focusable = Array.from(modal.querySelectorAll(
+                'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter(element => element.getClientRects().length > 0);
+            if (!focusable.length) {
+                event.preventDefault();
+                return;
+            }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         }
     };
 }

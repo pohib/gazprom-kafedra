@@ -53,6 +53,10 @@
             <ul class="space-y-2 animate__animated animate__fadeIn">
                 <template :key="course.title" x-for="course in semesters[selectedSemester].courses">
                     <li @click="openModal(course)"
+                        @keydown.enter.prevent="openModal(course)"
+                        @keydown.space.prevent="openModal(course)"
+                        :aria-label="'Подробнее о курсе ' + course.title"
+                        aria-haspopup="dialog" role="button" tabindex="0"
                         class="course-item cursor-pointer animate__animated animate__fadeInUp"
                         x-text="course.title"
                     ></li>
@@ -61,14 +65,17 @@
         </div>
     </div>
     <div @keydown.window.escape="closeModal()" class="fixed hidden z-10 inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50"
-        id="modal" x-show="isModalOpen"
+        id="modal" x-show="isModalOpen" role="dialog" aria-modal="true"
+        aria-labelledby="course-modal-title" :aria-hidden="isModalOpen ? 'false' : 'true'"
         x-transition>
-        <div @click.away="closeModal()"
+        <div @click.away="closeModal()" @keydown.tab="trapModalFocus($event)"
             class="bg-white p-4 overflow-y-scroll translate-y-4 sm:p-8 rounded-lg shadow-lg w-full max-w-lg mx-4 sm:w-1/2 relative ">
-            <button @click="closeModal()" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900">
-                <i class="fas fa-times text-xl sm:text-3xl"></i>
+            <button id="course-modal-close" type="button" @click="closeModal()"
+                aria-label="Закрыть окно курса"
+                class="absolute top-2 right-2 text-gray-600 hover:text-gray-900 focus-visible:outline focus-visible:outline-2">
+                <i class="fas fa-times text-xl sm:text-3xl" aria-hidden="true"></i>
             </button>
-            <h2 class="text-l sm:text-xl font-bold mb-2 sm:mb-4 underline-title" x-text="selectedCourse"></h2>
+            <h2 id="course-modal-title" class="text-l sm:text-xl font-bold mb-2 sm:mb-4 underline-title" x-text="selectedCourse"></h2>
             <img x-show="courseImage" :src="courseImage" alt="Course Image" class="mb-2 sm:mb-4 w-2/4 rounded-xl shadow-xl" />
             <p x-text="courseDescription"></p>
             <p><br></p>
@@ -76,7 +83,8 @@
                 Ознакомиться с предметом, а также перечнем материалов можно
                 <a id="course-material-link" :href="coursePdfUrl" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">здесь</a>.
             </p>
-            <button @click="closeModal()" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded">Закрыть</button>
+            <button id="course-modal-dismiss" type="button" @click="closeModal()"
+                class="mt-4 px-4 py-2 bg-blue-500 text-white rounded focus-visible:outline focus-visible:outline-2">Закрыть</button>
         </div>
     </div>
     <h1 class="header mt-16 font-semibold">Преподавательский состав</h1>
