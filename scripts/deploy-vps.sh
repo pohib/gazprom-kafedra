@@ -7,8 +7,8 @@ BRANCH="${DEPLOY_BRANCH:-main}"
 WAIT_TIMEOUT="${DEPLOY_WAIT_TIMEOUT:-300}"
 PROJECT="${COMPOSE_PROJECT_NAME:-$(basename "$ROOT")}"
 IMAGE_TAG="${PROJECT}-web:latest"
-die() { printf 'ERROR: %s\\n' "$*" >&2; exit 1; }
-log() { printf '\\n[%s] %s\\n' "$(date -u +%FT%TZ)" "$*"; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
+log() { printf '\n[%s] %s\n' "$(date -u +%FT%TZ)" "$*"; }
 
 for command in git docker python3; do command -v "$command" >/dev/null 2>&1 || die "Missing command: $command"; done
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."

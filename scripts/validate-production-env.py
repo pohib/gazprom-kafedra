@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-ASSIGNMENT = re.compile(r"^\\s*(?:export\\s+)?([A-Z][A-Z0-9_]*)\\s*=\\s*(.*?)\\s*$")
+ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$")
 
 
 def parse(path):
