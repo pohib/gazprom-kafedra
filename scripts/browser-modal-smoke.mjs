@@ -501,6 +501,16 @@ async function testMobileNavigation() {
     const menu = page.locator("#site-navigation");
     await check(await toggle.isVisible(), "mobile navigation: burger button is not visible");
     await check(!(await menu.isVisible()), "mobile navigation: menu should start closed");
+    // Opening and closing in one task must not leave a stale RAF focusing hidden content.
+    await toggle.evaluate(element => {
+        element.click();
+        element.click();
+    });
+    await page.waitForTimeout(0);
+    await check(await menu.isHidden(), "mobile navigation: rapid toggle did not leave the menu closed");
+    await check(await toggle.evaluate(element => element === document.activeElement),
+        "mobile navigation: stale open callback focused a link after rapid close");
+
     await toggle.click();
     await check(await page.locator(".burger-menu").getAttribute("aria-expanded") === "true",
         "mobile navigation: expanded state was not updated");

@@ -8,11 +8,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const mobileQuery = window.matchMedia('(max-width: 768px)');
     let isOpen = false;
+    let focusFrame = null;
 
     function setMenuOpen(open, { returnFocus = false } = {}) {
         if (!mobileQuery.matches && open) return;
 
         isOpen = open;
+        if (focusFrame !== null) {
+            cancelAnimationFrame(focusFrame);
+            focusFrame = null;
+        }
         header.classList.toggle('menu-open', open);
         document.body.classList.toggle('mobile-menu-open', open);
         burger.setAttribute('aria-expanded', String(open));
@@ -23,7 +28,12 @@ document.addEventListener('DOMContentLoaded', function () {
         backdrop.tabIndex = open ? 0 : -1;
 
         if (open) {
-            requestAnimationFrame(() => navMenu.querySelector('a')?.focus());
+            focusFrame = requestAnimationFrame(() => {
+                focusFrame = null;
+                if (isOpen && mobileQuery.matches && !navMenu.inert) {
+                    navMenu.querySelector('a[href]')?.focus();
+                }
+            });
         } else if (returnFocus) {
             burger.focus();
         }
