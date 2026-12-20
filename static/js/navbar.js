@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    burger.addEventListener('click', () => setMenuOpen(!isOpen));
+    burger.addEventListener('click', () => setMenuOpen(!isOpen, { returnFocus: isOpen }));
     backdrop.addEventListener('click', () => setMenuOpen(false));
 
     navMenu.addEventListener('click', event => {
