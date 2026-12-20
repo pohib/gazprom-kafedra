@@ -215,23 +215,26 @@
     <section class="mobile-gallery">
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="wow fadeInDown">
-                <img alt="Schema 1" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
+                <img alt="Schema 1" role="button" tabindex="0" aria-label="Открыть схему 1" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_1.png' %}">
             </div>
             <div class="wow animate__fadeInDown">
-                <img alt="Schema 2" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
+                <img alt="Schema 2" role="button" tabindex="0" aria-label="Открыть схему 2" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_2.png' %}">
             </div>
             <div class="wow animate__fadeInDown">
-                <img alt="Schema 3" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
+                <img alt="Schema 3" role="button" tabindex="0" aria-label="Открыть схему 3" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_3.png' %}">
             </div>
         </div>
     </section>
-    <div class="fixed z-10 inset-0 bg-black bg-opacity-75 flex items-center justify-center hidden" id="previewModal" data-preview-overlay>
-        <div class="relative">
-            <img class="w-3/4 md:w-full h-auto rounded-lg" id="previewImage" src="">
-            <button type="button" class="absolute sm:hidden top-2 right-2 text-white text-2xl" data-preview-close>&times;</button>
+    <div class="fixed z-10 inset-0 bg-black bg-opacity-90 flex items-center justify-center hidden"
+        id="previewModal" data-preview-overlay role="dialog" aria-modal="true"
+        aria-label="Предпросмотр изображения" aria-hidden="true" tabindex="-1">
+        <div class="preview-modal-content">
+            <img class="preview-modal-image" id="previewImage" src="" alt="">
+            <button type="button" class="preview-modal-close" data-preview-close
+                aria-label="Закрыть предпросмотр">&times;</button>
         </div>
     </div>
     <section class="container mx-auto mt-16 p-4" id="places-block">

@@ -342,16 +342,8 @@ html, body {
     padding: 20px;
 }
 @media (max-width: 768px) {
-.mobile-gallery {
+    .mobile-gallery {
         display: block;
-    }
-
-    #previewModal button {
-        display: none;
-    }
-
-    #previewModal img {
-        width: 100%;
     }
 }
 
@@ -3658,4 +3650,59 @@ body.graduate-modal-open::-webkit-scrollbar {
     .homepage-hero-title {
         overflow-wrap: anywhere;
     }
+}
+
+
+/* Accessible, viewport-bounded homepage image preview. */
+#previewModal {
+    z-index: 12000;
+    padding: 1rem;
+}
+
+#previewModal .preview-modal-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+#previewModal .preview-modal-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 0.5rem;
+}
+
+#previewModal .preview-modal-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#previewModal .preview-modal-close:hover {
+    background: rgba(15, 23, 42, 1);
+}
+
+#previewModal .preview-modal-close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
 }

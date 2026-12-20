@@ -800,6 +800,12 @@ async function testHomepageResponsiveBreakpoints() {
         await check(pageErrors.length === 0,
             "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
         if (width === 390) {
+            await page.evaluate(() => {
+                document.querySelectorAll(".wow").forEach(element => {
+                    element.classList.remove("wow");
+                    element.style.removeProperty("visibility");
+                });
+            });
             await page.screenshot({
                 path: outputDir + "/homepage-full-mobile.png",
                 fullPage: true,
@@ -818,29 +824,74 @@ async function testHomepageResponsiveBreakpoints() {
 }
 
 async function testHomepageImagePreview() {
-    const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
-    const page = await context.newPage();
-    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-    // WOW.js intentionally keeps off-screen content hidden until its animation starts.
-    // Disable only that presentation layer in this interaction test so the click is deterministic.
-    await page.evaluate(() => {
-        document.querySelectorAll(".mobile-gallery .wow").forEach(element => {
-            element.classList.remove("wow");
-            element.classList.add("animated");
+    for (const width of [390, 1440]) {
+        const context = await browserInstance.newContext({ viewport: { width, height: 844 } });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+        // WOW.js intentionally keeps off-screen content hidden until its animation starts.
+        // Disable only that presentation layer in this interaction test.
+        await page.evaluate(() => {
+            document.querySelectorAll(".mobile-gallery .wow").forEach(element => {
+                element.classList.remove("wow");
+                element.style.removeProperty("visibility");
+            });
+            document.querySelectorAll(".mobile-gallery *").forEach(element => {
+                element.style.removeProperty("visibility");
+            });
         });
-        // WOW.js may leave inline visibility:hidden on the wrapper or its descendants.
-        document.querySelectorAll(".mobile-gallery *").forEach(element => {
-            element.style.removeProperty("visibility");
-        });
-    });
-    const previewTrigger = page.locator(".mobile-gallery [data-preview-image]").first();
-    await previewTrigger.waitFor({ state: "visible" });
-    await previewTrigger.click();
-    await page.locator("#previewModal").waitFor({ state: "visible" });
-    await page.locator("#previewModal").click({ position: { x: 5, y: 5 } });
-    await page.locator("#previewModal").waitFor({ state: "hidden" });
-    await context.close();
-    return { label: "homepage-image-preview", status: "passed" };
+
+        const previewTrigger = page.locator(".mobile-gallery [data-preview-image]").first();
+        const modal = page.getByRole("dialog", { name: "Предпросмотр изображения" });
+        const closeButton = page.getByRole("button", { name: "Закрыть предпросмотр" });
+        await previewTrigger.waitFor({ state: "visible" });
+        await check(await previewTrigger.getAttribute("tabindex") === "0",
+            "homepage image preview: thumbnail is not keyboard focusable");
+        await previewTrigger.focus();
+        await page.keyboard.press("Enter");
+        await modal.waitFor({ state: "visible" });
+        await check(await modal.getAttribute("aria-hidden") === "false",
+            "homepage image preview: dialog did not expose its open state");
+        await check(await closeButton.isVisible(),
+            "homepage image preview: close button is hidden at " + width + "px");
+        await check(await closeButton.evaluate(element => document.activeElement === element),
+            "homepage image preview: focus was not moved to the close button");
+        await check(await page.locator("body").evaluate(element => element.classList.contains("no-scroll")),
+            "homepage image preview: background scrolling was not locked");
+
+        const nextImageSrc = await page.locator(".mobile-gallery [data-preview-image]").nth(1)
+            .evaluate(element => element.currentSrc || element.src);
+        await page.keyboard.press("ArrowRight");
+        await check(await page.locator("#previewImage").evaluate(element => element.src) === nextImageSrc,
+            "homepage image preview: ArrowRight did not switch the image");
+        await page.keyboard.press("Tab");
+        await check(await closeButton.evaluate(element => document.activeElement === element),
+            "homepage image preview: keyboard focus escaped the dialog");
+        if (width === 390) {
+            await page.screenshot({ path: outputDir + "/preview-modal-mobile.png" });
+        }
+        await page.keyboard.press("Escape");
+        await modal.waitFor({ state: "hidden" });
+        await check(await previewTrigger.evaluate(element => document.activeElement === element),
+            "homepage image preview: focus was not restored to the thumbnail after Escape");
+        await check(!(await page.locator("body").evaluate(element => element.classList.contains("no-scroll"))),
+            "homepage image preview: body scroll lock remained after close");
+
+        await previewTrigger.click();
+        await closeButton.click();
+        await modal.waitFor({ state: "hidden" });
+        await check(await previewTrigger.evaluate(element => document.activeElement === element),
+            "homepage image preview: close button did not restore focus");
+
+        await previewTrigger.click();
+        await page.locator("#previewModal").click({ position: { x: 5, y: 5 } });
+        await modal.waitFor({ state: "hidden" });
+        await check(pageErrors.length === 0,
+            "homepage image preview: browser errors at " + width + "px: " + pageErrors.join(" | "));
+        await context.close();
+    }
+    return { label: "homepage-image-preview", status: "passed", widths: [390, 1440] };
 }
 
 try {

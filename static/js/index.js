@@ -80,48 +80,72 @@ window.homepageCarousel = ({ items }) => ({
 });
 
     let currentImageIndex = 0;
+    let lastPreviewTrigger = null;
     const images = document.querySelectorAll('.mobile-gallery img');
+    const previewOverlay = document.getElementById('previewModal');
+    const previewImage = document.getElementById('previewImage');
+    const previewCloseButton = previewOverlay?.querySelector('[data-preview-close]');
 
     function openPreview(img) {
-        const previewImage = document.getElementById('previewImage');
-        const previewModal = document.getElementById('previewModal');
-        if (!previewImage || !previewModal || !img) return;
+        if (!previewImage || !previewOverlay || !img) return;
 
-        previewImage.src = img.src;
-        currentImageIndex = Array.from(images).indexOf(img);
-        previewModal.classList.remove('hidden');
+        lastPreviewTrigger = img;
+        currentImageIndex = Math.max(0, Array.from(images).indexOf(img));
+        previewImage.src = img.currentSrc || img.src;
+        previewImage.alt = img.alt || 'Предпросмотр изображения';
+        previewOverlay.setAttribute('aria-hidden', 'false');
+        previewOverlay.classList.remove('hidden');
         document.body.classList.add('no-scroll');
         document.addEventListener('keydown', keyHandler);
         document.getElementById('location-block')?.classList.add('hidden');
         document.getElementById('places-block')?.classList.add('hidden');
+        previewCloseButton?.focus();
     }
 
     function closePreview() {
-        document.getElementById('previewModal')?.classList.add('hidden');
+        if (!previewOverlay) return;
+        previewOverlay.classList.add('hidden');
+        previewOverlay.setAttribute('aria-hidden', 'true');
         document.removeEventListener('keydown', keyHandler);
         document.body.classList.remove('no-scroll');
         document.getElementById('location-block')?.classList.remove('hidden');
         document.getElementById('places-block')?.classList.remove('hidden');
+        lastPreviewTrigger?.focus();
+        lastPreviewTrigger = null;
     }
 
     function keyHandler(event) {
-        const previewImage = document.getElementById('previewImage');
         if (!previewImage || !images.length) return;
 
         if (event.key === 'Escape') {
+            event.preventDefault();
             closePreview();
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            previewCloseButton?.focus();
         } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             const direction = event.key === 'ArrowRight' ? 1 : -1;
             currentImageIndex = (currentImageIndex + direction + images.length) % images.length;
-            previewImage.src = images[currentImageIndex].src;
+            const nextImage = images[currentImageIndex];
+            previewImage.src = nextImage.currentSrc || nextImage.src;
+            previewImage.alt = nextImage.alt || 'Предпросмотр изображения';
         }
     }
 
-    document.querySelectorAll("[data-preview-image]").forEach(image => {
-    image.addEventListener("click", () => openPreview(image));
-});
-const previewOverlay = document.getElementById("previewModal");
-previewOverlay?.addEventListener("click", event => {
-    if (event.target === previewOverlay) closePreview();
-});
-previewOverlay?.querySelector("[data-preview-close]")?.addEventListener("click", closePreview);
+    images.forEach((image, index) => {
+        image.addEventListener('click', () => openPreview(image));
+        image.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openPreview(image);
+            }
+        });
+        image.setAttribute('role', 'button');
+        image.setAttribute('tabindex', '0');
+        image.setAttribute('aria-label', image.getAttribute('aria-label') || 'Открыть изображение ' + (index + 1));
+    });
+
+    previewOverlay?.addEventListener('click', event => {
+        if (event.target === previewOverlay) closePreview();
+    });
+    previewCloseButton?.addEventListener('click', closePreview);
