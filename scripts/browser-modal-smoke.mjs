@@ -715,6 +715,98 @@ async function testHomepageCarousel() {
     return { label: "homepage-carousel", status: "passed", slides: 7, mobileMetrics };
 }
 
+async function testHomepageResponsiveBreakpoints() {
+    const widths = [320, 390, 640, 768, 1024, 1440];
+    const results = [];
+
+    for (const width of widths) {
+        const context = await browserInstance.newContext({
+            viewport: { width, height: 900 },
+        });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(() =>
+            Boolean(document.querySelector(".hero-wrapper"))
+            && Boolean(document.querySelector("#places-block"))
+            && Boolean(document.querySelector("#location-block")),
+        );
+
+        const metrics = await page.evaluate(() => {
+            const viewportWidth = document.documentElement.clientWidth;
+            const selectors = [
+                ".hero-wrapper",
+                "#targetSection",
+                ".task-container",
+                ".mobile-gallery",
+                "#places-block",
+                "#location-block",
+            ];
+            const sections = selectors.map(selector => {
+                const element = document.querySelector(selector);
+                const rect = element.getBoundingClientRect();
+                return {
+                    selector,
+                    left: Math.round(rect.left * 10) / 10,
+                    right: Math.round(rect.right * 10) / 10,
+                    width: Math.round(rect.width * 10) / 10,
+                    height: Math.round(rect.height * 10) / 10,
+                };
+            });
+            const overflowingElements = Array.from(document.querySelectorAll("body *"))
+                .filter(element => !element.closest(".homepage-carousel-track"))
+                .map(element => {
+                    const rect = element.getBoundingClientRect();
+                    return {
+                        tag: element.tagName.toLowerCase(),
+                        id: element.id || null,
+                        className: typeof element.className === "string" ? element.className.slice(0, 100) : null,
+                        left: Math.round(rect.left * 10) / 10,
+                        right: Math.round(rect.right * 10) / 10,
+                        width: Math.round(rect.width * 10) / 10,
+                    };
+                })
+                .filter(element => element.width > 0
+                    && (element.left < -1 || element.right > viewportWidth + 1))
+                .slice(0, 20);
+
+            return {
+                viewportWidth,
+                documentScrollWidth: document.documentElement.scrollWidth,
+                bodyScrollWidth: document.body.scrollWidth,
+                pageOverflow: document.documentElement.scrollWidth > viewportWidth,
+                sections,
+                overflowingElements,
+            };
+        });
+
+        await check(!metrics.pageOverflow,
+            "homepage responsive layout: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.sections.every(section => section.width > 0
+            && section.left >= -1 && section.right <= metrics.viewportWidth + 1),
+        "homepage responsive layout: a primary section exceeds the viewport at "
+            + width + "px: " + JSON.stringify(metrics));
+        await check(pageErrors.length === 0,
+            "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
+        if (width === 390) {
+            await page.screenshot({
+                path: outputDir + "/homepage-full-mobile.png",
+                fullPage: true,
+            });
+        }
+        results.push({ width, ...metrics });
+        await context.close();
+    }
+
+    await writeFile(
+        outputDir + "/homepage-responsive-layout.json",
+        JSON.stringify(results, null, 2) + "\\n",
+        "utf8",
+    );
+    return { label: "homepage-responsive-breakpoints", status: "passed", widths, results };
+}
+
 async function testHomepageImagePreview() {
     const context = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -750,6 +842,7 @@ try {
     results.push(await testCalendarInteractions());
     results.push(await testMobileNavigation());
     results.push(await testHomepageCarousel());
+    results.push(await testHomepageResponsiveBreakpoints());
     results.push(await testHomepageImagePreview());
     results.push(await testPlanCourseModal());
     results.push(await testPlanSkillsRendering());
