@@ -74,6 +74,9 @@ jobs:
   sast:
     name: SAST (Bandit + Semgrep)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,17 +86,39 @@ jobs:
       - name: Scan Python source with Bandit
         run: bandit -r core news halloffame myproject -lll -x news/migrations
       - name: Scan Python and Django patterns with Semgrep
+        id: semgrep
+        continue-on-error: true
         run: |
           pipx run semgrep scan \
             --config p/python \
             --config p/django \
-            --error \
+            --sarif \
+            --output semgrep.sarif \
             --metrics=off \
             .
+      - name: Upload Semgrep findings to Security
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep-sast
+      - name: Archive SAST reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sast-sarif
+          path: semgrep.sarif
+          if-no-files-found: ignore
+      - name: Preserve Semgrep security gate
+        if: always() && steps.semgrep.outcome == 'failure'
+        run: exit 1
 
   sca:
     name: Dependency audit (pip-audit + Trivy)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -114,14 +139,33 @@ jobs:
           version: v0.77.0
           cache: true
       - name: Scan filesystem dependencies with Trivy
+        id: trivy
+        continue-on-error: true
         run: |
           trivy fs \
-            --scanners vuln \
+            --scanners vuln,misconfig,secret \
             --severity HIGH,CRITICAL \
             --ignore-unfixed \
-            --exit-code 1 \
+            --format sarif \
+            --output trivy.sarif \
             --skip-dirs .git \
             .
+      - name: Upload Trivy findings to Security
+        if: always() && hashFiles('trivy.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-sca
+      - name: Archive SCA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sca-sarif
+          path: trivy.sarif
+          if-no-files-found: ignore
+      - name: Preserve Trivy security gate
+        if: always() && steps.trivy.outcome == 'failure'
+        run: exit 1
 
   quality:
     name: Lint and configuration
