@@ -545,11 +545,13 @@ async function testHomepageCarousel() {
     await check(await carouselRegion.getAttribute("aria-live") === "polite",
         "homepage carousel: live region should announce manually controlled slides while paused");
     await rotationButton.evaluate(element => element.blur());
+    await page.mouse.move(5, 5);
     await page.getByRole("button", { name: "Включить автопрокрутку" }).click();
     rotationState = await timerState();
     await check(!rotationState.reasons.includes("manual"),
         "homepage carousel: rotation control did not clear the manual pause");
-    await page.getByRole("button", { name: "Включить автопрокрутку" }).evaluate(element => element.blur());
+    await rotationButton.evaluate(element => element.blur());
+    await page.mouse.move(5, 5);
     rotationState = await timerState();
     await check(rotationState.intervalId !== null && rotationState.reasons.length === 0,
         "homepage carousel: autoplay did not resume after explicit restart");
