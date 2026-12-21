@@ -208,6 +208,7 @@ volumes:
 networks:
   frontend:
     driver: bridge
+    internal: true
     ipam:
       config:
         - subnet: 172.30.0.0/24

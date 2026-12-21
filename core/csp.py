@@ -1,5 +1,3 @@
-import hashlib
-import ipaddress
 import json
 import logging
 import re
@@ -17,7 +15,6 @@ logger = logging.getLogger(__name__)
 
 MAX_CSP_REPORT_BYTES = 16 * 1024
 MAX_CSP_REPORTS_PER_MINUTE = 120
-MAX_CSP_REPORTS_PER_IP_PER_MINUTE = 30
 CSP_REPORT_ONLY_POLICY = (
     "default-src 'self'; base-uri 'self'; object-src 'none'; "
     "frame-ancestors 'self'; form-action 'self'; "
@@ -80,47 +77,16 @@ def _safe_line_number(value):
     return str(number) if 0 <= number <= 1_000_000_000 else "unknown"
 
 
-def _client_ip(request):
-    remote_addr = request.META.get("REMOTE_ADDR", "").strip()
-    try:
-        peer_ip = ipaddress.ip_address(remote_addr)
-    except ValueError:
-        return "unknown"
-
-    trusted_proxy_ips = set(getattr(settings, "TRUSTED_PROXY_IPS", ()))
-    if str(peer_ip) in trusted_proxy_ips:
-        forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        candidate = forwarded_for.split(",", 1)[0].strip()
-        if candidate:
-            try:
-                return str(ipaddress.ip_address(candidate))
-            except ValueError:
-                pass
-    return str(peer_ip)
-
-
-def _increment_rate(key):
+def _rate_limited():
+    minute = int(time.time() // 60)
+    key = f"csp-report-rate:{minute}"
     try:
         if cache.add(key, 1, timeout=120):
-            return 1
-        return cache.incr(key)
+            return False
+        return cache.incr(key) > MAX_CSP_REPORTS_PER_MINUTE
     except Exception:
-        logger.warning("CSP report rate limiter unavailable; dropping report.", exc_info=True)
-        return None
-
-
-def _rate_limited(request):
-    minute = int(time.time() // 60)
-    client_ip = _client_ip(request)
-    client_hash = hashlib.sha256(client_ip.encode("utf-8")).hexdigest()[:20]
-    global_count = _increment_rate(f"csp-report-rate:global:{minute}")
-    client_count = _increment_rate(f"csp-report-rate:client:{minute}:{client_hash}")
-    if global_count is None or client_count is None:
-        return True
-    return (
-        global_count > MAX_CSP_REPORTS_PER_MINUTE
-        or client_count > MAX_CSP_REPORTS_PER_IP_PER_MINUTE
-    )
+        logger.debug("CSP report rate limiter unavailable.", exc_info=True)
+        return False
 
 
 def _report_records(payload):
@@ -163,12 +129,12 @@ def csp_report(request):
     if len(body) > MAX_CSP_REPORT_BYTES:
         return HttpResponse(status=413)
 
-    if _rate_limited(request):
-        return HttpResponse(status=204)
-
     try:
         payload = json.loads(body)
     except (json.JSONDecodeError, UnicodeDecodeError):
+        return HttpResponse(status=204)
+
+    if _rate_limited():
         return HttpResponse(status=204)
 
     for record in _report_records(payload):

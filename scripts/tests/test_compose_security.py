@@ -24,7 +24,7 @@ class ComposeSecurityTests(unittest.TestCase):
     def test_dedicated_egress_network_is_only_attached_to_web(self):
         services = self.compose["services"]
         networks = self.compose["networks"]
-        self.assertFalse(networks["frontend"].get("internal", False))
+        self.assertTrue(networks["frontend"]["internal"])
         self.assertTrue(networks["backend"]["internal"])
         self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend", "egress"})
         self.assertEqual(services["web"]["networks"]["egress"]["gw_priority"], 1)
@@ -33,7 +33,11 @@ class ComposeSecurityTests(unittest.TestCase):
 
     def test_static_and_media_responses_have_hsts(self):
         nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
-        self.assertEqual(nginx.count("Strict-Transport-Security"), 2)
+        static_block = nginx.split("location /static/ {", 1)[1].split("location /media/ {", 1)[0]
+        media_block = nginx.split("location /media/ {", 1)[1].split("location / {", 1)[0]
+        header = 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;'
+        self.assertEqual(static_block.count(header), 1)
+        self.assertEqual(media_block.count(header), 1)
 
     def test_tls_compose_uses_https_healthcheck(self):
         tls_compose = (ROOT / "compose.tls.yaml").read_text(encoding="utf-8")

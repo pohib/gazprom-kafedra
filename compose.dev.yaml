@@ -16,3 +16,4 @@ services:
       - static_data:/app/staticfiles
       - media_data:/app/media
       - ./geoip:/app/geoip:ro
+      - ./backups:/backups:ro

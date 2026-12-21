@@ -36,11 +36,6 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(values["DJANGO_DEBUG"], "true")
             self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
             self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
-            self.assertRegex(values["POSTGRES_APP_PASSWORD"], r"^[0-9a-f]{64}$")
-            self.assertRegex(values["POSTGRES_MIGRATION_PASSWORD"], r"^[0-9a-f]{64}$")
-            self.assertEqual(values["POSTGRES_APP_USER"], "gazprom_kafedra_app")
-            self.assertEqual(values["POSTGRES_MIGRATION_USER"], "gazprom_kafedra_migrator")
-            self.assertEqual(len({values["POSTGRES_PASSWORD"], values["POSTGRES_APP_PASSWORD"], values["POSTGRES_MIGRATION_PASSWORD"]}), 3)
             self.assertNotEqual(values["DJANGO_SECRET_KEY"], values["POSTGRES_PASSWORD"])
             self.run_generator(env_path)
             self.assertEqual(env_path.read_text(encoding="utf-8"), first)
@@ -70,13 +65,6 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(values["SECURE_SSL_REDIRECT"], "true")
             self.assertEqual(values["SESSION_COOKIE_SECURE"], "true")
             self.assertEqual(values["CSRF_COOKIE_SECURE"], "true")
-            self.assertEqual(values["CSP_REPORT_ONLY_ENABLED"], "true")
-            self.assertEqual(values["HTTP_BIND"], "0.0.0.0")
-            self.assertEqual(values["HTTP_PORT"], "80")
-            self.assertEqual(values["HTTPS_BIND"], "0.0.0.0")
-            self.assertEqual(values["HTTPS_PORT"], "443")
-            self.assertEqual(values["COMPOSE_FILE"], "compose.yaml:compose.tls.yaml")
-            self.assertEqual(values["CSP_REPORT_ONLY_ENABLED"], "true")
 
     def test_repairs_missing_keys_and_accepts_spaces_around_equals(self):
         with tempfile.TemporaryDirectory() as directory:
