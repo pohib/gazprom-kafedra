@@ -1,107 +1,15 @@
-import logging
-import os
 import random
-import re
 from calendar import monthrange
-from datetime import UTC, datetime
-
-import requests
 from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
-from .models import Event, News, NewsImage, NewsSettings, is_safe_image_url
+from .models import Event, News, NewsSettings, is_safe_image_url
 
-VK_ACCESS_TOKEN = os.getenv('VK_ACCESS_TOKEN', '').strip()
-VK_GROUP_ID = os.getenv('VK_GROUP_ID', '').strip()
-VK_API_VERSION = os.getenv('VK_API_VERSION', '5.131')
-
-logger = logging.getLogger(__name__)
-
-MAX_NEWS_TITLE_LENGTH = 180
-
-
-def normalize_vk_post(post):
-    """Normalize one original VK wall post; ignore reposts and empty entries."""
-    if not isinstance(post, dict) or post.get("copy_history"):
-        return None
-
-    post_id = post.get("id")
-    body = str(post.get("text") or "").strip()
-    if not post_id or not body:
-        return None
-
-    first_line = next((line.strip() for line in body.splitlines() if line.strip()), "")
-    title = re.split(r"(?<=[.!?])\s+", first_line, maxsplit=1)[0].strip()
-    if len(title) > MAX_NEWS_TITLE_LENGTH:
-        title = title[: MAX_NEWS_TITLE_LENGTH - 1].rstrip() + "…"
-
-    try:
-        post_date = int(post["date"]) if post.get("date") is not None else None
-    except (TypeError, ValueError, OverflowError):
-        post_date = None
-
-    views = post.get("views")
-    try:
-        view_count = max(0, int(views.get("count", 0))) if isinstance(views, dict) else 0
-    except (TypeError, ValueError, OverflowError):
-        view_count = 0
-
-    images = []
-    attachments = post.get("attachments")
-    if isinstance(attachments, list):
-        for attachment in attachments:
-            if not isinstance(attachment, dict) or attachment.get("type") != "photo":
-                continue
-            photo = attachment.get("photo")
-            if not isinstance(photo, dict):
-                continue
-            raw_sizes = photo.get("sizes")
-            if not isinstance(raw_sizes, list):
-                continue
-
-            # Discard unsafe or malformed URLs before selecting the largest image.
-            # Otherwise a javascript: URL with large dimensions can win max() and
-            # cause a valid HTTPS fallback size to be lost.
-            sizes = []
-            for size in raw_sizes:
-                if not isinstance(size, dict):
-                    continue
-                image_url = size.get("url")
-                if not isinstance(image_url, str) or len(image_url) > 500:
-                    continue
-                if not is_safe_image_url(image_url):
-                    continue
-                sizes.append(size)
-
-            if not sizes:
-                continue
-
-            def image_area(size):
-                try:
-                    width = max(0, int(size.get("width") or 0))
-                    height = max(0, int(size.get("height") or 0))
-                    return width * height
-                except (TypeError, ValueError, OverflowError):
-                    return 0
-
-            largest = max(sizes, key=image_area)
-            image_url = largest["url"]
-            if image_url not in images:
-                images.append(image_url)
-
-    return {
-        "source_id": str(post_id),
-        "title": title or first_line or body,
-        "body": body,
-        "date": post_date,
-        "views": view_count,
-        "images": images,
-    }
+EVENTS_CACHE_KEY = "events_page_data_v4"
 
 
 def _build_news_card_data(post):
@@ -166,104 +74,21 @@ def _render_news_page(request, posts_extended):
 
 def _render_fallback_news(request, news_count, cache_timeout=60):
     fallback_data = _get_fallback_news(news_count)
-    cache.set("events_page_data_v3", fallback_data, cache_timeout)
+    cache.set(EVENTS_CACHE_KEY, fallback_data, cache_timeout)
     return _render_news_page(request, fallback_data)
 
 
 def events(request):
-    cached_data = cache.get("events_page_data_v3")
+    cached_data = cache.get(EVENTS_CACHE_KEY)
     if cached_data is not None:
         return _render_news_page(request, cached_data)
 
     settings = NewsSettings.objects.first()
-    news_count = max(1, settings.news_count if settings else 6)
-    if not VK_ACCESS_TOKEN or not VK_GROUP_ID:
-        return _render_fallback_news(request, news_count, cache_timeout=900)
-
-    url = "https://api.vk.com/method/wall.get"
-    params = {
-        "owner_id": f"-{VK_GROUP_ID}",
-        # Reposts are skipped, so read a full wall page to fill the public feed with originals.
-        "count": 100,
-        "access_token": VK_ACCESS_TOKEN,
-        "v": VK_API_VERSION,
-    }
-
-    try:
-        response = requests.get(url, params=params, timeout=10)
-        response.raise_for_status()
-        payload = response.json()
-        if (
-            not isinstance(payload, dict)
-            or not isinstance(payload.get("response"), dict)
-            or not isinstance(payload["response"].get("items"), list)
-            or not payload["response"]["items"]
-        ):
-            raise ValueError("VK API returned an empty or invalid wall response")
-    except (requests.RequestException, ValueError):
-        # A failed upstream request must not be repeated by every anonymous page view.
-        logger.warning("VK wall request failed; serving stored news.")
-        return _render_fallback_news(request, news_count, cache_timeout=60)
+    configured_count = settings.news_count if settings else 6
+    news_count = min(100, max(1, configured_count))
+    return _render_fallback_news(request, news_count, cache_timeout=900)
 
 
-    for raw_post in payload["response"]["items"]:
-        post = normalize_vk_post(raw_post)
-        if post is None:
-            continue
-
-        source_id = post["source_id"]
-        with transaction.atomic():
-            news_obj, _ = News.objects.get_or_create(source_id=source_id)
-
-            # Keep editor changes and intentionally hidden posts intact.
-            if not news_obj.is_published:
-                continue
-
-            if not news_obj.is_title_edited:
-                news_obj.title = post["title"]
-            if not news_obj.is_body_edited:
-                news_obj.body = post["body"]
-            if post["date"] is not None:
-                try:
-                    news_obj.date = datetime.fromtimestamp(post["date"], tz=UTC)
-                except (OverflowError, OSError, ValueError):
-                    logger.warning("VK post has an invalid publication timestamp; keeping stored date.")
-            news_obj.views = post["views"]
-            news_obj.save()
-
-            # Preserve editorial image selections; avoid rewriting unchanged lists.
-            if not news_obj.is_images_edited:
-                existing_images = list(news_obj.images.all())
-                existing_urls = [image.image_url for image in existing_images]
-                if existing_urls != post["images"]:
-                    old_positions = {
-                        image.image_url: image.crop_position
-                        for image in existing_images
-                    }
-                    news_obj.images.all().delete()
-                    NewsImage.objects.bulk_create([
-                        NewsImage(
-                            news=news_obj,
-                            image_url=image_url,
-                            crop_position=old_positions.get(image_url, "center"),
-                        )
-                        for image_url in post["images"]
-                    ])
-
-
-    # Do not delete records merely because they are outside the latest VK page.
-    # Older versions stored reposts with a composite "<wall_id>_<original_id>" ID;
-    # hide those legacy rows from the feed without destroying editorial history.
-
-    news_to_display = (
-        News.objects.filter(is_published=True)
-        .exclude(source_id__regex=r"^-?\d+_-?\d+$")
-        .prefetch_related("images")
-        .order_by("-date")[:news_count]
-    )
-    extended_posts = [_build_news_card_data(post) for post in news_to_display]
-    cache.set("events_page_data_v3", extended_posts, 60 * 15)
-    return _render_news_page(request, extended_posts)
 def events_calendar(request, year=None, month=None, day=None):
     now = timezone.now()
 
