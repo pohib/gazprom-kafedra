@@ -125,9 +125,8 @@ def validate(values):
         if values.get(key) != expected:
             raise ValueError(f"Production requires {key}={expected}")
 
-    compose_files = values.get("COMPOSE_FILE", "compose.yaml").split(":")
-    if "compose.yaml" not in compose_files or "compose.tls.yaml" not in compose_files:
-        raise ValueError("Production requires compose.yaml and compose.tls.yaml")
+    if values.get("COMPOSE_FILE") != "compose.yaml:compose.tls.yaml":
+        raise ValueError("Production requires exactly COMPOSE_FILE=compose.yaml:compose.tls.yaml")
 
     certificate = Path(values["TLS_CERTIFICATE_FILE"])
     private_key = Path(values["TLS_PRIVATE_KEY_FILE"])
