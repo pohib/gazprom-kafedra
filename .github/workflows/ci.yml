@@ -283,11 +283,13 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
+          docker compose ps
       - name: Verify Nginx throttles administrative login attempts
         run: |
           status_codes="$(for _ in $(seq 1 20); do curl --silent --show-error --output /dev/null --write-out '%{http_code}\n' http://127.0.0.1:8080/admin/login/; done)"
           printf '%s\n' "$status_codes"
-          grep -q '^429      - name: Verify the runtime database role is least-privileged
+          grep -q '^429$' <<<"$status_codes"
+      - name: Verify the runtime database role is least-privileged
         run: docker compose exec -T web python scripts/check-runtime-db-role.py
           docker compose ps
       - name: Seed browser modal fixtures
