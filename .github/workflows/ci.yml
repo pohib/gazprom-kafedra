@@ -283,9 +283,11 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
+          docker compose ps
+      - name: Verify Nginx throttles administrative login attempts
+        run: bash scripts/tests/verify-nginx-rate-limit.sh
       - name: Verify the runtime database role is least-privileged
         run: docker compose exec -T web python scripts/check-runtime-db-role.py
-          docker compose ps
       - name: Seed browser modal fixtures
         run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
       - name: Cache npm package downloads
