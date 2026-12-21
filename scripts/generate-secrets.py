@@ -108,15 +108,7 @@ def generate(mode: str, target: Path) -> None:
             else:
                 lines.append(f"{key}={value}")
 
-        compose_files = [
-            value for value in parsed.get("COMPOSE_FILE", "").split(":")
-            if value and value != "compose.dev.yaml"
-        ]
-        if "compose.yaml" not in compose_files:
-            compose_files.insert(0, "compose.yaml")
-        if "compose.tls.yaml" not in compose_files:
-            compose_files.append("compose.tls.yaml")
-        compose_value = ":".join(compose_files)
+        compose_value = "compose.yaml:compose.tls.yaml"
         if "COMPOSE_FILE" in occurrences:
             lines[occurrences["COMPOSE_FILE"][0]] = f"COMPOSE_FILE={compose_value}"
         else:
