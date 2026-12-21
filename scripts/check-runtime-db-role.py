@@ -21,12 +21,12 @@ def main():
             """
             SELECT
                 current_user,
-                role.rolsuper,
-                role.rolcreatedb,
-                role.rolcreaterole,
-                role.rolreplication,
-                role.rolbypassrls,
-                role.rolinherit,
+                r.rolsuper,
+                r.rolcreatedb,
+                r.rolcreaterole,
+                r.rolreplication,
+                r.rolbypassrls,
+                r.rolinherit,
                 has_database_privilege(current_user, current_database(), 'CONNECT'),
                 has_database_privilege(current_user, current_database(), 'CREATE'),
                 has_database_privilege(current_user, current_database(), 'TEMP'),
@@ -35,10 +35,10 @@ def main():
                 EXISTS (
                     SELECT 1
                     FROM pg_auth_members AS membership
-                    WHERE membership.member = role.oid
+                    WHERE membership.member = r.oid
                 )
-            FROM pg_roles AS role
-            WHERE role.rolname = current_user
+            FROM pg_roles AS r
+            WHERE r.rolname = current_user
             """
         )
         privileges = cursor.fetchone()
