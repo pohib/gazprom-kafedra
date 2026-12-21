@@ -34,7 +34,7 @@
     git switch main
     python3 scripts/generate-secrets.py --mode production --env-file .env
 
-Укажите реальные значения DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS и VK_ACCESS_TOKEN в .env. Разместите цепочку сертификатов и соответствующий ей закрытый ключ на VPS, затем задайте параметры:
+Укажите реальные значения DJANGO_ALLOWED_HOSTS и DJANGO_CSRF_TRUSTED_ORIGINS. VK_ACCESS_TOKEN и VK_GROUP_ID используются только отдельным контейнером синхронизации новостей. Разместите цепочку сертификатов и соответствующий ей закрытый ключ на VPS, затем задайте параметры:
 
     HTTP_BIND=0.0.0.0
     HTTP_PORT=80
