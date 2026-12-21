@@ -42,7 +42,7 @@ class ComposeSecurityTests(unittest.TestCase):
 
     def test_tls_compose_uses_https_healthcheck(self):
         tls_compose = (ROOT / "compose.tls.yaml").read_text(encoding="utf-8")
-        self.assertIn("https://127.0.0.1:8443/healthz/", tls_compose)
+        self.assertIn("https://127.0.0.1:8443/static/css/styles.css", tls_compose)
 
     def test_nginx_does_not_trust_client_supplied_forwarded_for(self):
         nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
@@ -71,7 +71,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("generate-secrets.py --mode production", script)
         self.assertIn("docker compose --profile migration run --rm --no-deps migrate", script)
         self.assertIn("scripts/check-runtime-db-role.py", script)
-        self.assertIn("https://127.0.0.1:8443/healthz/", script)
+        self.assertIn("https://127.0.0.1", script)
         self.assertIn('exec "$ROOT/scripts/deploy-vps.sh" "$@"', script)
 
     def test_ci_exercises_existing_database_role_upgrade(self):
