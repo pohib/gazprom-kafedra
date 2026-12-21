@@ -239,6 +239,8 @@ class EventsViewTests(TestCase):
         self.assertNotIn("</script><script>alert(1)", html)
         self.assertIn(r"\u003C/script\u003E", html)
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_events_page_saves_original_posts_and_skips_reposts(self, get):
         original = {
@@ -278,6 +280,8 @@ class EventsViewTests(TestCase):
         self.assertEqual(saved_news.images.get().image_url, "https://example.test/cover.jpg")
 
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_all_reposts_do_not_delete_existing_news(self, get):
         existing = News.objects.create(
@@ -304,6 +308,8 @@ class EventsViewTests(TestCase):
         self.assertTrue(News.objects.filter(pk=existing.pk).exists())
         self.assertEqual(News.objects.count(), 1)
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_posts_outside_latest_vk_page_are_preserved(self, get):
         existing = News.objects.create(
@@ -326,6 +332,8 @@ class EventsViewTests(TestCase):
         self.assertTrue(News.objects.filter(pk=existing.pk).exists())
 
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_legacy_repost_rows_are_not_shown(self, get):
         News.objects.create(
@@ -355,6 +363,8 @@ class EventsViewTests(TestCase):
         self.assertNotIn("-123456_789", displayed_ids)
 
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get", side_effect=Timeout)
     def test_vk_timeout_caches_database_fallback(self, get):
         news = News.objects.create(
@@ -374,6 +384,8 @@ class EventsViewTests(TestCase):
         )
         get.assert_called_once()
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     @patch("news.services.VK_GROUP_ID", "")
     @patch("news.services.VK_ACCESS_TOKEN", "")
@@ -392,6 +404,14 @@ class EventsViewTests(TestCase):
             news,
             [item["post"] for item in response.context["posts_extended"]],
         )
+        get.assert_not_called()
+
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
+    @patch("news.services.requests.get")
+    def test_public_news_request_never_calls_vk_api(self, get):
+        response = self.client.get(reverse("news:events"))
+        self.assertEqual(response.status_code, 200)
         get.assert_not_called()
 
     def test_event_templates_compile(self):
@@ -491,6 +511,8 @@ class NewsAdminCacheTests(TestCase):
         self.assert_events_cache_invalidated()
 
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_source_ids_with_non_legacy_underscores_are_not_hidden(self, get):
         News.objects.create(
@@ -511,6 +533,8 @@ class NewsAdminCacheTests(TestCase):
         }
         self.assertIn("manual_campaign_2026", displayed_ids)
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_editorial_images_are_not_overwritten_by_vk_sync(self, get):
         news = News.objects.create(
@@ -549,6 +573,8 @@ class NewsAdminCacheTests(TestCase):
             ["https://example.test/editorial.jpg"],
         )
 
+    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
+    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     def test_unchanged_vk_images_keep_crop_position(self, get):
         news = News.objects.create(source_id="809", title="Заголовок", body="Текст")
