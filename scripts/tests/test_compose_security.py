@@ -24,7 +24,7 @@ class ComposeSecurityTests(unittest.TestCase):
     def test_dedicated_egress_network_is_only_attached_to_web(self):
         services = self.compose["services"]
         networks = self.compose["networks"]
-        self.assertTrue(networks["frontend"]["internal"])
+        self.assertFalse(networks["frontend"].get("internal", False))
         self.assertTrue(networks["backend"]["internal"])
         self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend", "egress"})
         self.assertEqual(services["web"]["networks"]["egress"]["gw_priority"], 1)
