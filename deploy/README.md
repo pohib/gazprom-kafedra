@@ -6,7 +6,12 @@ Compose запускает PostgreSQL, Django/Gunicorn, Nginx и фоновые 
 
     cp .env.example .env
     python3 scripts/generate-secrets.py --mode dev --env-file .env
-    docker compose build\n    docker compose up -d --wait db\n    docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh\n    docker compose --profile migration run --rm --no-deps migrate\n    docker compose --profile migration run --rm --no-deps collectstatic\n    docker compose up -d --wait
+    docker compose --profile migration build web migrate collectstatic vk-sync
+    docker compose up -d --wait db
+    docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+    docker compose --profile migration run --rm --no-deps migrate
+    docker compose --profile migration run --rm --no-deps collectstatic
+    docker compose up -d --wait
 
 Откройте http://127.0.0.1:8080/. На VPS используется то же приложение и та же конфигурация Nginx; отличаются только привязки портов хоста и наличие дополнительного TLS-слушателя.
 
