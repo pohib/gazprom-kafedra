@@ -52,8 +52,6 @@ services:
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
       ADMIN_URL: ${ADMIN_URL:-admin/}
-      VK_GROUP_ID: ${VK_GROUP_ID:-}
-      VK_ACCESS_TOKEN: ${VK_ACCESS_TOKEN:-}
       VK_API_VERSION: ${VK_API_VERSION:-5.131}
       CSP_REPORT_ONLY_ENABLED: ${CSP_REPORT_ONLY_ENABLED:-false}
       SERVE_MEDIA_FILES: ${SERVE_MEDIA_FILES:-false}
@@ -66,9 +64,9 @@ services:
       DATABASE_SSL_REQUIRE: ${DATABASE_SSL_REQUIRE:-false}
       RUN_STARTUP_MIGRATIONS: "false"
       RUN_STARTUP_CACHE_SETUP: "false"
-      RUN_COLLECTSTATIC: "true"
+      RUN_COLLECTSTATIC: "false"
     volumes:
-      - static_data:/app/staticfiles
+      - static_data:/app/staticfiles:ro
       - media_data:/app/media
       - ./geoip:/app/geoip:ro
     tmpfs:
@@ -96,8 +94,6 @@ services:
     networks:
       frontend: {}
       backend: {}
-      egress:
-        gw_priority: 1
 
   privacy-cleanup:
     user: app
@@ -132,6 +128,74 @@ services:
       - ALL
     networks:
       - backend
+
+  vk-sync:
+    user: app
+    init: true
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DJANGO_SECRET_KEY: "vk-sync-worker-does-not-serve-http-requests"
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DB_CONN_MAX_AGE: "0"
+      VK_GROUP_ID: ${VK_GROUP_ID:-}
+      VK_ACCESS_TOKEN: ${VK_ACCESS_TOKEN:-}
+      VK_API_VERSION: ${VK_API_VERSION:-5.131}
+      RUN_STARTUP_MIGRATIONS: "false"
+      RUN_STARTUP_CACHE_SETUP: "false"
+      RUN_COLLECTSTATIC: "false"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "while true; do python manage.py sync_vk_news || echo 'VK sync failed; retrying in 15 minutes.' >&2; sleep 900; done"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    read_only: true
+    mem_limit: ${VK_SYNC_MEMORY_LIMIT:-256m}
+    cpus: ${VK_SYNC_CPUS:-0.5}
+    pids_limit: 64
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      backend: {}
+      egress:
+        gw_priority: 1
+
+  collectstatic:
+    profiles: ["migration"]
+    user: app
+    init: true
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DJANGO_SECRET_KEY: "static-asset-build-does-not-serve-http-requests"
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: "postgresql://unused:unused@localhost:5432/unused"
+      RUN_STARTUP_MIGRATIONS: "false"
+      RUN_STARTUP_CACHE_SETUP: "false"
+      RUN_COLLECTSTATIC: "false"
+    command: ["python", "manage.py", "collectstatic", "--noinput"]
+    volumes:
+      - static_data:/app/staticfiles
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    read_only: true
+    network_mode: none
+    mem_limit: ${COLLECTSTATIC_MEMORY_LIMIT:-384m}
+    cpus: ${COLLECTSTATIC_CPUS:-1}
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
 
   migrate:
     profiles: ["migration"]
