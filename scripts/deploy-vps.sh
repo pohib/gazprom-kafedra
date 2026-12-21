@@ -18,13 +18,20 @@ if [[ "$(printf '%s\n' "$minimum_compose_version" "$compose_version" | sort -V |
     die "Docker Compose $minimum_compose_version or newer is required (found $compose_version)."
 fi
 [[ -f .env ]] || { python3 scripts/generate-secrets.py --mode production --env-file .env; die ".env created. Set production domains and TLS certificate paths, then rerun."; }
-python3 scripts/generate-secrets.py --mode production --env-file .env
-chmod 600 .env 2>/dev/null || true
-python3 scripts/validate-production-env.py .env || die "Production environment validation failed."
 [[ "$(git branch --show-current)" == "$BRANCH" ]] || die "Checkout $BRANCH before deployment."
 [[ -z "$(git status --porcelain)" ]] || die "Working tree is not clean."
 git fetch origin "$BRANCH"
 git merge-base --is-ancestor HEAD "origin/$BRANCH" || die "Local branch diverged from origin/$BRANCH; refusing deployment."
+OLD_HEAD="$(git rev-parse HEAD)"
+log "Fast-forwarding $BRANCH"
+git pull --ff-only origin "$BRANCH"
+if [[ "$(git rev-parse HEAD)" != "$OLD_HEAD" ]]; then
+    log "Deployment scripts updated; restarting with the latest revision"
+    exec "$ROOT/scripts/deploy-vps.sh" "$@"
+fi
+python3 scripts/generate-secrets.py --mode production --env-file .env
+chmod 600 .env 2>/dev/null || true
+python3 scripts/validate-production-env.py .env || die "Production environment validation failed."
 
 umask 077
 mkdir -p backups
@@ -51,7 +58,6 @@ if docker compose ps -q web 2>/dev/null | grep -q .; then
     PREVIOUS_IMAGE="$(docker inspect --format '{{.Image}}' "$CONTAINER")"
     docker image tag "$PREVIOUS_IMAGE" "${PROJECT}-web:rollback"
 fi
-OLD_HEAD="$(git rev-parse HEAD)"
 
 rollback() {
     local status=$?
@@ -66,9 +72,6 @@ rollback() {
 }
 trap rollback ERR
 
-log "Fast-forwarding $BRANCH"
-git pull --ff-only origin "$BRANCH"
-docker compose config --quiet
 log "Provisioning restricted PostgreSQL roles"
 docker compose up -d --wait --wait-timeout "$WAIT_TIMEOUT" db
 docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
@@ -81,9 +84,9 @@ docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
 log "Verifying the Django runtime database role is not privileged"
 docker compose exec -T web python scripts/check-runtime-db-role.py
 log "Checking application and static asset endpoints through Nginx"
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/healthz/
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/static/css/styles.css
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/healthz/
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/static/css/styles.css
 trap - ERR
 docker compose ps
 log "Deployment successful: $(git rev-parse --short HEAD)"

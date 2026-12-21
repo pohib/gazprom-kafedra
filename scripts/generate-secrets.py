@@ -84,6 +84,7 @@ def generate(mode: str, target: Path) -> None:
             "SECURE_SSL_REDIRECT": "true",
             "SESSION_COOKIE_SECURE": "true",
             "CSRF_COOKIE_SECURE": "true",
+            "CSP_REPORT_ONLY_ENABLED": "true",
         }.items():
             if key not in parsed:
                 lines.append(f"{key}={value}")

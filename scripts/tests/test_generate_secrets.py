@@ -70,6 +70,7 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(values["SECURE_SSL_REDIRECT"], "true")
             self.assertEqual(values["SESSION_COOKIE_SECURE"], "true")
             self.assertEqual(values["CSRF_COOKIE_SECURE"], "true")
+            self.assertEqual(values["CSP_REPORT_ONLY_ENABLED"], "true")
 
     def test_repairs_missing_keys_and_accepts_spaces_around_equals(self):
         with tempfile.TemporaryDirectory() as directory:

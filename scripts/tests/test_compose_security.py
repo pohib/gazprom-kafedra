@@ -31,6 +31,14 @@ class ComposeSecurityTests(unittest.TestCase):
         for name in ("db", "nginx", "privacy-cleanup"):
             self.assertNotIn("egress", self.compose["services"][name]["networks"])
 
+    def test_static_and_media_responses_have_hsts(self):
+        nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
+        self.assertEqual(nginx.count("Strict-Transport-Security"), 2)
+
+    def test_tls_compose_uses_https_healthcheck(self):
+        tls_compose = (ROOT / "compose.tls.yaml").read_text(encoding="utf-8")
+        self.assertIn("https://127.0.0.1:8443/healthz/", tls_compose)
+
     def test_nginx_does_not_trust_client_supplied_forwarded_for(self):
         nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
         self.assertNotIn("set_real_ip_from", nginx)
@@ -51,6 +59,8 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("generate-secrets.py --mode production", script)
         self.assertIn("docker compose --profile migration run --rm --no-deps migrate", script)
         self.assertIn("scripts/check-runtime-db-role.py", script)
+        self.assertIn("https://127.0.0.1:8443/healthz/", script)
+        self.assertIn('exec "$ROOT/scripts/deploy-vps.sh" "$@"', script)
 
     def test_database_role_upgrade_only_transfers_application_schema_objects(self):
         script = (ROOT / "docker/postgres/10-provision-roles.sh").read_text(encoding="utf-8")
