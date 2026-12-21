@@ -94,9 +94,10 @@ services:
     cap_drop:
       - ALL
     networks:
-      - frontend
-      - backend
-      - egress
+      frontend: {}
+      backend: {}
+      egress:
+        gw_priority: 1
 
   privacy-cleanup:
     user: app
@@ -219,4 +220,3 @@ networks:
         - subnet: 172.31.0.0/24
   egress:
     driver: bridge
-    gw_priority: 1
