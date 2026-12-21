@@ -219,6 +219,26 @@ class UploadedImageValidationTests(TestCase):
         with self.assertRaises(ValidationError):
             validate_uploaded_image(upload)
 
+    def test_image_with_html_extension_is_rejected(self):
+        image = self.make_png()
+        upload = SimpleUploadedFile(
+            "payload.html",
+            image.read(),
+            content_type="text/html",
+        )
+        with self.assertRaises(ValidationError):
+            validate_uploaded_image(upload)
+
+    def test_image_with_mismatched_image_extension_is_rejected(self):
+        image = self.make_png()
+        upload = SimpleUploadedFile(
+            "payload.jpg",
+            image.read(),
+            content_type="image/jpeg",
+        )
+        with self.assertRaises(ValidationError):
+            validate_uploaded_image(upload)
+
     def test_oversized_file_is_rejected(self):
         upload = SimpleUploadedFile(
             "large.png",
