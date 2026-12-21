@@ -22,10 +22,11 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("frontend", services["web"]["networks"])
 
     def test_only_the_application_has_outbound_network_access(self):
+        services = self.compose["services"]
         networks = self.compose["networks"]
         self.assertTrue(networks["frontend"]["internal"])
         self.assertTrue(networks["backend"]["internal"])
-        self.assertEqual(set(self.compose["services"]["web"]["networks"]), {"frontend", "backend", "egress"})
+        self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend", "egress"})
         self.assertEqual(services["web"]["networks"]["egress"]["gw_priority"], 1)
         for name in ("db", "nginx", "privacy-cleanup"):
             self.assertNotIn("egress", self.compose["services"][name]["networks"])
