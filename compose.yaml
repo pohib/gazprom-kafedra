@@ -262,6 +262,8 @@ services:
     networks:
       frontend:
         ipv4_address: 172.30.0.10
+      ingress:
+        gw_priority: 1
 
 volumes:
   postgres_data:
@@ -281,5 +283,9 @@ networks:
     ipam:
       config:
         - subnet: 172.31.0.0/24
+  ingress:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
   egress:
     driver: bridge
