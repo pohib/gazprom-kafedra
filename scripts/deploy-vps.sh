@@ -14,7 +14,7 @@ for command in git docker python3; do command -v "$command" >/dev/null 2>&1 || d
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 is required."
 compose_version="$(docker compose version --short | sed 's/^v//')"
 minimum_compose_version="2.33.1"
-if [[ "$(printf '%s\\n' "$minimum_compose_version" "$compose_version" | sort -V | head -n1)" != "$minimum_compose_version" ]]; then
+if [[ "$(printf '%s\n' "$minimum_compose_version" "$compose_version" | sort -V | head -n1)" != "$minimum_compose_version" ]]; then
     die "Docker Compose $minimum_compose_version or newer is required (found $compose_version)."
 fi
 [[ -f .env ]] || { python3 scripts/generate-secrets.py --mode production --env-file .env; die ".env created. Set production domains and TLS certificate paths, then rerun."; }
