@@ -31,6 +31,12 @@ class ComposeSecurityTests(unittest.TestCase):
         for name in ("db", "nginx", "privacy-cleanup"):
             self.assertNotIn("egress", self.compose["services"][name]["networks"])
 
+    def test_nginx_does_not_trust_client_supplied_forwarded_for(self):
+        nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
+        self.assertNotIn("set_real_ip_from", nginx)
+        self.assertNotIn("real_ip_header", nginx)
+        self.assertIn("proxy_set_header X-Forwarded-For $remote_addr;", nginx)
+
     def test_application_uses_runtime_role_and_migrations_use_separate_role(self):
         services = self.compose["services"]
         web_env = services["web"]["environment"]
