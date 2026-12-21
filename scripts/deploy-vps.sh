@@ -62,6 +62,10 @@ trap rollback ERR
 
 log "Fast-forwarding $BRANCH"
 git pull --ff-only origin "$BRANCH"
+docker compose config --quiet
+log "Provisioning restricted PostgreSQL roles"
+docker compose up -d --wait --wait-timeout "$WAIT_TIMEOUT" db
+docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
 log "Building application image"
 docker compose build --pull web
 log "Starting services and waiting for health checks"

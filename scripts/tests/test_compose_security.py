@@ -27,6 +27,15 @@ class ComposeSecurityTests(unittest.TestCase):
         for name in ("db", "nginx", "privacy-cleanup"):
             self.assertNotIn("egress", self.compose["services"][name]["networks"])
 
+    def test_application_uses_runtime_role_and_migrations_use_separate_role(self):
+        services = self.compose["services"]
+        web_env = services["web"]["environment"]
+        migration_env = services["migrate"]["environment"]
+        self.assertIn("POSTGRES_APP_USER", web_env["DATABASE_URL"])
+        self.assertNotIn("POSTGRES_PASSWORD", web_env)
+        self.assertIn("POSTGRES_MIGRATION_USER", migration_env["DATABASE_URL"])
+        self.assertEqual(services["migrate"]["profiles"], ["migration"])
+
     def test_application_cannot_read_database_backups(self):
         for name in ("web", "privacy-cleanup"):
             mounts = self.compose["services"][name].get("volumes", [])

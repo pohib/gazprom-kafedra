@@ -5,8 +5,13 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
+      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:?Set POSTGRES_MIGRATION_USER in .env}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/10-provision-roles.sh:/docker-entrypoint-initdb.d/10-provision-roles.sh:ro
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
       - /var/run/postgresql:rw,noexec,nosuid,size=16m,uid=70,gid=70,mode=3775
@@ -46,13 +51,16 @@ services:
       VK_API_VERSION: ${VK_API_VERSION:-5.131}
       CSP_REPORT_ONLY_ENABLED: ${CSP_REPORT_ONLY_ENABLED:-false}
       SERVE_MEDIA_FILES: ${SERVE_MEDIA_FILES:-false}
-      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DATABASE_URL: postgresql://${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
       TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-127.0.0.1,::1,172.30.0.10}
       SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-true}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
       CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-true}
       DATABASE_SSL_REQUIRE: ${DATABASE_SSL_REQUIRE:-false}
+      RUN_STARTUP_MIGRATIONS: "false"
+      RUN_STARTUP_CACHE_SETUP: "false"
+      RUN_COLLECTSTATIC: "true"
     volumes:
       - static_data:/app/staticfiles
       - media_data:/app/media
@@ -93,8 +101,11 @@ services:
     environment:
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
       DJANGO_DEBUG: "false"
-      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DATABASE_URL: postgresql://${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
+      RUN_STARTUP_MIGRATIONS: "false"
+      RUN_STARTUP_CACHE_SETUP: "false"
+      RUN_COLLECTSTATIC: "false"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - "while true; do python manage.py anonymize_old_visits || echo 'Visit anonymization failed; retrying in one hour.' >&2; sleep 3600; done"
@@ -108,6 +119,38 @@ services:
       web:
         condition: service_healthy
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - backend
+
+  migrate:
+    profiles: ["migration"]
+    user: app
+    init: true
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_DEBUG: "false"
+      DATABASE_URL: postgresql://${POSTGRES_MIGRATION_USER:?Set POSTGRES_MIGRATION_USER in .env}:${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DB_CONN_MAX_AGE: "0"
+      RUN_STARTUP_MIGRATIONS: "false"
+      RUN_STARTUP_CACHE_SETUP: "false"
+      RUN_COLLECTSTATIC: "false"
+    command: ["/bin/sh", "-c", "python manage.py migrate --noinput && python manage.py createcachetable --database default"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    read_only: true
+    mem_limit: ${MIGRATION_MEMORY_LIMIT:-768m}
+    cpus: ${MIGRATION_CPUS:-1.5}
+    pids_limit: 128
+    depends_on:
+      db:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
     cap_drop:

@@ -66,6 +66,13 @@ def generate(mode: str, target: Path) -> None:
         if key not in parsed or not current or current == PLACEHOLDERS[key]:
             replacements[key] = generated[key]
 
+    for key, default in {
+        "POSTGRES_APP_USER": "gazprom_kafedra_app",
+        "POSTGRES_MIGRATION_USER": "gazprom_kafedra_migrator",
+    }.items():
+        if key not in parsed:
+            lines.append(f"{key}={default}")
+
     if mode == "production":
         # A production profile must not inherit insecure development cookie/debug defaults.
         for key, value in {
