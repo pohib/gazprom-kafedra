@@ -51,6 +51,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("schemaname = 'public'", script)
         self.assertIn("FROM pg_class AS c", script)
         self.assertNotIn("REASSIGN OWNED", script)
+        self.assertIn("NOBYPASSRLS", script)
 
     def test_gunicorn_control_socket_is_disabled_for_read_only_runtime(self):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")

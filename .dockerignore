@@ -13,6 +13,12 @@ env
 .ruff_cache
 staticfiles
 backups
+certs/
+media/
+*.pem
+*.key
+*.p12
+*.pfx
 logs
 *.sqlite3
 geoip/*.mmdb
