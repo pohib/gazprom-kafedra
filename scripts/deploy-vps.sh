@@ -70,6 +70,8 @@ log "Building application image"
 docker compose build --pull web
 log "Starting services and waiting for health checks"
 docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
+log "Verifying the Django runtime database role is not privileged"
+docker compose exec -T web python scripts/check-runtime-db-role.py
 log "Checking application and static asset endpoints through Nginx"
 docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/healthz/
 docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/

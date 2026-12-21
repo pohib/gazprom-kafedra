@@ -206,11 +206,11 @@ jobs:
           CSS_TOOLS_PATH: ${{ runner.temp }}/css-tools
         run: node scripts/audit-css.cjs
       - name: Lint Python modules
-        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py
+        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py scripts/check-runtime-db-role.py
       - name: Validate deployment scripts
         run: |
           bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh
-          python -m py_compile core/csp.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py
+          python -m py_compile core/csp.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/check-runtime-db-role.py scripts/compute-cdn-sri.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
           rm "$tmp_env"
@@ -285,6 +285,7 @@ jobs:
       - name: Start the full stack and smoke-test HTTP and static files
         run: |
           docker compose up -d --wait --wait-timeout 120
+          docker compose exec -T web python scripts/check-runtime-db-role.py
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css

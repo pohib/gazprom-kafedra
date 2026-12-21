@@ -16,6 +16,8 @@ class ComposeSecurityTests(unittest.TestCase):
         services = self.compose["services"]
         self.assertEqual(set(services["db"]["networks"]), {"backend"})
         self.assertEqual(set(services["nginx"]["networks"]), {"frontend"})
+        self.assertIn("CHOWN", services["db"]["cap_add"])
+        self.assertIn("SETUID", services["db"]["cap_add"])
         self.assertIn("backend", services["web"]["networks"])
         self.assertIn("frontend", services["web"]["networks"])
 
