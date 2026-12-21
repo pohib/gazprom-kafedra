@@ -6,3 +6,9 @@ services:
       - ./nginx/tls-server.conf:/etc/nginx/tls-enabled.conf:ro
       - "${TLS_CERTIFICATE_FILE:?Set TLS_CERTIFICATE_FILE in .env}:/etc/nginx/certs/fullchain.pem:ro"
       - "${TLS_PRIVATE_KEY_FILE:?Set TLS_PRIVATE_KEY_FILE in .env}:/etc/nginx/certs/privkey.pem:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/static/css/styles.css || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
