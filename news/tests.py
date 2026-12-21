@@ -3,6 +3,7 @@ from unittest.mock import Mock, patch
 
 from django.contrib import admin
 from django.core.cache import cache
+from django.core.management import call_command
 from django.core.exceptions import ValidationError
 from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
@@ -12,7 +13,8 @@ from requests.exceptions import Timeout
 
 from .admin import NewsAdmin, NewsSettingsAdmin
 from .models import Event, News, NewsImage, NewsSettings, is_safe_image_url
-from .views import MAX_NEWS_TITLE_LENGTH, _get_fallback_news, normalize_vk_post
+from .services import MAX_NEWS_BODY_LENGTH, MAX_NEWS_TITLE_LENGTH, normalize_vk_post
+from .views import _get_fallback_news
 
 
 class NormalizeVkPostTests(SimpleTestCase):
@@ -76,6 +78,15 @@ class NormalizeVkPostTests(SimpleTestCase):
         normalized = normalize_vk_post({"id": 12, "text": body, "date": 1})
         self.assertLessEqual(len(normalized["title"]), MAX_NEWS_TITLE_LENGTH)
         self.assertEqual(normalized["body"], body)
+
+    def test_upstream_body_and_view_count_are_bounded(self):
+        normalized = normalize_vk_post({
+            "id": 18,
+            "text": "x" * (MAX_NEWS_BODY_LENGTH + 100),
+            "views": {"count": 10**30},
+        })
+        self.assertEqual(len(normalized["body"]), MAX_NEWS_BODY_LENGTH)
+        self.assertLessEqual(normalized["views"], 2_147_483_647)
 
     def test_title_uses_first_sentence(self):
         normalized = normalize_vk_post({
@@ -196,8 +207,8 @@ class EventsViewTests(TestCase):
         self.assertEqual(cards["invalid-images"]["logo_choice"], "blue")
         choice.assert_called_once()
 
-    @patch("news.views.VK_ACCESS_TOKEN", "")
-    @patch("news.views.VK_GROUP_ID", "")
+    @patch("news.services.VK_ACCESS_TOKEN", "")
+    @patch("news.services.VK_GROUP_ID", "")
     def test_events_page_serializes_safe_modal_data_with_json_script(self):
         news = News.objects.create(
             source_id="modal-json-test",
@@ -214,6 +225,7 @@ class EventsViewTests(TestCase):
             image_url="javascript:alert(1)",
         )
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
@@ -227,7 +239,7 @@ class EventsViewTests(TestCase):
         self.assertNotIn("</script><script>alert(1)", html)
         self.assertIn(r"\u003C/script\u003E", html)
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_events_page_saves_original_posts_and_skips_reposts(self, get):
         original = {
             "id": 101,
@@ -252,6 +264,7 @@ class EventsViewTests(TestCase):
         api_response.json.return_value = {"response": {"items": [original, repost]}}
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
@@ -265,7 +278,7 @@ class EventsViewTests(TestCase):
         self.assertEqual(saved_news.images.get().image_url, "https://example.test/cover.jpg")
 
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_all_reposts_do_not_delete_existing_news(self, get):
         existing = News.objects.create(
             source_id="existing-101",
@@ -284,13 +297,14 @@ class EventsViewTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(News.objects.filter(pk=existing.pk).exists())
         self.assertEqual(News.objects.count(), 1)
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_posts_outside_latest_vk_page_are_preserved(self, get):
         existing = News.objects.create(
             source_id="older-303",
@@ -305,13 +319,14 @@ class EventsViewTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(News.objects.filter(pk=existing.pk).exists())
 
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_legacy_repost_rows_are_not_shown(self, get):
         News.objects.create(
             source_id="-123456_789",
@@ -329,6 +344,7 @@ class EventsViewTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
@@ -339,7 +355,7 @@ class EventsViewTests(TestCase):
         self.assertNotIn("-123456_789", displayed_ids)
 
 
-    @patch("news.views.requests.get", side_effect=Timeout)
+    @patch("news.services.requests.get", side_effect=Timeout)
     def test_vk_timeout_caches_database_fallback(self, get):
         news = News.objects.create(
             source_id="timeout-fallback",
@@ -347,19 +363,20 @@ class EventsViewTests(TestCase):
             body="Доступна при сбое VK",
         )
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsNotNone(cache.get("events_page_data_v3"))
+        self.assertIsNotNone(cache.get("events_page_data_v4"))
         self.assertIn(
             news,
             [item["post"] for item in response.context["posts_extended"]],
         )
         get.assert_called_once()
 
-    @patch("news.views.requests.get")
-    @patch("news.views.VK_GROUP_ID", "")
-    @patch("news.views.VK_ACCESS_TOKEN", "")
+    @patch("news.services.requests.get")
+    @patch("news.services.VK_GROUP_ID", "")
+    @patch("news.services.VK_ACCESS_TOKEN", "")
     def test_missing_vk_credentials_uses_database_without_network_request(self, get):
         news = News.objects.create(
             source_id="manual-credential-fallback",
@@ -367,6 +384,7 @@ class EventsViewTests(TestCase):
             body="Текст из базы",
         )
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
 
         self.assertEqual(response.status_code, 200)
@@ -448,23 +466,23 @@ class NewsAdminCacheTests(TestCase):
         self.form = Mock()
 
     def assert_events_cache_invalidated(self):
-        self.assertIsNone(cache.get('events_page_data_v3'))
+        self.assertIsNone(cache.get('events_page_data_v4'))
 
     def test_saving_news_invalidates_events_cache(self):
-        cache.set('events_page_data_v3', ['stale'])
+        cache.set('events_page_data_v4', ['stale'])
         news = News.objects.create(source_id='admin-1', title='До', body='Текст')
         news.title = 'После'
         NewsAdmin(News, admin.site).save_model(self.request, news, self.form, True)
         self.assert_events_cache_invalidated()
 
     def test_saving_news_images_invalidates_events_cache(self):
-        cache.set('events_page_data_v3', ['stale'])
+        cache.set('events_page_data_v4', ['stale'])
         News.objects.create(source_id='admin-2', title='Новость', body='Текст')
         NewsAdmin(News, admin.site).save_related(self.request, self.form, [], True)
         self.assert_events_cache_invalidated()
 
     def test_saving_news_settings_invalidates_events_cache(self):
-        cache.set('events_page_data_v3', ['stale'])
+        cache.set('events_page_data_v4', ['stale'])
         settings = NewsSettings.objects.create(news_count=6)
         settings.news_count = 8
         NewsSettingsAdmin(NewsSettings, admin.site).save_model(
@@ -473,7 +491,7 @@ class NewsAdminCacheTests(TestCase):
         self.assert_events_cache_invalidated()
 
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_source_ids_with_non_legacy_underscores_are_not_hidden(self, get):
         News.objects.create(
             source_id="manual_campaign_2026",
@@ -486,13 +504,14 @@ class NewsAdminCacheTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         response = self.client.get(reverse("news:events"))
         displayed_ids = {
             item["post"].source_id for item in response.context["posts_extended"]
         }
         self.assertIn("manual_campaign_2026", displayed_ids)
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_editorial_images_are_not_overwritten_by_vk_sync(self, get):
         news = News.objects.create(
             source_id="808",
@@ -522,6 +541,7 @@ class NewsAdminCacheTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         self.client.get(reverse("news:events"))
 
         self.assertEqual(
@@ -529,7 +549,7 @@ class NewsAdminCacheTests(TestCase):
             ["https://example.test/editorial.jpg"],
         )
 
-    @patch("news.views.requests.get")
+    @patch("news.services.requests.get")
     def test_unchanged_vk_images_keep_crop_position(self, get):
         news = News.objects.create(source_id="809", title="Заголовок", body="Текст")
         NewsImage.objects.create(
@@ -554,6 +574,7 @@ class NewsAdminCacheTests(TestCase):
         }
         get.return_value = api_response
 
+        call_command("sync_vk_news")
         self.client.get(reverse("news:events"))
 
         self.assertEqual(news.images.get().crop_position, "bottom")
