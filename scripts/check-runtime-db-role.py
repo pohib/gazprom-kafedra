@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail deployment if the Django runtime database role has elevated privileges."""
 import os
 import sys
