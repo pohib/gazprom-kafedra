@@ -96,7 +96,9 @@ def validate(values):
         try:
             parsed = urlsplit(origin)
             hostname = parsed.hostname or ""
-            parsed.port
+            port = parsed.port
+            if port is not None and not 1 <= port <= 65535:
+                raise ValueError("DJANGO_CSRF_TRUSTED_ORIGINS contains an invalid port")
         except ValueError as error:
             raise ValueError("DJANGO_CSRF_TRUSTED_ORIGINS contains an invalid origin") from error
         if (
