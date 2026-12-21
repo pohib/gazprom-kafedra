@@ -12,6 +12,16 @@ class ComposeSecurityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
 
+    def test_admin_login_is_rate_limited_by_the_real_client_ip(self):
+        nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
+        self.assertIn(
+            "limit_req_zone $binary_remote_addr zone=admin_login:10m rate=10r/m;",
+            nginx,
+        )
+        self.assertIn("location ~ ^/[^/]+/login/?$", nginx)
+        self.assertIn("limit_req zone=admin_login burst=5 nodelay;", nginx)
+        self.assertIn("proxy_set_header X-Forwarded-For $remote_addr;", nginx)
+
     def test_database_is_not_attached_to_the_proxy_network(self):
         services = self.compose["services"]
         self.assertEqual(set(services["db"]["networks"]), {"backend"})
