@@ -384,8 +384,6 @@ class EventsViewTests(TestCase):
         )
         get.assert_called_once()
 
-    @patch("news.services.VK_ACCESS_TOKEN", "test-token")
-    @patch("news.services.VK_GROUP_ID", "1")
     @patch("news.services.requests.get")
     @patch("news.services.VK_GROUP_ID", "")
     @patch("news.services.VK_ACCESS_TOKEN", "")
