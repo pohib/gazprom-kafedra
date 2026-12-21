@@ -93,6 +93,13 @@ class ComposeSecurityTests(unittest.TestCase):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("--no-control-socket", dockerfile)
 
+    def test_runtime_database_preflight_checks_privilege_boundaries(self):
+        script = (ROOT / "scripts/check-runtime-db-role.py").read_text(encoding="utf-8")
+        self.assertIn("rolsuper", script)
+        self.assertIn("rolbypassrls", script)
+        self.assertIn("has_database_privilege", script)
+        self.assertIn("CREATE TABLE public.", script)
+
     def test_application_cannot_read_database_backups(self):
         for name in ("web", "privacy-cleanup", "vk-sync"):
             mounts = self.compose["services"][name].get("volumes", [])
