@@ -1,0 +1,51 @@
+import unittest
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class ComposeSecurityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
+
+    def test_database_is_not_attached_to_the_proxy_network(self):
+        services = self.compose["services"]
+        self.assertEqual(set(services["db"]["networks"]), {"backend"})
+        self.assertEqual(set(services["nginx"]["networks"]), {"frontend"})
+        self.assertIn("backend", services["web"]["networks"])
+        self.assertIn("frontend", services["web"]["networks"])
+
+    def test_only_the_application_has_outbound_network_access(self):
+        networks = self.compose["networks"]
+        self.assertTrue(networks["frontend"]["internal"])
+        self.assertTrue(networks["backend"]["internal"])
+        self.assertEqual(set(self.compose["services"]["web"]["networks"]), {"frontend", "backend", "egress"})
+        for name in ("db", "nginx", "privacy-cleanup"):
+            self.assertNotIn("egress", self.compose["services"][name]["networks"])
+
+    def test_application_cannot_read_database_backups(self):
+        for name in ("web", "privacy-cleanup"):
+            mounts = self.compose["services"][name].get("volumes", [])
+            self.assertFalse(any("/backups" in str(mount) for mount in mounts))
+
+    def test_runtime_services_use_read_only_root_filesystems(self):
+        for name in ("db", "web", "privacy-cleanup", "nginx"):
+            with self.subTest(service=name):
+                self.assertIs(self.compose["services"][name].get("read_only"), True)
+                self.assertIn("no-new-privileges:true", self.compose["services"][name]["security_opt"])
+                self.assertIn("ALL", self.compose["services"][name]["cap_drop"])
+
+    def test_writable_application_paths_are_explicit_volumes(self):
+        mounts = self.compose["services"]["web"]["volumes"]
+        self.assertIn("static_data:/app/staticfiles", mounts)
+        self.assertIn("media_data:/app/media", mounts)
+        self.assertIn("./geoip:/app/geoip:ro", mounts)
+        self.assertTrue(self.compose["services"]["web"].get("tmpfs"))
+
+
+if __name__ == "__main__":
+    unittest.main()
