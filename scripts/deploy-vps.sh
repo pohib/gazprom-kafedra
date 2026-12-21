@@ -61,15 +61,28 @@ rollback() {
 trap rollback ERR
 
 log "Fast-forwarding $BRANCH"
+OLD_HEAD="$(git rev-parse HEAD)"
 git pull --ff-only origin "$BRANCH"
-log "Building application image"
-docker compose build --pull web
+if [[ "$(git rev-parse HEAD)" != "$OLD_HEAD" ]]; then
+    log "Deployment scripts updated; restarting with the latest revision"
+    exec "$ROOT/scripts/deploy-vps.sh" "$@"
+fi
+log "Provisioning restricted PostgreSQL roles"
+docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+log "Building application, migration, sync, and static-asset images"
+docker compose build --pull web migrate collectstatic vk-sync
+log "Applying database migrations with the isolated migration role"
+docker compose --profile migration run --rm --no-deps migrate
+log "Collecting static assets in an isolated one-off container"
+docker compose --profile migration run --rm --no-deps collectstatic
 log "Starting services and waiting for health checks"
 docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
+log "Verifying the Django runtime database role is not privileged"
+docker compose exec -T web python scripts/check-runtime-db-role.py
 log "Checking application and static asset endpoints through Nginx"
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/healthz/
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/
-docker compose exec -T nginx wget -q -O /dev/null http://127.0.0.1:8080/static/css/styles.css
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/healthz/
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/
+docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/static/css/styles.css
 trap - ERR
 docker compose ps
 log "Deployment successful: $(git rev-parse --short HEAD)"
