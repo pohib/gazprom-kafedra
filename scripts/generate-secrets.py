@@ -13,6 +13,8 @@ TEMPLATE = ROOT / ".env.example"
 PLACEHOLDERS = {
     "DJANGO_SECRET_KEY": "replace-with-a-unique-random-secret-at-least-50-characters",
     "POSTGRES_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_APP_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_MIGRATION_PASSWORD": "replace-with-a-long-random-hex-password",
 }
 ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$")
 
@@ -28,6 +30,8 @@ def _generated_values() -> dict[str, str]:
     return {
         "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
         "POSTGRES_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_APP_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_MIGRATION_PASSWORD": secrets.token_hex(32),
     }
 
 

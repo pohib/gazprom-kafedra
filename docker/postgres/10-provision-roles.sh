@@ -20,11 +20,21 @@ SELECT format('ALTER ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NORE
 
 SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'migration_user', :'migration_password')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'migration_user') \gexec
-SELECT format('ALTER ROLE %I WITH LOGIN PASSWORD %L', :'migration_user', :'migration_password') \gexec
+SELECT format('ALTER ROLE %I WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD %L', :'migration_user', :'migration_password') \gexec
 
 SELECT format('REVOKE CONNECT, TEMP ON DATABASE %I FROM PUBLIC', current_database()) \gexec
 SELECT 'REVOKE CREATE ON SCHEMA public FROM PUBLIC' \gexec
-SELECT format('REASSIGN OWNED BY %I TO %I', :'bootstrap_user', :'migration_user') \gexec
+SELECT format('ALTER TABLE %I.%I OWNER TO %I', schemaname, tablename, :'migration_user')
+FROM pg_tables
+WHERE schemaname = 'public' AND tableowner = :'bootstrap_user' \gexec
+SELECT format('ALTER SEQUENCE %I.%I OWNER TO %I', n.nspname, c.relname, :'migration_user')
+FROM pg_class AS c
+JOIN pg_namespace AS n ON n.oid = c.relnamespace
+JOIN pg_roles AS r ON r.oid = c.relowner
+WHERE n.nspname = 'public' AND c.relkind = 'S' AND r.rolname = :'bootstrap_user' \gexec
+SELECT format('ALTER VIEW %I.%I OWNER TO %I', schemaname, viewname, :'migration_user')
+FROM pg_views
+WHERE schemaname = 'public' AND viewowner = :'bootstrap_user' \gexec
 SELECT format('ALTER DATABASE %I OWNER TO %I', current_database(), :'migration_user') \gexec
 SELECT format('ALTER SCHEMA public OWNER TO %I', :'migration_user') \gexec
 
