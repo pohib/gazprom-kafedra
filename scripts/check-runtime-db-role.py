@@ -8,11 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myproject.settings")
 
 import django
-
-django.setup()
-
 from django.conf import settings
 from django.db import DatabaseError, connection
+
+django.setup()
 
 
 def main():
