@@ -36,6 +36,9 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(values["DJANGO_DEBUG"], "true")
             self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
             self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertRegex(values["POSTGRES_APP_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertRegex(values["POSTGRES_MIGRATION_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertEqual(len({values["POSTGRES_PASSWORD"], values["POSTGRES_APP_PASSWORD"], values["POSTGRES_MIGRATION_PASSWORD"]}), 3)
             self.assertNotEqual(values["DJANGO_SECRET_KEY"], values["POSTGRES_PASSWORD"])
             self.run_generator(env_path)
             self.assertEqual(env_path.read_text(encoding="utf-8"), first)
@@ -65,6 +68,12 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(values["SECURE_SSL_REDIRECT"], "true")
             self.assertEqual(values["SESSION_COOKIE_SECURE"], "true")
             self.assertEqual(values["CSRF_COOKIE_SECURE"], "true")
+            self.assertEqual(values["CSP_REPORT_ONLY_ENABLED"], "true")
+            self.assertEqual(values["HTTP_BIND"], "0.0.0.0")
+            self.assertEqual(values["HTTP_PORT"], "80")
+            self.assertEqual(values["HTTPS_BIND"], "0.0.0.0")
+            self.assertEqual(values["HTTPS_PORT"], "443")
+            self.assertIn("compose.tls.yaml", values["COMPOSE_FILE"])
 
     def test_repairs_missing_keys_and_accepts_spaces_around_equals(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -78,6 +87,8 @@ class GenerateSecretsTests(unittest.TestCase):
             values = self.values(env_path)
             self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
             self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertRegex(values["POSTGRES_APP_PASSWORD"], r"^[0-9a-f]{64}$")
+            self.assertRegex(values["POSTGRES_MIGRATION_PASSWORD"], r"^[0-9a-f]{64}$")
             self.assertEqual(values["POSTGRES_DB"], "my_database")
 
     def test_rejects_duplicate_secret_keys(self):
