@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Verify the Django runtime database role cannot perform schema or role administration."""
 import os
+import sys
+from pathlib import Path
 
 import django
 from django.db import DatabaseError, connection
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myproject.settings")
 django.setup()
 

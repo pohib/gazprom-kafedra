@@ -29,7 +29,7 @@
 
 ## Первое развёртывание на VPS
 
-Установите Docker Engine, Compose v2, Git, Python 3 и OpenSSL. Клонируйте репозиторий и переключитесь на ветку main:
+Установите Docker Engine, Docker Compose v2.33.1 или новее, Git, Python 3 и OpenSSL. Версия Compose нужна для выбора корректного default gateway у отдельной сети исходящего трафика. Клонируйте репозиторий и переключитесь на ветку main:
 
     git clone https://github.com/pohib/gazprom-kafedra.git
     cd gazprom-kafedra
