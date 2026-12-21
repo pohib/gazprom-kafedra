@@ -4,7 +4,7 @@ from django.utils.html import format_html
 
 from .models import Event, News, NewsImage, NewsSettings
 
-EVENTS_PAGE_CACHE_KEY = 'events_page_data_v3'
+EVENTS_PAGE_CACHE_KEY = 'events_page_data_v4'
 
 
 def invalidate_events_page_cache():
