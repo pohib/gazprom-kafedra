@@ -291,7 +291,6 @@ jobs:
           grep -q '^429$' <<<"$status_codes"
       - name: Verify the runtime database role is least-privileged
         run: docker compose exec -T web python scripts/check-runtime-db-role.py
-          docker compose ps
       - name: Seed browser modal fixtures
         run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
       - name: Cache npm package downloads
