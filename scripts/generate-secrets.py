@@ -13,6 +13,8 @@ TEMPLATE = ROOT / ".env.example"
 PLACEHOLDERS = {
     "DJANGO_SECRET_KEY": "replace-with-a-unique-random-secret-at-least-50-characters",
     "POSTGRES_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_APP_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_MIGRATION_PASSWORD": "replace-with-a-long-random-hex-password",
 }
 ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$")
 
@@ -28,6 +30,8 @@ def _generated_values() -> dict[str, str]:
     return {
         "DJANGO_SECRET_KEY": secrets.token_urlsafe(64),
         "POSTGRES_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_APP_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_MIGRATION_PASSWORD": secrets.token_hex(32),
     }
 
 
@@ -59,6 +63,16 @@ def generate(mode: str, target: Path) -> None:
         if len(occurrences.get(key, [])) > 1:
             raise SystemExit(f"Duplicate {key} entries in {target}; keep exactly one.")
 
+    for key, default in {
+        "POSTGRES_APP_USER": "gazprom_kafedra_app",
+        "POSTGRES_MIGRATION_USER": "gazprom_kafedra_migrator",
+    }.items():
+        if not parsed.get(key):
+            if key in occurrences:
+                lines[occurrences[key][0]] = f"{key}={default}"
+            else:
+                lines.append(f"{key}={default}")
+
     generated = _generated_values()
     replacements: dict[str, str] = {}
     for key in required:
@@ -73,6 +87,7 @@ def generate(mode: str, target: Path) -> None:
             "SECURE_SSL_REDIRECT": "true",
             "SESSION_COOKIE_SECURE": "true",
             "CSRF_COOKIE_SECURE": "true",
+            "CSP_REPORT_ONLY_ENABLED": "true",
         }.items():
             if key not in parsed:
                 lines.append(f"{key}={value}")
@@ -80,6 +95,32 @@ def generate(mode: str, target: Path) -> None:
                 index = occurrences[key][0]
                 lines[index] = f"{key}={value}"
                 parsed[key] = value
+
+        production_ports = {
+            "HTTP_BIND": "0.0.0.0",
+            "HTTP_PORT": "80",
+            "HTTPS_BIND": "0.0.0.0",
+            "HTTPS_PORT": "443",
+        }
+        for key, value in production_ports.items():
+            if key in occurrences:
+                lines[occurrences[key][0]] = f"{key}={value}"
+            else:
+                lines.append(f"{key}={value}")
+
+        compose_files = [
+            value for value in parsed.get("COMPOSE_FILE", "").split(":")
+            if value and value != "compose.dev.yaml"
+        ]
+        if "compose.yaml" not in compose_files:
+            compose_files.insert(0, "compose.yaml")
+        if "compose.tls.yaml" not in compose_files:
+            compose_files.append("compose.tls.yaml")
+        compose_value = ":".join(compose_files)
+        if "COMPOSE_FILE" in occurrences:
+            lines[occurrences["COMPOSE_FILE"][0]] = f"COMPOSE_FILE={compose_value}"
+        else:
+            lines.append(f"COMPOSE_FILE={compose_value}")
 
         admin_value = parsed.get("ADMIN_URL", "").strip("/")
         if not admin_value or admin_value == "admin":
