@@ -262,6 +262,9 @@ jobs:
           test "$image_user" = "app"
           runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
           test "$runtime_uid" != "0"
+      - name: Verify the runtime image excludes host-only tools and test suites
+        run: |
+          docker run --rm --entrypoint sh gazprom-kafedra-web:latest -c 'test -f /app/scripts/check-runtime-db-role.py && test ! -f /app/scripts/deploy-vps.sh && test ! -f /app/scripts/tests/verify-postgres-role-upgrade.sh && test ! -f /app/docker/postgres/10-provision-roles.sh && test ! -f /app/news/tests.py && test ! -f /app/compose.yaml'
       - name: Validate Nginx HTTP and TLS configurations
         run: |
           docker run --rm \
