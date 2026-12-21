@@ -45,9 +45,6 @@ jobs:
       CSRF_COOKIE_SECURE: "false"
       SECURE_SSL_REDIRECT: "false"
       DATABASE_URL: postgresql://gazprom_kafedra:ci-postgres-password@127.0.0.1:5432/gazprom_kafedra
-      VK_ACCESS_TOKEN: ci-placeholder
-      VK_GROUP_ID: "1"
-      VK_API_VERSION: "5.131"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -206,11 +203,11 @@ jobs:
           CSS_TOOLS_PATH: ${{ runner.temp }}/css-tools
         run: node scripts/audit-css.cjs
       - name: Lint Python modules
-        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py
+        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/services.py news/management/commands/sync_vk_news.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py
       - name: Validate deployment scripts
         run: |
           bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh
-          python -m py_compile core/csp.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py
+          python -m py_compile core/csp.py news/services.py news/management/commands/sync_vk_news.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
           rm "$tmp_env"
@@ -256,7 +253,7 @@ jobs:
           COMPOSE_FILE=compose.yaml:compose.tls.yaml \
           docker compose --env-file .env -f compose.yaml -f compose.tls.yaml config --quiet
       - name: Build Django image
-        run: docker compose build web
+        run: docker compose build web migrate collectstatic vk-sync
       - name: Verify the image defaults to a non-root user
         run: |
           image_id="gazprom-kafedra-web:latest"
@@ -275,6 +272,9 @@ jobs:
             nginxinc/nginx-unprivileged:1.28-alpine nginx -t
       - name: Start the full stack and smoke-test HTTP and static files
         run: |
+          docker compose up -d --wait --wait-timeout 120 db
+          docker compose --profile migration run --rm --no-deps migrate
+          docker compose --profile migration run --rm --no-deps collectstatic
           docker compose up -d --wait --wait-timeout 120
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
