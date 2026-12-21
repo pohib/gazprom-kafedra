@@ -86,9 +86,28 @@ docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
 log "Verifying the Django runtime database role is not privileged"
 docker compose exec -T web python scripts/check-runtime-db-role.py
 log "Checking application and static asset endpoints through Nginx"
-docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/healthz/
-docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/
-docker compose exec -T nginx wget --no-check-certificate -q -O /dev/null https://127.0.0.1:8443/static/css/styles.css
+python3 - <<'PY'
+import runpy
+import ssl
+import urllib.request
+from pathlib import Path
+
+values = runpy.run_path("scripts/validate-production-env.py")["parse"](Path(".env"))
+host = values["DJANGO_ALLOWED_HOSTS"].split(",")[0].strip().lstrip(".")
+context = ssl._create_unverified_context()
+opener = urllib.request.build_opener(
+    urllib.request.ProxyHandler({}),
+    urllib.request.HTTPSHandler(context=context),
+)
+for path in ("/healthz/", "/", "/static/css/styles.css"):
+    request = urllib.request.Request(
+        f"https://127.0.0.1:{values['HTTPS_PORT']}{path}",
+        headers={"Host": host},
+    )
+    with opener.open(request, timeout=15) as response:
+        if response.status >= 400:
+            raise SystemExit(f"Smoke test failed for {path}: HTTP {response.status}")
+PY
 trap - ERR
 docker compose ps
 log "Deployment successful: $(git rev-parse --short HEAD)"
