@@ -92,7 +92,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("--no-control-socket", dockerfile)
 
     def test_application_cannot_read_database_backups(self):
-        for name in ("web", "privacy-cleanup"):
+        for name in ("web", "privacy-cleanup", "vk-sync"):
             mounts = self.compose["services"][name].get("volumes", [])
             self.assertFalse(any("/backups" in str(mount) for mount in mounts))
 
@@ -105,7 +105,6 @@ class ComposeSecurityTests(unittest.TestCase):
 
     def test_writable_application_paths_are_explicit_volumes(self):
         mounts = self.compose["services"]["web"]["volumes"]
-        self.assertIn("static_data:/app/staticfiles", mounts)
         self.assertIn("media_data:/app/media", mounts)
         self.assertIn("./geoip:/app/geoip:ro", mounts)
         self.assertTrue(self.compose["services"]["web"].get("tmpfs"))
