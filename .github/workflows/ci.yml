@@ -239,6 +239,9 @@ jobs:
           cp .env.example .env.dev
           python scripts/generate-secrets.py --mode dev --env-file .env
           python scripts/generate-secrets.py --mode dev --env-file .env.dev
+          for env_file in .env .env.dev; do
+            sed -i 's|^DJANGO_CSRF_TRUSTED_ORIGINS=.*$|DJANGO_CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8080|' "$env_file"
+          done
           sed -i 's/^CSP_REPORT_ONLY_ENABLED=false$/CSP_REPORT_ONLY_ENABLED=true/' .env
           grep -q CSP_REPORT_ONLY_ENABLED=true .env
       - name: Validate production Compose configuration
