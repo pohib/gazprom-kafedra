@@ -21,6 +21,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("location ~ ^/[^/]+/login/?$", nginx)
         self.assertIn("limit_req zone=admin_login burst=5 nodelay;", nginx)
         self.assertIn("proxy_set_header X-Forwarded-For $remote_addr;", nginx)
+        self.assertTrue((ROOT / "scripts/tests/verify-nginx-rate-limit.sh").is_file())
 
     def test_database_is_not_attached_to_the_proxy_network(self):
         services = self.compose["services"]
