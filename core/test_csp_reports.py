@@ -11,6 +11,7 @@ class CspReportRateLimitTests(SimpleTestCase):
     def setUp(self):
         self.factory = RequestFactory()
         self.cache = LocMemCache("csp-rate-limit-tests", {})
+        self.cache.clear()
 
     @override_settings(TRUSTED_PROXY_IPS=("172.30.0.10",))
     def test_uses_forwarded_ip_only_from_trusted_nginx_peer(self):
@@ -53,7 +54,14 @@ class CspReportRateLimitTests(SimpleTestCase):
     def test_fails_closed_when_rate_limit_cache_is_unavailable(self):
         request = self.factory.post("/csp-report/")
         request.META["REMOTE_ADDR"] = "172.30.0.10"
-        with patch("core.csp.cache.add", side_effect=RuntimeError("cache unavailable")):
+        class UnavailableCache:
+            def add(self, *args, **kwargs):
+                raise RuntimeError("cache unavailable")
+
+            def incr(self, *args, **kwargs):
+                raise RuntimeError("cache unavailable")
+
+        with patch("core.csp.cache", UnavailableCache()):
             self.assertTrue(_rate_limited(request))
 
 
