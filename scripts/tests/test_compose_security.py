@@ -21,7 +21,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("backend", services["web"]["networks"])
         self.assertIn("frontend", services["web"]["networks"])
 
-    def test_only_the_application_has_outbound_network_access(self):
+    def test_dedicated_egress_network_is_only_attached_to_web(self):
         services = self.compose["services"]
         networks = self.compose["networks"]
         self.assertTrue(networks["frontend"]["internal"])
