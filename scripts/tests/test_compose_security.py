@@ -62,6 +62,11 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("https://127.0.0.1:8443/healthz/", script)
         self.assertIn('exec "$ROOT/scripts/deploy-vps.sh" "$@"', script)
 
+    def test_ci_exercises_existing_database_role_upgrade(self):
+        script = (ROOT / "scripts/tests/verify-postgres-role-upgrade.sh").read_text(encoding="utf-8")
+        self.assertIn("ALTER TABLE public._role_upgrade_probe", script)
+        self.assertIn("POSTGRES_MIGRATION_USER", script)
+
     def test_database_role_upgrade_only_transfers_application_schema_objects(self):
         script = (ROOT / "docker/postgres/10-provision-roles.sh").read_text(encoding="utf-8")
         self.assertIn("FROM pg_tables", script)

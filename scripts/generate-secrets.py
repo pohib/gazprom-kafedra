@@ -93,6 +93,28 @@ def generate(mode: str, target: Path) -> None:
                 lines[index] = f"{key}={value}"
                 parsed[key] = value
 
+        production_ports = {
+            "HTTP_BIND": "0.0.0.0",
+            "HTTP_PORT": "80",
+            "HTTPS_BIND": "0.0.0.0",
+            "HTTPS_PORT": "443",
+        }
+        for key, value in production_ports.items():
+            if key in occurrences:
+                lines[occurrences[key][0]] = f"{key}={value}"
+                parsed[key] = value
+            else:
+                lines.append(f"{key}={value}")
+
+        compose_files = [value for value in parsed.get("COMPOSE_FILE", "compose.yaml").split(":") if value]
+        if "compose.tls.yaml" not in compose_files:
+            compose_files.append("compose.tls.yaml")
+        compose_value = ":".join(compose_files)
+        if "COMPOSE_FILE" in occurrences:
+            lines[occurrences["COMPOSE_FILE"][0]] = f"COMPOSE_FILE={compose_value}"
+        else:
+            lines.append(f"COMPOSE_FILE={compose_value}")
+
         admin_value = parsed.get("ADMIN_URL", "").strip("/")
         if not admin_value or admin_value == "admin":
             admin_path = f"manage-{secrets.token_urlsafe(24).replace('_', '-').replace('/', '-')}/"
