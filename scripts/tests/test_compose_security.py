@@ -39,6 +39,23 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("POSTGRES_MIGRATION_USER", migration_env["DATABASE_URL"])
         self.assertEqual(services["migrate"]["profiles"], ["migration"])
 
+    def test_deploy_generates_secrets_and_runs_migrations_before_startup(self):
+        script = (ROOT / "scripts/deploy-vps.sh").read_text(encoding="utf-8")
+        self.assertIn("generate-secrets.py --mode production", script)
+        self.assertIn("docker compose --profile migration run --rm --no-deps migrate", script)
+        self.assertIn("scripts/check-runtime-db-role.py", script)
+
+    def test_database_role_upgrade_only_transfers_application_schema_objects(self):
+        script = (ROOT / "docker/postgres/10-provision-roles.sh").read_text(encoding="utf-8")
+        self.assertIn("FROM pg_tables", script)
+        self.assertIn("schemaname = 'public'", script)
+        self.assertIn("FROM pg_class AS c", script)
+        self.assertNotIn("REASSIGN OWNED", script)
+
+    def test_gunicorn_control_socket_is_disabled_for_read_only_runtime(self):
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("--no-control-socket", dockerfile)
+
     def test_application_cannot_read_database_backups(self):
         for name in ("web", "privacy-cleanup"):
             mounts = self.compose["services"][name].get("volumes", [])

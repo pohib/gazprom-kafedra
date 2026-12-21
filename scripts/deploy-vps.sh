@@ -18,6 +18,7 @@ if [[ "$(printf '%s\n' "$minimum_compose_version" "$compose_version" | sort -V |
     die "Docker Compose $minimum_compose_version or newer is required (found $compose_version)."
 fi
 [[ -f .env ]] || { python3 scripts/generate-secrets.py --mode production --env-file .env; die ".env created. Set production domains and TLS certificate paths, then rerun."; }
+python3 scripts/generate-secrets.py --mode production --env-file .env
 chmod 600 .env 2>/dev/null || true
 python3 scripts/validate-production-env.py .env || die "Production environment validation failed."
 [[ "$(git branch --show-current)" == "$BRANCH" ]] || die "Checkout $BRANCH before deployment."
@@ -71,8 +72,10 @@ docker compose config --quiet
 log "Provisioning restricted PostgreSQL roles"
 docker compose up -d --wait --wait-timeout "$WAIT_TIMEOUT" db
 docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
-log "Building application image"
-docker compose build --pull web
+log "Building application and migration images"
+docker compose build --pull web migrate
+log "Applying database migrations with the isolated migration role"
+docker compose --profile migration run --rm --no-deps migrate
 log "Starting services and waiting for health checks"
 docker compose up -d --remove-orphans --wait --wait-timeout "$WAIT_TIMEOUT"
 log "Verifying the Django runtime database role is not privileged"
