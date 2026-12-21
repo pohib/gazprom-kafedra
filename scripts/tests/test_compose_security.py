@@ -15,7 +15,7 @@ class ComposeSecurityTests(unittest.TestCase):
     def test_database_is_not_attached_to_the_proxy_network(self):
         services = self.compose["services"]
         self.assertEqual(set(services["db"]["networks"]), {"backend"})
-        self.assertEqual(set(services["nginx"]["networks"]), {"frontend"})
+        self.assertEqual(set(services["nginx"]["networks"]), {"frontend", "ingress"})
         self.assertIn("CHOWN", services["db"]["cap_add"])
         self.assertIn("SETUID", services["db"]["cap_add"])
         self.assertIn("backend", services["web"]["networks"])
@@ -25,6 +25,8 @@ class ComposeSecurityTests(unittest.TestCase):
         services = self.compose["services"]
         networks = self.compose["networks"]
         self.assertTrue(networks["frontend"]["internal"])
+        self.assertEqual(networks["ingress"]["driver_opts"]["com.docker.network.bridge.enable_ip_masquerade"], "false")
+        self.assertNotIn("ingress", services["web"]["networks"])
         self.assertTrue(networks["backend"]["internal"])
         self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend"})
         self.assertEqual(set(services["vk-sync"]["networks"]), {"backend", "egress"})
