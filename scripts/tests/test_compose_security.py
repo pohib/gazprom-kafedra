@@ -26,9 +26,10 @@ class ComposeSecurityTests(unittest.TestCase):
         networks = self.compose["networks"]
         self.assertTrue(networks["frontend"]["internal"])
         self.assertTrue(networks["backend"]["internal"])
-        self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend", "egress"})
-        self.assertEqual(services["web"]["networks"]["egress"]["gw_priority"], 1)
-        for name in ("db", "nginx", "privacy-cleanup"):
+        self.assertEqual(set(services["web"]["networks"]), {"frontend", "backend"})
+        self.assertEqual(set(services["vk-sync"]["networks"]), {"backend", "egress"})
+        self.assertEqual(services["vk-sync"]["networks"]["egress"]["gw_priority"], 1)
+        for name in ("db", "nginx", "privacy-cleanup", "web"):
             self.assertNotIn("egress", self.compose["services"][name]["networks"])
 
     def test_static_and_media_responses_have_hsts(self):
@@ -53,10 +54,17 @@ class ComposeSecurityTests(unittest.TestCase):
         services = self.compose["services"]
         web_env = services["web"]["environment"]
         migration_env = services["migrate"]["environment"]
+        sync_env = services["vk-sync"]["environment"]
         self.assertIn("POSTGRES_APP_USER", web_env["DATABASE_URL"])
         self.assertNotIn("POSTGRES_PASSWORD", web_env)
+        self.assertNotIn("VK_ACCESS_TOKEN", web_env)
+        self.assertIn("VK_ACCESS_TOKEN", sync_env)
+        self.assertNotIn("egress", services["web"]["networks"])
         self.assertIn("POSTGRES_MIGRATION_USER", migration_env["DATABASE_URL"])
         self.assertEqual(services["migrate"]["profiles"], ["migration"])
+        self.assertEqual(services["collectstatic"]["network_mode"], "none")
+        self.assertIn("static_data:/app/staticfiles", services["collectstatic"]["volumes"])
+        self.assertIn("static_data:/app/staticfiles:ro", services["web"]["volumes"])
 
     def test_deploy_generates_secrets_and_runs_migrations_before_startup(self):
         script = (ROOT / "scripts/deploy-vps.sh").read_text(encoding="utf-8")
@@ -89,7 +97,7 @@ class ComposeSecurityTests(unittest.TestCase):
             self.assertFalse(any("/backups" in str(mount) for mount in mounts))
 
     def test_runtime_services_use_read_only_root_filesystems(self):
-        for name in ("db", "web", "privacy-cleanup", "nginx"):
+        for name in ("db", "web", "privacy-cleanup", "nginx", "vk-sync", "migrate", "collectstatic"):
             with self.subTest(service=name):
                 self.assertIs(self.compose["services"][name].get("read_only"), True)
                 self.assertIn("no-new-privileges:true", self.compose["services"][name]["security_opt"])
@@ -101,6 +109,7 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("media_data:/app/media", mounts)
         self.assertIn("./geoip:/app/geoip:ro", mounts)
         self.assertTrue(self.compose["services"]["web"].get("tmpfs"))
+        self.assertIn("static_data:/app/staticfiles:ro", mounts)
 
 
 if __name__ == "__main__":
