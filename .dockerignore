@@ -16,3 +16,16 @@ backups
 logs
 *.sqlite3
 geoip/*.mmdb
+
+scripts/
+!scripts/
+scripts/*
+!scripts/check-runtime-db-role.py
+docker/postgres/
+deploy/
+docs/
+compose*.yaml
+README.md
+requirements-dev.txt
+**/tests.py
+**/tests/
