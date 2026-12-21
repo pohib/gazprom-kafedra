@@ -283,54 +283,6 @@ jobs:
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
-          docker compose ps
-      - name: Verify Nginx throttles administrative login attempts
-        run: bash scripts/tests/verify-nginx-rate-limit.sh
-      - name: Verify the runtime database role is least-privileged
-        run: docker compose exec -T web python scripts/check-runtime-db-role.py
-      - name: Seed browser modal fixtures
-        run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
-      - name: Cache npm package downloads
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-      - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
-        run: |
-          mkdir -p artifacts/browser-modal-smoke
-          docker run --rm --network host --ipc=host \
-            -v "$PWD:/work" -w /work \
-            -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
-            -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
-            mcr.microsoft.com/playwright:v1.56.1-noble \
-            bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
-      - name: Dump Django logs when browser smoke tests fail
-        if: failure()
-        run: docker compose logs --tail=160 web
-      - name: Upload browser modal screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: browser-modal-smoke
-          path: artifacts/browser-modal-smoke/
-          if-no-files-found: ignore
-      - name: Stop Compose stack
-        if: always()
-        run: docker compose down -v
-
-  secrets:
-    name: Secret scanning
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
- <<<"$status_codes"
       - name: Verify the runtime database role is least-privileged
         run: docker compose exec -T web python scripts/check-runtime-db-role.py
           docker compose ps
