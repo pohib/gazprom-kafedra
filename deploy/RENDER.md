@@ -2,6 +2,14 @@
 
 Render запускает существующий Dockerfile напрямую: Django/Gunicorn работает как веб-сервис, Render PostgreSQL используется в качестве базы данных, WhiteNoise обслуживает статические файлы, а Render Persistent Disk хранит загруженные медиафайлы. Nginx и Docker Compose на Render не используются.
 
+## Права пользователя контейнера и постоянный диск
+
+Для Render намеренно используется отдельный сценарий запуска. Render передаёт переменные окружения Docker-сервиса как build arguments, поэтому `CONTAINER_USER=root` из Blueprint поступает в `ARG CONTAINER_USER` Dockerfile и задаёт root только для начального процесса контейнера Render. При `DROP_PRIVILEGES=true` entrypoint создаёт каталог постоянного диска, назначает ему владельца `app` и затем запускает приложение через `gosu app`. Сам Django/Gunicorn работает без root-привилегий.
+
+В VPS Compose-профиле сервисы явно запускаются с `user: app`, поэтому этот Render-сценарий не применяется: entrypoint сразу работает от непривилегированного пользователя и не пытается менять владельца каталогов. Не удаляйте `CONTAINER_USER=root` или `DROP_PRIVILEGES=true` из Render Blueprint без отдельной проверки прав на Persistent Disk. Не используйте для этой настройки секреты: Render передаёт Docker env vars в build arguments.
+
+Подробнее: [Docker на Render — передача переменных окружения в build arguments](https://render.com/docs/docker).
+
 ## Развёртывание
 
 1. В Render выберите **New → Blueprint**, подключите репозиторий `pohib/gazprom-kafedra`, укажите ветку `main` и примените корневой файл `render.yaml`.
