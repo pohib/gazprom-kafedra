@@ -35,6 +35,9 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
 
     const reviewedSelectors = new Set([
         ".arrow-down",
+        ".homepage-carousel-dots button.is-active",
+        ".homepage-carousel-slide[aria-hidden=\"true\"]",
+        ".homepage-carousel-modal",
         '#zoom-value[style*="scale(1)"]',
         '#map-zoom-wrapper[style*="scale(2"] .map-marker:hover',
         ".popover.map-popover.hiding",
