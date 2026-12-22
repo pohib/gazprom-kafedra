@@ -239,6 +239,20 @@ class UploadedImageValidationTests(TestCase):
         with self.assertRaises(ValidationError):
             validate_uploaded_image(upload)
 
+    def test_signed_integer_tiff_upload_is_rejected(self):
+        buffer = BytesIO()
+        image = Image.new("I", (1, 1))
+        image.putpixel((0, 0), -2147483648)
+        image.save(buffer, format="TIFF")
+        upload = SimpleUploadedFile(
+            "crafted.tiff",
+            buffer.getvalue(),
+            content_type="image/tiff",
+        )
+
+        with self.assertRaises(ValidationError):
+            validate_uploaded_image(upload)
+
     def test_oversized_file_is_rejected(self):
         upload = SimpleUploadedFile(
             "large.png",
