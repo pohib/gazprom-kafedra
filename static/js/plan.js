@@ -292,7 +292,7 @@ function professors() {
             {
                 shortName: 'Вотчель В.А.',
                 fullName: 'Вотчель Виталий Андреевич',
-                photo: 'planStaticAssets.votchel',
+                photo: planStaticAssets.votchel,
                 position: 'Начальник отдела геомеханического моделирования',
                 phone: '+7 (3452) 545-592',
                 email: 'V_Votchel@vniigaz.gazprom.ru',
@@ -332,7 +332,7 @@ function professors() {
             {
                     shortName: 'Делиу Е.А.',
                     fullName: 'Делиу Екатерина Алимовна',
-                    photo: 'planStaticAssets.deliu',
+                    photo: planStaticAssets.deliu,
                     position: 'Ведущий геолог отдела геологоразведочных работ в Дальневосточном регионе',
                     phone: '+7 (3452)545-863',
                     email: 'E_Deliu@vniigaz.gazprom.ru',
@@ -365,7 +365,7 @@ function professors() {
                 {
                     shortName: 'Малышев И.О.',
                     fullName: 'Малышев Игорь Олегович',
-                    photo: 'planStaticAssets.malyshev',
+                    photo: planStaticAssets.malyshev,
                     position: 'Начальник Центра технико-технологических решений по освоению новых месторождений',
                     phone: '+7 (3452) 545-509',
                     email: 'I_Malyshev@vniigaz.gazprom.ru',
@@ -395,7 +395,7 @@ function professors() {
                 {
                     shortName: 'Самойлов А.С.',
                     fullName: 'Самойлов Александр Сергеевич',
-                    photo: 'planStaticAssets.samoylov',
+                    photo: planStaticAssets.samoylov,
                     position: 'Заместитель начальника Центра технико-технологических решений по освоению новых месторождений',
                     phone: '+7 (3452) 545-590',
                     email: 'A_Samoylov@vniigaz.gazprom.ru',
@@ -431,7 +431,7 @@ function professors() {
                 {
                     shortName: 'Шварц А.В.',
                     fullName: 'Шварц Анна Викторовна',
-                    photo: 'planStaticAssets.shvarts',
+                    photo: planStaticAssets.shvarts,
                     position: 'Старший научный сотрудник отдела геомеханического моделирования',
                     phone: '+7 (3452) 545-842',
                     email: 'A_Shvarts@vniigaz.gazprom.ru',
@@ -478,7 +478,7 @@ function professors() {
                 {
                     shortName: 'Малышкин А.А.',
                     fullName: 'Малышкин Антон Андреевич',
-                    photo: 'planStaticAssets.malyshkin',
+                    photo: planStaticAssets.malyshkin,
                     position: 'Начальник отдела научно-технического сопровождения гидроразрыва пласта',
                     disciplines: [
                         {
@@ -500,7 +500,7 @@ function professors() {
                 {
                     shortName: 'Юсько М.Н.',
                     fullName: 'Юсько Марина Николаевна',
-                    photo: 'planStaticAssets.yusko',
+                    photo: planStaticAssets.yusko,
                     position: 'Начальник отдела комплексного прогноза добычи новых месторождений (г. Тюмень)',
                     disciplines: [
                         {
@@ -529,7 +529,7 @@ function professors() {
                 {
                     shortName: 'Тукмакова Т.Н.',
                     fullName: 'Тукмакова Татьяна Нуриахметовна',
-                    photo: 'planStaticAssets.tukmakova',
+                    photo: planStaticAssets.tukmakova,
                     position: 'Главный эксперт центра технико-технологических решений по освоению новых месторождений',
                     disciplines: [
                         {
@@ -559,7 +559,7 @@ function professors() {
                 {
                     shortName: 'Рычков Д.А.',
                     fullName: 'Рычков Дмитрий Александрович',
-                    photo: 'planStaticAssets.rychkov',
+                    photo: planStaticAssets.rychkov,
                     position: 'Начальник отдела создания цифровых технологических моделей новых месторождений (г. Тюмень)',
                     disciplines: [
                         {
@@ -589,7 +589,7 @@ function professors() {
                 {
                     shortName: 'Игнатьев С.Ф.',
                     fullName: 'Игнатьев Сергей Фёдорович',
-                    photo: 'planStaticAssets.ignatiev',
+                    photo: planStaticAssets.ignatiev,
                     position: 'Начальник центра разработки проектов геологоразведочных работ в Восточно-Сибирском и Дальневосточном регионах',
                     disciplines: [
                         {
@@ -619,7 +619,7 @@ function professors() {
                 {
                     shortName: 'Шарафутдинов Р.Ф.',
                     fullName: 'Шарафутдинов Руслан Фархатович',
-                    photo: 'planStaticAssets.sharafutdinov',
+                    photo: planStaticAssets.sharafutdinov,
                     position: 'Советник ООО «Газпром ВНИИГАЗ»',
                     disciplines: [
                         {
@@ -646,7 +646,7 @@ function professors() {
                 {
                     shortName: 'Сергеева Н.Л.',
                     fullName: 'Сергеева Надежда Леонидовна',
-                    photo: 'planStaticAssets.sergeeva',
+                    photo: planStaticAssets.sergeeva,
                     position: 'Руководитель проекта отдела ценообразования и методологии',
                     disciplines: [
                         {
