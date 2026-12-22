@@ -146,7 +146,11 @@ WHERE to_regclass('public.news_news_id_seq') IS NOT NULL
   AND to_regclass('public.news_newsimage_id_seq') IS NOT NULL
 \gexec
 
-SELECT format('GRANT SELECT (cache_key), DELETE ON TABLE public.django_cache TO %I', :'vk_user')
+SELECT format('GRANT SELECT (cache_key) ON TABLE public.django_cache TO %I', :'vk_user')
+WHERE to_regclass('public.django_cache') IS NOT NULL
+\gexec
+
+SELECT format('GRANT DELETE ON TABLE public.django_cache TO %I', :'vk_user')
 WHERE to_regclass('public.django_cache') IS NOT NULL
 \gexec
 

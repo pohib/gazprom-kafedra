@@ -120,7 +120,8 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("NOBYPASSRLS", script)
         self.assertIn("GRANT SELECT (created_at, ip_address), UPDATE (ip_address, user_agent, session_key)", script)
         self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.news_news, public.news_newsimage", script)
-        self.assertIn("GRANT SELECT (cache_key), DELETE ON TABLE public.django_cache", script)
+        self.assertIn("GRANT SELECT (cache_key) ON TABLE public.django_cache", script)
+        self.assertIn("GRANT DELETE ON TABLE public.django_cache", script)
 
     def test_gunicorn_control_socket_is_disabled_for_read_only_runtime(self):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
