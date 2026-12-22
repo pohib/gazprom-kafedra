@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate the narrowly scoped, temporary Pillow advisory exception."""
 import json
 import re
@@ -17,7 +16,7 @@ FORBIDDEN_IMAGEMATH = re.compile(
 def validate_report(report):
     dependencies = report.get("dependencies")
     if not isinstance(dependencies, list):
-        raise ValueError("pip-audit report has no dependencies array")
+        raise TypeError("pip-audit report has no dependencies array")
 
     pillow = [
         dependency
@@ -34,13 +33,13 @@ def validate_report(report):
     findings = []
     for dependency in dependencies:
         if not isinstance(dependency, dict):
-            raise ValueError("pip-audit report contains an invalid dependency record")
+            raise TypeError("pip-audit report contains an invalid dependency record")
         vulnerabilities = dependency.get("vulns", [])
         if not isinstance(vulnerabilities, list):
-            raise ValueError("pip-audit report contains an invalid vulnerability list")
+            raise TypeError("pip-audit report contains an invalid vulnerability list")
         for vulnerability in vulnerabilities:
             if not isinstance(vulnerability, dict):
-                raise ValueError("pip-audit report contains an invalid vulnerability record")
+                raise TypeError("pip-audit report contains an invalid vulnerability record")
             findings.append((dependency.get("name"), dependency.get("version"), vulnerability.get("id")))
 
     expected = [("pillow", EXPECTED_PILLOW_VERSION, ADVISORY_ID)]
@@ -78,7 +77,7 @@ def main():
         report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
         validate_report(report)
         verify_application_does_not_reach_imagemath()
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
         raise SystemExit(f"Pillow advisory exception rejected: {exc}") from exc
 
     print(
