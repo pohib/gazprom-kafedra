@@ -4051,3 +4051,73 @@ body.graduate-modal-open::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
     .homepage-carousel-nav { transition: none; }
 }
+
+
+/* Rich professor card content: disciplines and a concise expertise preview. */
+#plan-page .professor-card-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: .48rem;
+}
+#plan-page .professor-card-section-label {
+    margin-top: .12rem;
+    color: #52718a;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+#plan-page .professor-card-disciplines {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .35rem;
+}
+#plan-page .professor-discipline-chip,
+#plan-page .professor-discipline-more {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    padding: .3rem .55rem;
+    border: 1px solid #d5e5f0;
+    border-radius: 8px;
+    background: #f1f7fb;
+    color: #245878;
+    font-size: .69rem;
+    font-weight: 650;
+    line-height: 1.35;
+}
+#plan-page .professor-discipline-chip {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+#plan-page .professor-discipline-more {
+    flex: 0 0 auto;
+    border-color: #c4dced;
+    background: #e7f2f9;
+}
+#plan-page .professor-card-focus {
+    display: -webkit-box;
+    overflow: hidden;
+    width: 100%;
+    color: #64788b;
+    font-size: .73rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+#plan-page .professor-card-meta {
+    margin-top: auto;
+}
+@media (max-width: 650px) {
+    #plan-page .professor-card-copy { gap: .38rem; }
+    #plan-page .professor-card-section-label { font-size: .62rem; }
+    #plan-page .professor-discipline-chip,
+    #plan-page .professor-discipline-more { font-size: .62rem; }
+    #plan-page .professor-card-focus { font-size: .66rem; }
+}
