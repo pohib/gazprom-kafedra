@@ -587,11 +587,17 @@ async function testHomepageCarousel() {
     await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 4",
         "homepage carousel: previous button did not move backwards");
 
-    const images = await track.locator("img").evaluateAll(nodes =>
-        nodes.map(node => ({ alt: node.alt, complete: node.complete })),
-    );
-    await check(images.every(image => image.alt) && images[0].complete && images[0].naturalWidth > 0,
-        "homepage carousel: first image must load and every slide must have descriptive alt text");
+    const carouselImages = track.locator("img");
+    await check(await carouselImages.count() === 7,
+        "homepage carousel: every slide must render its image element");
+    await check(await carouselImages.evaluateAll(nodes => nodes.every(node => Boolean(node.alt))),
+        "homepage carousel: every slide must have descriptive alt text");
+    await page.waitForFunction(() => {
+        const image = document.querySelector(".homepage-carousel-track img");
+        return image && image.complete && image.naturalWidth > 0;
+    }, null, { timeout: 10000 }).catch(() => {
+        throw new Error("homepage carousel: first image did not finish loading successfully");
+    });
 
     const state = () => carousel.evaluate(element => {
         const data = window.Alpine.$data(element);
