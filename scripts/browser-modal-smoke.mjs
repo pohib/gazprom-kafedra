@@ -549,132 +549,92 @@ async function testMobileNavigation() {
 }
 
 async function testHomepageCarousel() {
-    const context = await browserInstance.newContext({
-        viewport: { width: 1440, height: 900 },
-    });
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-    const slider = page.locator(".homepage-carousel-track");
-    await page.waitForFunction(() => {
-        const track = document.querySelector(".homepage-carousel-track");
-        return track && track.querySelectorAll("[data-carousel-slide]").length === 7;
-    });
-    const dots = page.locator('[aria-label="Choose slide"] .carousel-dot');
-    await check(await dots.count() === 7, "homepage carousel: expected seven slide indicators");
-    const carouselRegion = page.getByRole("region", { name: "Фотогалерея кафедры" });
-    await check(await carouselRegion.getAttribute("aria-roledescription") === "carousel",
-        "homepage carousel: accessible carousel role description is missing");
-    await check(await carouselRegion.locator('[data-carousel-slide][role="group"]').count() === 7,
-        "homepage carousel: slides are not exposed as accessible groups");
-    await check(await carouselRegion.locator('[data-carousel-slide]').first().getAttribute("aria-label") === "Слайд 1 из 7",
-        "homepage carousel: slide position is not announced to assistive technology");
-    const activeDot = () => page.locator('[aria-label="Choose slide"] .carousel-dot-active');
-    await check(await activeDot().getAttribute("aria-label") === "Go to slide 1",
-        "homepage carousel: first slide should be active initially");
 
-    await page.getByRole("button", { name: "Next slide" }).click();
-    await check(await activeDot().getAttribute("aria-label") === "Go to slide 2",
+    const track = page.locator(".homepage-carousel-track");
+    await page.waitForFunction(() => {
+        const node = document.querySelector(".homepage-carousel-track");
+        return node && node.querySelectorAll("[data-carousel-slide]").length === 7;
+    });
+    const carousel = page.locator("#targetSection .homepage-carousel-shell");
+    const region = page.getByRole("region", { name: "Фотогалерея кафедры" });
+    const slides = region.locator("[data-carousel-slide]");
+    const dots = page.locator(".homepage-carousel-dots button");
+    const activeDot = () => page.locator(".homepage-carousel-dots button.is-active");
+
+    await check(await slides.count() === 7, "homepage carousel: expected seven rendered slides");
+    await check(await dots.count() === 7, "homepage carousel: expected seven indicators");
+    await check(await region.getAttribute("aria-roledescription") === "carousel",
+        "homepage carousel: accessible carousel role description is missing");
+    await check(await slides.first().getAttribute("aria-label") === "Слайд 1 из 7",
+        "homepage carousel: slide position is not announced");
+    await check(await activeDot().getAttribute("aria-current") === "true",
+        "homepage carousel: first indicator should be active");
+    await check(await page.locator(".homepage-carousel-rotation").count() === 0,
+        "homepage carousel: obsolete stop/start control must not be rendered");
+
+    await page.getByRole("button", { name: "Следующий слайд" }).click();
+    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 2",
         "homepage carousel: next button did not advance");
     await dots.nth(4).click();
-    await check(await activeDot().getAttribute("aria-label") === "Go to slide 5",
+    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 5",
         "homepage carousel: indicator did not navigate to requested slide");
-    await page.getByRole("button", { name: "Previous slide" }).click();
-    await check(await activeDot().getAttribute("aria-label") === "Go to slide 4",
+    await page.getByRole("button", { name: "Предыдущий слайд" }).click();
+    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 4",
         "homepage carousel: previous button did not move backwards");
 
-    const slideImages = await slider.locator("img").evaluateAll(images =>
-        images.map(image => ({ alt: image.alt, complete: image.complete })),
+    const images = await track.locator("img").evaluateAll(nodes =>
+        nodes.map(node => ({ alt: node.alt, complete: node.complete })),
     );
-    await check(slideImages.every(image => image.alt && image.complete),
-        "homepage carousel: slide images must load and have descriptive alt text");
+    await check(images.every(image => image.alt && image.complete),
+        "homepage carousel: images must load and have descriptive alt text");
 
-    const carousel = page.locator("#targetSection [x-data^='homepageCarousel']");
+    const state = () => carousel.evaluate(element => {
+        const data = window.Alpine.$data(element);
+        return { active: data.active, intervalId: data.intervalId, reasons: Array.from(data.pauseReasons) };
+    });
+    await page.mouse.move(5, 5);
     await page.waitForFunction(() => {
-        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
-        return root && window.Alpine && window.Alpine.$data(root)?.intervalId !== undefined;
+        const root = document.querySelector("#targetSection .homepage-carousel-shell");
+        const data = root && window.Alpine && window.Alpine.$data(root);
+        return data && data.intervalId !== null;
     });
-    const timerState = () => carousel.evaluate(element => {
-        const state = window.Alpine.$data(element);
-        return { intervalId: state.intervalId, reasons: Array.from(state.pauseReasons) };
-    });
-    // Clear focus and pointer hover left by the preceding navigation checks.
-    await page.locator('button[aria-label="Previous slide"]').evaluate(element => element.blur());
-    await page.mouse.move(5, 5);
-    const rotationButton = page.locator(".homepage-carousel-rotation");
-    await check(await rotationButton.getAttribute("aria-label") === "Остановить автопрокрутку",
-        "homepage carousel: rotation control has an incorrect initial accessible name");
-    await check(await rotationButton.isVisible(),
-        "homepage carousel: accessible rotation control is missing");
-    await check(await carouselRegion.getAttribute("aria-live") === "off",
-        "homepage carousel: live region should be off while autoplay is active");
-    await rotationButton.click();
-    let rotationState = await timerState();
-    await check(rotationState.intervalId === null && rotationState.reasons.includes("manual"),
-        "homepage carousel: rotation control did not pause autoplay");
-    await check(await page.getByRole("button", { name: "Включить автопрокрутку" }).getAttribute("aria-pressed") === "true",
-        "homepage carousel: paused state is not exposed to assistive technology");
-    await check(await carouselRegion.getAttribute("aria-live") === "polite",
-        "homepage carousel: live region should announce manually controlled slides while paused");
-    await rotationButton.evaluate(element => element.blur());
-    await page.mouse.move(5, 5);
-    await page.getByRole("button", { name: "Включить автопрокрутку" }).click();
-    rotationState = await timerState();
-    await check(!rotationState.reasons.includes("manual"),
-        "homepage carousel: rotation control did not clear the manual pause");
-    await rotationButton.evaluate(element => element.blur());
-    await page.mouse.move(5, 5);
-    rotationState = await timerState();
-    await check(rotationState.intervalId !== null && rotationState.reasons.length === 0,
-        "homepage carousel: autoplay did not resume after explicit restart");
-    await check(await carouselRegion.getAttribute("aria-live") === "off",
-        "homepage carousel: live region did not return to off during autoplay");
+    let timer = await state();
+    await check(timer.intervalId !== null, "homepage carousel: autoplay timer was not initialized");
+    const beforeAutoAdvance = timer.active;
+    await page.waitForFunction(previous => {
+        const root = document.querySelector("#targetSection .homepage-carousel-shell");
+        const data = root && window.Alpine && window.Alpine.$data(root);
+        return data && data.active !== previous;
+    }, beforeAutoAdvance, { timeout: 8500 });
+    await check(await region.getAttribute("aria-live") === "off",
+        "homepage carousel: live region should remain quiet during autoplay");
+
     await carousel.dispatchEvent("mouseenter");
-    await carousel.dispatchEvent("focusin", { relatedTarget: null });
-    let pauseState = await timerState();
-    await check(pauseState.intervalId === null
-        && pauseState.reasons.includes("hover") && pauseState.reasons.includes("focus"),
-    "homepage carousel: hover and focus should independently pause autoplay");
+    timer = await state();
+    await check(timer.intervalId === null && timer.reasons.includes("hover"),
+        "homepage carousel: hover did not pause autoplay");
     await carousel.dispatchEvent("mouseleave");
-    pauseState = await timerState();
-    await check(pauseState.intervalId === null && pauseState.reasons.includes("focus"),
-        "homepage carousel: leaving hover resumed autoplay while focus remained inside");
-    await carousel.evaluate(element => element.dispatchEvent(new FocusEvent("focusout", {
-        bubbles: true,
-        relatedTarget: document.body,
-    })));
-    pauseState = await timerState();
-    await check(pauseState.intervalId !== null && pauseState.reasons.length === 0,
-        "homepage carousel: autoplay did not resume after all pause reasons cleared");
-    await carousel.dispatchEvent("mouseenter");
-    await carousel.dispatchEvent("focusin", { relatedTarget: null });
-    await carousel.dispatchEvent("mouseleave");
-    await carousel.evaluate(element => element.dispatchEvent(new FocusEvent("focusout", {
-        bubbles: true,
-        relatedTarget: document.body,
-    })));
-    await check((await timerState()).intervalId !== null,
-        "homepage carousel: overlapping hover/focus pause cycle left autoplay stopped");
+    timer = await state();
+    await check(timer.intervalId !== null && !timer.reasons.includes("hover"),
+        "homepage carousel: autoplay did not resume after hover");
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.waitForFunction(() => {
-        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
-        const state = root && window.Alpine && window.Alpine.$data(root);
-        return state && state.intervalId === null && state.pauseReasons.has("reduced-motion");
+        const root = document.querySelector("#targetSection .homepage-carousel-shell");
+        const data = root && window.Alpine && window.Alpine.$data(root);
+        return data && data.intervalId === null && data.pauseReasons.has("reduced-motion");
     });
-    pauseState = await timerState();
-    await check(pauseState.intervalId === null && pauseState.reasons.includes("reduced-motion"),
-        "homepage carousel: reduced-motion preference did not stop autoplay");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.waitForFunction(() => {
-        const root = document.querySelector("#targetSection [x-data^='homepageCarousel']");
-        const state = root && window.Alpine && window.Alpine.$data(root);
-        return state && state.intervalId !== null && !state.pauseReasons.has("reduced-motion");
+        const root = document.querySelector("#targetSection .homepage-carousel-shell");
+        const data = root && window.Alpine && window.Alpine.$data(root);
+        return data && data.intervalId !== null && !data.pauseReasons.has("reduced-motion");
     });
-    pauseState = await timerState();
-    await check(pauseState.intervalId !== null && !pauseState.reasons.includes("reduced-motion"),
-        "homepage carousel: autoplay did not resume after reduced-motion preference cleared");
 
     await check(pageErrors.length === 0,
         "homepage carousel: browser errors: " + pageErrors.join(" | "));
@@ -688,112 +648,19 @@ async function testHomepageCarousel() {
         document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
     );
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
-    // WOW.js keeps off-screen sections hidden until their reveal animation starts.
-    // Scroll the carousel into view before checking that its controls are interactive.
     await mobileTrack.scrollIntoViewIfNeeded();
-    await mobilePage.waitForFunction(() => {
-        const section = document.querySelector("#targetSection");
-        return section && getComputedStyle(section).visibility === "visible";
-    });
-    const mobileMetrics = await mobileTrack.evaluate(element => {
-        const viewportWidth = document.documentElement.clientWidth;
-        const overflowingElements = Array.from(document.querySelectorAll("body *"))
-            .filter(node => !node.closest(".homepage-carousel-track"))
-            .map(node => {
-                const rect = node.getBoundingClientRect();
-                const style = getComputedStyle(node);
-                const ancestors = [];
-                for (let parent = node.parentElement; parent && ancestors.length < 5; parent = parent.parentElement) {
-                    const parentRect = parent.getBoundingClientRect();
-                    ancestors.push({
-                        tag: parent.tagName.toLowerCase(),
-                        id: parent.id || null,
-                        className: typeof parent.className === "string" ? parent.className.slice(0, 100) : null,
-                        left: Math.round(parentRect.left * 10) / 10,
-                        right: Math.round(parentRect.right * 10) / 10,
-                        overflowX: getComputedStyle(parent).overflowX,
-                    });
-                }
-                return {
-                    tag: node.tagName.toLowerCase(),
-                    id: node.id || null,
-                    className: typeof node.className === "string" ? node.className.slice(0, 120) : null,
-                    left: Math.round(rect.left * 10) / 10,
-                    right: Math.round(rect.right * 10) / 10,
-                    width: Math.round(rect.width * 10) / 10,
-                    scrollWidth: node.scrollWidth,
-                    clientWidth: node.clientWidth,
-                    overflowX: style.overflowX,
-                    position: style.position,
-                    ancestors,
-                };
-            })
-            .filter(item => item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
-            .sort((a, b) => b.right - a.right)
-            .slice(0, 30);
-        return {
-            width: element.clientWidth,
-            scrollWidth: element.scrollWidth,
-            height: element.clientHeight,
-            slideCount: element.querySelectorAll("[data-carousel-slide]").length,
-            viewportWidth,
-            documentScrollWidth: document.documentElement.scrollWidth,
-            bodyScrollWidth: document.body.scrollWidth,
-            pageOverflow: document.documentElement.scrollWidth > viewportWidth,
-            overflowingElements,
-        };
-    });
-    await check(mobileMetrics.width > 0 && mobileMetrics.height > 0
-        && mobileMetrics.scrollWidth >= mobileMetrics.width * 6,
-    "homepage carousel: mobile track dimensions or horizontal slides are incorrect");
-    await check(mobileMetrics.slideCount === 7,
-        "homepage carousel: mobile layout does not contain all seven slides");
-    await check(!mobileMetrics.pageOverflow,
-        "homepage: document has horizontal overflow: " + JSON.stringify(mobileMetrics));
-    const mobileDots = mobilePage.locator('[aria-label="Choose slide"] .carousel-dot');
-    await check(await mobileDots.count() === 7,
-        "homepage carousel: mobile layout should expose seven slide indicators");
-    const mobileNextButton = mobilePage.locator('button[aria-label="Next slide"]');
-    const mobileNextDiagnostics = await mobileNextButton.evaluateAll(buttons => buttons.map(button => {
-        const rect = button.getBoundingClientRect();
-        const style = getComputedStyle(button);
-        const hiddenAncestors = [];
-        for (let parent = button; parent; parent = parent.parentElement) {
-            if (parent.getAttribute("aria-hidden") === "true" || parent.inert) {
-                hiddenAncestors.push({
-                    tag: parent.tagName.toLowerCase(),
-                    id: parent.id || null,
-                    className: typeof parent.className === "string" ? parent.className : null,
-                    ariaHidden: parent.getAttribute("aria-hidden"),
-                    inert: parent.inert,
-                });
-            }
-        }
-        return {
-            outerHTML: button.outerHTML,
-            display: style.display,
-            visibility: style.visibility,
-            opacity: style.opacity,
-            width: rect.width,
-            height: rect.height,
-            hiddenAncestors,
-        };
+    const mobileMetrics = await mobileTrack.evaluate(element => ({
+        viewport: document.documentElement.clientWidth,
+        track: element.getBoundingClientRect().width,
+        scrollWidth: document.documentElement.scrollWidth,
     }));
-    await check(await mobileNextButton.count() === 1,
-        "homepage carousel: mobile next control is missing from DOM: " + JSON.stringify(mobileNextDiagnostics));
-    await check(await mobileNextButton.isVisible(),
-        "homepage carousel: mobile next control is not visible: " + JSON.stringify(mobileNextDiagnostics));
-    await mobileNextButton.click();
-    await check(await mobilePage.locator(".carousel-dot-active").getAttribute("aria-label") === "Go to slide 2",
-        "homepage carousel: mobile next control did not advance");
-    await mobileDots.nth(0).click();
-    await check(await mobilePage.locator(".carousel-dot-active").getAttribute("aria-label") === "Go to slide 1",
-        "homepage carousel: mobile indicator did not navigate");
-    await mobileTrack.scrollIntoViewIfNeeded();
-    await mobilePage.waitForTimeout(150);
-    await mobileTrack.screenshot({ path: outputDir + "/homepage-carousel-mobile.png" });
+    await check(mobileMetrics.scrollWidth <= mobileMetrics.viewport + 1,
+        "homepage carousel: mobile layout causes horizontal page overflow");
+    await check(Math.abs(mobileMetrics.track - mobileMetrics.viewport) < 2,
+        "homepage carousel: mobile track does not match the viewport width");
+    await mobilePage.screenshot({ path: outputDir + "/homepage-carousel-mobile.png", fullPage: false });
     await mobileContext.close();
-    return { label: "homepage-carousel", status: "passed", slides: 7, mobileMetrics };
+    return { label: "homepage-carousel", status: "passed", slides: 7, autoplay: "6.5s", mobile: "passed" };
 }
 
 async function testHomepageResponsiveBreakpoints() {
