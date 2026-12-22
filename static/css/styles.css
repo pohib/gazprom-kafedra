@@ -4121,3 +4121,26 @@ body.graduate-modal-open::-webkit-scrollbar {
     #plan-page .professor-discipline-more { font-size: .62rem; }
     #plan-page .professor-card-focus { font-size: .66rem; }
 }
+
+
+/* Keep the section title full-width; place the professor total as a quiet grid footer. */
+#plan-page .professors-heading {
+    display: block;
+    width: 100%;
+    margin-bottom: 1.5rem;
+}
+#plan-page .professors-heading > .header {
+    display: block;
+    width: 100%;
+}
+#plan-page .professors-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: .9rem;
+}
+#plan-page .professors-footer .professors-count {
+    padding: .35rem .7rem;
+    background: #f7fafc;
+    color: #64788b;
+    font-size: .74rem;
+}
