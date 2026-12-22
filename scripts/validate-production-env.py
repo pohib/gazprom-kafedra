@@ -45,6 +45,10 @@ def validate(values):
         "POSTGRES_APP_PASSWORD",
         "POSTGRES_MIGRATION_USER",
         "POSTGRES_MIGRATION_PASSWORD",
+        "POSTGRES_CLEANUP_USER",
+        "POSTGRES_CLEANUP_PASSWORD",
+        "POSTGRES_VK_SYNC_USER",
+        "POSTGRES_VK_SYNC_PASSWORD",
         "ADMIN_URL",
         "TLS_CERTIFICATE_FILE",
         "TLS_PRIVATE_KEY_FILE",
@@ -61,11 +65,12 @@ def validate(values):
         if not IDENTIFIER.fullmatch(values[key]):
             raise ValueError(f"{key} must be a simple PostgreSQL identifier")
 
-    roles = {values[key] for key in ("POSTGRES_USER", "POSTGRES_APP_USER", "POSTGRES_MIGRATION_USER")}
-    if len(roles) != 3:
-        raise ValueError("PostgreSQL bootstrap, runtime, and migration roles must be distinct")
+    role_keys = ("POSTGRES_USER", "POSTGRES_APP_USER", "POSTGRES_MIGRATION_USER", "POSTGRES_CLEANUP_USER", "POSTGRES_VK_SYNC_USER")
+    roles = {values[key] for key in role_keys}
+    if len(roles) != len(role_keys):
+        raise ValueError("PostgreSQL bootstrap, web, migration, cleanup, and VK roles must be distinct")
 
-    password_keys = ("POSTGRES_PASSWORD", "POSTGRES_APP_PASSWORD", "POSTGRES_MIGRATION_PASSWORD")
+    password_keys = ("POSTGRES_PASSWORD", "POSTGRES_APP_PASSWORD", "POSTGRES_MIGRATION_PASSWORD", "POSTGRES_CLEANUP_PASSWORD", "POSTGRES_VK_SYNC_PASSWORD")
     for key in password_keys:
         if not re.fullmatch(r"[0-9a-f]{64}", values[key]):
             raise ValueError(f"{key} must be a 64-character hexadecimal secret")

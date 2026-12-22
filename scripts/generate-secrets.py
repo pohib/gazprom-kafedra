@@ -15,6 +15,8 @@ PLACEHOLDERS = {
     "POSTGRES_PASSWORD": "replace-with-a-long-random-hex-password",
     "POSTGRES_APP_PASSWORD": "replace-with-a-long-random-hex-password",
     "POSTGRES_MIGRATION_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_CLEANUP_PASSWORD": "replace-with-a-long-random-hex-password",
+    "POSTGRES_VK_SYNC_PASSWORD": "replace-with-a-long-random-hex-password",
 }
 ASSIGNMENT = re.compile(r"^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$")
 
@@ -32,6 +34,8 @@ def _generated_values() -> dict[str, str]:
         "POSTGRES_PASSWORD": secrets.token_hex(32),
         "POSTGRES_APP_PASSWORD": secrets.token_hex(32),
         "POSTGRES_MIGRATION_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_CLEANUP_PASSWORD": secrets.token_hex(32),
+        "POSTGRES_VK_SYNC_PASSWORD": secrets.token_hex(32),
     }
 
 
@@ -66,6 +70,8 @@ def generate(mode: str, target: Path) -> None:
     for key, default in {
         "POSTGRES_APP_USER": "gazprom_kafedra_app",
         "POSTGRES_MIGRATION_USER": "gazprom_kafedra_migrator",
+        "POSTGRES_CLEANUP_USER": "gazprom_kafedra_cleanup",
+        "POSTGRES_VK_SYNC_USER": "gazprom_kafedra_vk_sync",
     }.items():
         if not parsed.get(key):
             if key in occurrences:
@@ -81,7 +87,6 @@ def generate(mode: str, target: Path) -> None:
             replacements[key] = generated[key]
 
     if mode == "production":
-        # A production profile must not inherit insecure development cookie/debug defaults.
         for key, value in {
             "DJANGO_DEBUG": "false",
             "SECURE_SSL_REDIRECT": "true",
@@ -151,7 +156,6 @@ def generate(mode: str, target: Path) -> None:
     except OSError:
         pass
 
-    # Re-parse the written file and verify that both required secrets are present.
     final_values = {}
     for line in target.read_text(encoding="utf-8-sig").splitlines():
         match = ASSIGNMENT.match(line)

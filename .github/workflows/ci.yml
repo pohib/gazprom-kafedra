@@ -209,7 +209,7 @@ jobs:
         run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py news/models.py news/admin.py news/tests.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py
       - name: Validate deployment scripts
         run: |
-          bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh scripts/tests/verify-postgres-role-upgrade.sh scripts/tests/verify-nginx-rate-limit.sh docker/postgres/10-provision-roles.sh
+          bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh scripts/tests/verify-postgres-role-upgrade.sh scripts/tests/verify-worker-db-roles.sh scripts/tests/verify-nginx-rate-limit.sh docker/postgres/10-provision-roles.sh
           python -m py_compile core/csp.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
@@ -217,7 +217,360 @@ jobs:
           python scripts/generate-secrets.py --mode dev --env-file "$tmp_env"
           grep -q '^DJANGO_DEBUG=true$' "$tmp_env"
           grep -Eq '^DJANGO_SECRET_KEY=.{50,}$' "$tmp_env"
-          grep -Eq '^POSTGRES_PASSWORD=[0-9a-f]{64}$' "$tmp_env"
+          grep -Eq '^POSTGRES_PASSWORD=[0-9a-f]{64}
+      - name: Audit third-party browser assets
+        run: python scripts/audit-third-party-assets.py
+      - name: Compute SRI digests for exact pinned CDN bytes
+        run: python scripts/compute-cdn-sri.py
+      - name: Validate YAML
+        run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml compose.tls.yaml
+
+  container:
+    name: Docker Compose and Nginx
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Compose environments
+        run: |
+          cp .env.example .env
+          cp .env.example .env.dev
+          sed -i 's/^CSP_REPORT_ONLY_ENABLED=false$/CSP_REPORT_ONLY_ENABLED=true/' .env
+          grep -q CSP_REPORT_ONLY_ENABLED=true .env
+      - name: Validate production Compose configuration
+        run: docker compose config --quiet
+      - name: Validate development Compose configuration
+        run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
+      - name: Generate temporary TLS fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/tls"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+            -keyout "$RUNNER_TEMP/tls/privkey.pem" \
+            -out "$RUNNER_TEMP/tls/fullchain.pem" \
+            -subj "/CN=example.test"
+          chmod 644 "$RUNNER_TEMP/tls/privkey.pem"
+      - name: Validate native Nginx TLS Compose overlay
+        run: |
+          TLS_CERTIFICATE_FILE="$RUNNER_TEMP/tls/fullchain.pem" \
+          TLS_PRIVATE_KEY_FILE="$RUNNER_TEMP/tls/privkey.pem" \
+          COMPOSE_FILE=compose.yaml:compose.tls.yaml \
+          docker compose --env-file .env -f compose.yaml -f compose.tls.yaml config --quiet
+      - name: Build Django image
+        run: docker compose build web migrate collectstatic vk-sync
+      - name: Verify the image defaults to a non-root user
+        run: |
+          image_id="gazprom-kafedra-web:latest"
+          docker image inspect "$image_id" >/dev/null
+          image_user="$(docker image inspect --format '{{.Config.User}}' "$image_id")"
+          test "$image_user" = "app"
+          runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
+          test "$runtime_uid" != "0"
+      - name: Verify the runtime image excludes host-only tools and test suites
+        run: |
+          docker run --rm --entrypoint sh gazprom-kafedra-web:latest -c 'test -f /app/scripts/check-runtime-db-role.py && test ! -f /app/scripts/deploy-vps.sh && test ! -f /app/scripts/tests/verify-postgres-role-upgrade.sh && test ! -f /app/docker/postgres/10-provision-roles.sh && test ! -f /app/news/tests.py && test ! -f /app/compose.yaml && test -f /app/static/docs/IsolineGIS.pdf'
+      - name: Validate Nginx HTTP and TLS configurations
+        run: |
+          docker run --rm \
+            -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/nginx/tls-server.conf:/etc/nginx/tls-enabled.conf:ro" \
+            -v "$RUNNER_TEMP/tls/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro" \
+            -v "$RUNNER_TEMP/tls/privkey.pem:/etc/nginx/certs/privkey.pem:ro" \
+            nginxinc/nginx-unprivileged:1.28-alpine nginx -t
+      - name: Start the full stack and smoke-test HTTP and static files
+        run: |
+          docker compose up -d --wait --wait-timeout 120 db
+          bash scripts/tests/verify-postgres-role-upgrade.sh
+          docker compose --profile migration run --rm --no-deps migrate
+          docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+          bash scripts/tests/verify-worker-db-roles.sh
+          docker compose --profile migration run --rm --no-deps collectstatic
+          docker compose up -d --wait --wait-timeout 120
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
+          docker compose ps
+      - name: Verify Nginx throttles administrative login attempts
+        run: bash scripts/tests/verify-nginx-rate-limit.sh
+      - name: Verify the runtime database role is least-privileged
+        run: docker compose exec -T web python scripts/check-runtime-db-role.py
+      - name: Seed browser modal fixtures
+        run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
+      - name: Cache npm package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
+        run: |
+          mkdir -p artifacts/browser-modal-smoke
+          docker run --rm --network host --ipc=host \
+            -v "$PWD:/work" -w /work \
+            -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
+            -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
+            mcr.microsoft.com/playwright:v1.56.1-noble \
+            bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
+      - name: Dump Django logs when browser smoke tests fail
+        if: failure()
+        run: docker compose logs --tail=160 web
+      - name: Upload browser modal screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-modal-smoke
+          path: artifacts/browser-modal-smoke/
+          if-no-files-found: ignore
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down -v
+
+  secrets:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ "$tmp_env"
+          grep -Eq '^POSTGRES_CLEANUP_PASSWORD=[0-9a-f]{64}
+      - name: Audit third-party browser assets
+        run: python scripts/audit-third-party-assets.py
+      - name: Compute SRI digests for exact pinned CDN bytes
+        run: python scripts/compute-cdn-sri.py
+      - name: Validate YAML
+        run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml compose.tls.yaml
+
+  container:
+    name: Docker Compose and Nginx
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Compose environments
+        run: |
+          cp .env.example .env
+          cp .env.example .env.dev
+          sed -i 's/^CSP_REPORT_ONLY_ENABLED=false$/CSP_REPORT_ONLY_ENABLED=true/' .env
+          grep -q CSP_REPORT_ONLY_ENABLED=true .env
+      - name: Validate production Compose configuration
+        run: docker compose config --quiet
+      - name: Validate development Compose configuration
+        run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
+      - name: Generate temporary TLS fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/tls"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+            -keyout "$RUNNER_TEMP/tls/privkey.pem" \
+            -out "$RUNNER_TEMP/tls/fullchain.pem" \
+            -subj "/CN=example.test"
+          chmod 644 "$RUNNER_TEMP/tls/privkey.pem"
+      - name: Validate native Nginx TLS Compose overlay
+        run: |
+          TLS_CERTIFICATE_FILE="$RUNNER_TEMP/tls/fullchain.pem" \
+          TLS_PRIVATE_KEY_FILE="$RUNNER_TEMP/tls/privkey.pem" \
+          COMPOSE_FILE=compose.yaml:compose.tls.yaml \
+          docker compose --env-file .env -f compose.yaml -f compose.tls.yaml config --quiet
+      - name: Build Django image
+        run: docker compose build web migrate collectstatic vk-sync
+      - name: Verify the image defaults to a non-root user
+        run: |
+          image_id="gazprom-kafedra-web:latest"
+          docker image inspect "$image_id" >/dev/null
+          image_user="$(docker image inspect --format '{{.Config.User}}' "$image_id")"
+          test "$image_user" = "app"
+          runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
+          test "$runtime_uid" != "0"
+      - name: Verify the runtime image excludes host-only tools and test suites
+        run: |
+          docker run --rm --entrypoint sh gazprom-kafedra-web:latest -c 'test -f /app/scripts/check-runtime-db-role.py && test ! -f /app/scripts/deploy-vps.sh && test ! -f /app/scripts/tests/verify-postgres-role-upgrade.sh && test ! -f /app/docker/postgres/10-provision-roles.sh && test ! -f /app/news/tests.py && test ! -f /app/compose.yaml && test -f /app/static/docs/IsolineGIS.pdf'
+      - name: Validate Nginx HTTP and TLS configurations
+        run: |
+          docker run --rm \
+            -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/nginx/tls-server.conf:/etc/nginx/tls-enabled.conf:ro" \
+            -v "$RUNNER_TEMP/tls/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro" \
+            -v "$RUNNER_TEMP/tls/privkey.pem:/etc/nginx/certs/privkey.pem:ro" \
+            nginxinc/nginx-unprivileged:1.28-alpine nginx -t
+      - name: Start the full stack and smoke-test HTTP and static files
+        run: |
+          docker compose up -d --wait --wait-timeout 120 db
+          bash scripts/tests/verify-postgres-role-upgrade.sh
+          docker compose --profile migration run --rm --no-deps migrate
+          docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+          bash scripts/tests/verify-worker-db-roles.sh
+          docker compose --profile migration run --rm --no-deps collectstatic
+          docker compose up -d --wait --wait-timeout 120
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
+          docker compose ps
+      - name: Verify Nginx throttles administrative login attempts
+        run: bash scripts/tests/verify-nginx-rate-limit.sh
+      - name: Verify the runtime database role is least-privileged
+        run: docker compose exec -T web python scripts/check-runtime-db-role.py
+      - name: Seed browser modal fixtures
+        run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
+      - name: Cache npm package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
+        run: |
+          mkdir -p artifacts/browser-modal-smoke
+          docker run --rm --network host --ipc=host \
+            -v "$PWD:/work" -w /work \
+            -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
+            -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
+            mcr.microsoft.com/playwright:v1.56.1-noble \
+            bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
+      - name: Dump Django logs when browser smoke tests fail
+        if: failure()
+        run: docker compose logs --tail=160 web
+      - name: Upload browser modal screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-modal-smoke
+          path: artifacts/browser-modal-smoke/
+          if-no-files-found: ignore
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down -v
+
+  secrets:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ "$tmp_env"
+          grep -Eq '^POSTGRES_VK_SYNC_PASSWORD=[0-9a-f]{64}
+      - name: Audit third-party browser assets
+        run: python scripts/audit-third-party-assets.py
+      - name: Compute SRI digests for exact pinned CDN bytes
+        run: python scripts/compute-cdn-sri.py
+      - name: Validate YAML
+        run: yamllint -d relaxed .github/workflows/ci.yml compose.yaml compose.dev.yaml compose.tls.yaml
+
+  container:
+    name: Docker Compose and Nginx
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Compose environments
+        run: |
+          cp .env.example .env
+          cp .env.example .env.dev
+          sed -i 's/^CSP_REPORT_ONLY_ENABLED=false$/CSP_REPORT_ONLY_ENABLED=true/' .env
+          grep -q CSP_REPORT_ONLY_ENABLED=true .env
+      - name: Validate production Compose configuration
+        run: docker compose config --quiet
+      - name: Validate development Compose configuration
+        run: APP_ENV_FILE=.env.dev docker compose --env-file .env.dev -f compose.yaml -f compose.dev.yaml config --quiet
+      - name: Generate temporary TLS fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/tls"
+          openssl req -x509 -nodes -newkey rsa:2048 -days 1 \
+            -keyout "$RUNNER_TEMP/tls/privkey.pem" \
+            -out "$RUNNER_TEMP/tls/fullchain.pem" \
+            -subj "/CN=example.test"
+          chmod 644 "$RUNNER_TEMP/tls/privkey.pem"
+      - name: Validate native Nginx TLS Compose overlay
+        run: |
+          TLS_CERTIFICATE_FILE="$RUNNER_TEMP/tls/fullchain.pem" \
+          TLS_PRIVATE_KEY_FILE="$RUNNER_TEMP/tls/privkey.pem" \
+          COMPOSE_FILE=compose.yaml:compose.tls.yaml \
+          docker compose --env-file .env -f compose.yaml -f compose.tls.yaml config --quiet
+      - name: Build Django image
+        run: docker compose build web migrate collectstatic vk-sync
+      - name: Verify the image defaults to a non-root user
+        run: |
+          image_id="gazprom-kafedra-web:latest"
+          docker image inspect "$image_id" >/dev/null
+          image_user="$(docker image inspect --format '{{.Config.User}}' "$image_id")"
+          test "$image_user" = "app"
+          runtime_uid="$(docker run --rm --entrypoint id "$image_id" -u)"
+          test "$runtime_uid" != "0"
+      - name: Verify the runtime image excludes host-only tools and test suites
+        run: |
+          docker run --rm --entrypoint sh gazprom-kafedra-web:latest -c 'test -f /app/scripts/check-runtime-db-role.py && test ! -f /app/scripts/deploy-vps.sh && test ! -f /app/scripts/tests/verify-postgres-role-upgrade.sh && test ! -f /app/docker/postgres/10-provision-roles.sh && test ! -f /app/news/tests.py && test ! -f /app/compose.yaml && test -f /app/static/docs/IsolineGIS.pdf'
+      - name: Validate Nginx HTTP and TLS configurations
+        run: |
+          docker run --rm \
+            -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/nginx/tls-server.conf:/etc/nginx/tls-enabled.conf:ro" \
+            -v "$RUNNER_TEMP/tls/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro" \
+            -v "$RUNNER_TEMP/tls/privkey.pem:/etc/nginx/certs/privkey.pem:ro" \
+            nginxinc/nginx-unprivileged:1.28-alpine nginx -t
+      - name: Start the full stack and smoke-test HTTP and static files
+        run: |
+          docker compose up -d --wait --wait-timeout 120 db
+          bash scripts/tests/verify-postgres-role-upgrade.sh
+          docker compose --profile migration run --rm --no-deps migrate
+          docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+          bash scripts/tests/verify-worker-db-roles.sh
+          docker compose --profile migration run --rm --no-deps collectstatic
+          docker compose up -d --wait --wait-timeout 120
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+          curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/static/css/styles.css
+          docker compose ps
+      - name: Verify Nginx throttles administrative login attempts
+        run: bash scripts/tests/verify-nginx-rate-limit.sh
+      - name: Verify the runtime database role is least-privileged
+        run: docker compose exec -T web python scripts/check-runtime-db-role.py
+      - name: Seed browser modal fixtures
+        run: docker compose exec -T web python manage.py shell < scripts/seed_browser_modal_smoke.py
+      - name: Cache npm package downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
+        run: |
+          mkdir -p artifacts/browser-modal-smoke
+          docker run --rm --network host --ipc=host \
+            -v "$PWD:/work" -w /work \
+            -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
+            -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
+            mcr.microsoft.com/playwright:v1.56.1-noble \
+            bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
+      - name: Dump Django logs when browser smoke tests fail
+        if: failure()
+        run: docker compose logs --tail=160 web
+      - name: Upload browser modal screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-modal-smoke
+          path: artifacts/browser-modal-smoke/
+          if-no-files-found: ignore
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down -v
+
+  secrets:
+    name: Secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+ "$tmp_env"
           rm -f "$tmp_env"
       - name: Audit third-party browser assets
         run: python scripts/audit-third-party-assets.py
@@ -281,6 +634,8 @@ jobs:
           docker compose up -d --wait --wait-timeout 120 db
           bash scripts/tests/verify-postgres-role-upgrade.sh
           docker compose --profile migration run --rm --no-deps migrate
+          docker compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+          bash scripts/tests/verify-worker-db-roles.sh
           docker compose --profile migration run --rm --no-deps collectstatic
           docker compose up -d --wait --wait-timeout 120
           curl --fail --retry 5 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/healthz/

@@ -89,6 +89,8 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertNotIn("POSTGRES_PASSWORD", web_env)
         self.assertNotIn("VK_ACCESS_TOKEN", web_env)
         self.assertIn("VK_ACCESS_TOKEN", sync_env)
+        self.assertIn("POSTGRES_CLEANUP_USER", services["privacy-cleanup"]["environment"]["DATABASE_URL"])
+        self.assertIn("POSTGRES_VK_SYNC_USER", sync_env["DATABASE_URL"])
         self.assertNotIn("egress", services["web"]["networks"])
         self.assertIn("POSTGRES_MIGRATION_USER", migration_env["DATABASE_URL"])
         self.assertEqual(services["migrate"]["profiles"], ["migration"])
@@ -116,6 +118,9 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("FROM pg_class AS c", script)
         self.assertNotIn("REASSIGN OWNED", script)
         self.assertIn("NOBYPASSRLS", script)
+        self.assertIn("GRANT SELECT (created_at, ip_address), UPDATE (ip_address, user_agent, session_key)", script)
+        self.assertIn("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.news_news, public.news_newsimage", script)
+        self.assertIn("GRANT SELECT (cache_key), DELETE ON TABLE public.django_cache", script)
 
     def test_gunicorn_control_socket_is_disabled_for_read_only_runtime(self):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")

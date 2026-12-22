@@ -9,6 +9,10 @@ services:
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
       POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:?Set POSTGRES_MIGRATION_USER in .env}
       POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}
+      POSTGRES_CLEANUP_USER: ${POSTGRES_CLEANUP_USER:-gazprom_kafedra_cleanup}
+      POSTGRES_CLEANUP_PASSWORD: ${POSTGRES_CLEANUP_PASSWORD:-${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}}
+      POSTGRES_VK_SYNC_USER: ${POSTGRES_VK_SYNC_USER:-gazprom_kafedra_vk_sync}
+      POSTGRES_VK_SYNC_PASSWORD: ${POSTGRES_VK_SYNC_PASSWORD:-${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/10-provision-roles.sh:/docker-entrypoint-initdb.d/10-provision-roles.sh:ro
@@ -103,7 +107,7 @@ services:
     environment:
       DJANGO_SECRET_KEY: "privacy-cleanup-worker-does-not-serve-http-requests"
       DJANGO_DEBUG: "false"
-      DATABASE_URL: postgresql://${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DATABASE_URL: postgresql://${POSTGRES_CLEANUP_USER:-gazprom_kafedra_cleanup}:${POSTGRES_CLEANUP_PASSWORD:-${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       DB_CONN_MAX_AGE: ${DB_CONN_MAX_AGE:-60}
       RUN_STARTUP_MIGRATIONS: "false"
       RUN_STARTUP_CACHE_SETUP: "false"
@@ -137,7 +141,7 @@ services:
     environment:
       DJANGO_SECRET_KEY: "vk-sync-worker-does-not-serve-http-requests"
       DJANGO_DEBUG: "false"
-      DATABASE_URL: postgresql://${POSTGRES_APP_USER:?Set POSTGRES_APP_USER in .env}:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      DATABASE_URL: postgresql://${POSTGRES_VK_SYNC_USER:-gazprom_kafedra_vk_sync}:${POSTGRES_VK_SYNC_PASSWORD:-${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       DB_CONN_MAX_AGE: "0"
       VK_GROUP_ID: ${VK_GROUP_ID:-}
       VK_ACCESS_TOKEN: ${VK_ACCESS_TOKEN:-}
