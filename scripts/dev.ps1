@@ -26,8 +26,20 @@ try {
     $Compose = @("compose", "--env-file", ".env.dev", "-f", "compose.yaml", "-f", "compose.dev.yaml")
     switch ($Command) {
         "up" {
-            & docker @Compose up -d --build --wait --wait-timeout 180
-            if ($LASTEXITCODE -ne 0) { throw "Не удалось запустить Docker Compose." }
+            & docker @Compose --profile migration build web migrate collectstatic vk-sync
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось собрать образы." }
+            & docker @Compose up -d --wait --wait-timeout 180 db
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось запустить PostgreSQL." }
+            & docker @Compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось подготовить роли PostgreSQL." }
+            & docker @Compose --profile migration run --rm --no-deps migrate
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось выполнить миграции." }
+            & docker @Compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось выдать права фоновым ролям." }
+            & docker @Compose --profile migration run --rm --no-deps collectstatic
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось собрать статические файлы." }
+            & docker @Compose up -d --wait --wait-timeout 180
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось запустить приложение." }
             & docker @Compose ps
             if ($LASTEXITCODE -ne 0) { throw "Не удалось получить статус контейнеров." }
             Write-Host "Приложение: http://127.0.0.1:8080"
@@ -38,7 +50,14 @@ try {
         "ps" { & docker @Compose ps }
         "shell" { & docker @Compose exec web python manage.py shell }
         "test" { & docker @Compose exec web python manage.py test --verbosity 2 }
-        "migrate" { & docker @Compose exec web python manage.py migrate }
+        "migrate" {
+            & docker @Compose up -d --wait --wait-timeout 180 db
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось запустить PostgreSQL." }
+            & docker @Compose --profile migration run --rm --no-deps migrate
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось выполнить миграции." }
+            & docker @Compose exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+            if ($LASTEXITCODE -ne 0) { throw "Не удалось обновить права фоновых ролей." }
+        }
         "makemigrations" { & docker @Compose exec web python manage.py makemigrations @ExtraArgs }
         "createsuperuser" { & docker @Compose exec web python manage.py createsuperuser }
         "config" { & docker @Compose config }

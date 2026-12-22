@@ -34,7 +34,13 @@ export APP_ENV_FILE="$ENV_FILE"
 COMPOSE=(docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
 case "$COMMAND" in
   up)
-    "${COMPOSE[@]}" up -d --build --wait --wait-timeout 180
+    "${COMPOSE[@]}" --profile migration build web migrate collectstatic vk-sync
+    "${COMPOSE[@]}" up -d --wait --wait-timeout 180 db
+    "${COMPOSE[@]}" exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+    "${COMPOSE[@]}" --profile migration run --rm --no-deps migrate
+    "${COMPOSE[@]}" exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+    "${COMPOSE[@]}" --profile migration run --rm --no-deps collectstatic
+    "${COMPOSE[@]}" up -d --wait --wait-timeout 180
     "${COMPOSE[@]}" ps
     echo "Application: http://127.0.0.1:8080"
     ;;
@@ -44,7 +50,11 @@ case "$COMMAND" in
   ps) "${COMPOSE[@]}" ps ;;
   shell) "${COMPOSE[@]}" exec web python manage.py shell ;;
   test) "${COMPOSE[@]}" exec web python manage.py test --verbosity 2 ;;
-  migrate) "${COMPOSE[@]}" exec web python manage.py migrate ;;
+  migrate)
+    "${COMPOSE[@]}" up -d --wait --wait-timeout 180 db
+    "${COMPOSE[@]}" --profile migration run --rm --no-deps migrate
+    "${COMPOSE[@]}" exec -T db sh /docker-entrypoint-initdb.d/10-provision-roles.sh
+    ;;
   makemigrations) "${COMPOSE[@]}" exec web python manage.py makemigrations "${@:2}" ;;
   createsuperuser) "${COMPOSE[@]}" exec web python manage.py createsuperuser ;;
   config) "${COMPOSE[@]}" config ;;
