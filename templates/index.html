@@ -13,7 +13,7 @@
              @mouseenter="setPauseReason('hover', true)"
              @mouseleave="setPauseReason('hover', false)"
              @focusin="setPauseReason('focus', true)"
-             @focusout="$event.relatedTarget && !$el.contains($event.relatedTarget) ? setPauseReason('focus', false) : null">
+             @focusout="$nextTick(() => { if (!$el.contains(document.activeElement)) setPauseReason('focus', false); })">
             <div class="homepage-carousel-viewport"
                  role="region"
                  aria-label="Фотогалерея кафедры"
