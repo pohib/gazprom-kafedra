@@ -9,3 +9,16 @@ status_codes="$(
 )"
 printf '%s\n' "$status_codes"
 grep -q '^429$' <<<"$status_codes"
+
+for path in / /static/css/styles.css /media/__security_header_probe__; do
+    headers="$(curl --silent --show-error --dump-header - --output /dev/null "http://127.0.0.1:8080$path")"
+    for expected in \
+        'Cross-Origin-Opener-Policy: same-origin' \
+        'Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), browsing-topics=()' \
+        'X-Permitted-Cross-Domain-Policies: none'; do
+        if ! grep --ignore-case --fixed-strings --quiet "$expected" <<<"$headers"; then
+            printf 'Missing response header on %s: %s\\n' "$path" "$expected" >&2
+            exit 1
+        fi
+    done
+done
