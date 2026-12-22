@@ -243,7 +243,6 @@ function curriculum() {
             this.courseImage = course.image || '';
             this.isModalOpen = true;
             document.body.classList.add('modal-open');
-            document.getElementById('modal').classList.remove('hidden');
             this.$nextTick(() => {
                 if (this.isModalOpen) {
                     document.getElementById('course-modal-close')?.focus({ preventScroll: true });
@@ -253,7 +252,6 @@ function curriculum() {
         closeModal() {
             document.body.classList.remove('modal-open');
             this.isModalOpen = false;
-            document.getElementById('modal')?.classList.add('hidden');
             const returnFocus = this.modalReturnFocus;
             this.modalReturnFocus = null;
             if (returnFocus && returnFocus.isConnected && typeof returnFocus.focus === 'function') {
