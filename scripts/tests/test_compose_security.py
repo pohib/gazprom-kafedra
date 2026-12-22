@@ -53,6 +53,23 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertEqual(static_block.count(header), 1)
         self.assertEqual(media_block.count(header), 1)
 
+
+    def test_browser_security_headers_cover_dynamic_static_and_media_responses(self):
+        nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
+        expected = (
+            'add_header Cross-Origin-Opener-Policy "same-origin" always;',
+            'add_header Permissions-Policy "camera=(), microphone=(), payment=(), usb=(), browsing-topics=()" always;',
+            "add_header X-Permitted-Cross-Domain-Policies none always;",
+        )
+        static_block = nginx.split("location /static/ {", 1)[1].split("location /media/ {", 1)[0]
+        media_block = nginx.split("location /media/ {", 1)[1].split("location ~ ^/[^/]+/login", 1)[0]
+        server_block = nginx.split("server {", 1)[1].split("location /static/ {", 1)[0]
+        for header in expected:
+            with self.subTest(header=header):
+                self.assertIn(header, static_block)
+                self.assertIn(header, media_block)
+                self.assertIn(header, server_block)
+
     def test_tls_compose_uses_https_healthcheck(self):
         tls_compose = (ROOT / "compose.tls.yaml").read_text(encoding="utf-8")
         self.assertIn("https://127.0.0.1:8443/static/css/styles.css", tls_compose)
