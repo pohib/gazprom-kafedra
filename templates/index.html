@@ -4,7 +4,7 @@
 {% block title %}Главная{% endblock %}
 
 {% block content %}
-<div class="container mx-auto no-horizontal-scroll">
+<div class="container mx-auto no-horizontal-scroll homepage-content">
     <section class="homepage-hero shadow-xl animate__animated animate__fadeInUp"><div class="container mx-auto px-4 flex flex-col lg:flex-row items-center homepage-hero-layout"><div class="homepage-hero-copy w-full lg:w-7/12"><span class="homepage-hero-kicker">Магистратура · 21.04.01</span><p class="homepage-hero-overline">НЕФТЕГАЗОВОЕ ДЕЛО</p><h1 class="homepage-hero-title">Инжиниринг геологоразведки и разработки газовых месторождений</h1><p class="homepage-hero-description">Практико-ориентированная подготовка специалистов для решения современных инженерных и технологических задач нефтегазовой отрасли.</p><div class="homepage-hero-facts"><div><span>Форма обучения</span><strong>Очная</strong></div><div><span>Уровень</span><strong>Магистратура</strong></div><div><span>Срок обучения</span><strong>2 года</strong></div></div><a class="homepage-hero-link" href="{% url 'plan' %}">Посмотреть учебный план</a></div><div class="homepage-hero-visual"><img src="{% static 'img/header/factory-hero.png' %}" alt="Промышленный объект нефтегазовой отрасли"></div></div><button type="button" class="homepage-scroll-cue" id="scrollIcon" aria-label="Перейти к фотогалерее">↓</button></section>
     <section class="container mt-8 mx-auto wow animate__animated animate__fadeInUp" id="targetSection">
         {{ carousel_items|json_script:"homepage-carousel-data" }}
