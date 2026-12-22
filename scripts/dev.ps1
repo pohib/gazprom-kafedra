@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet("up", "down", "restart", "logs", "ps", "shell", "test", "migrate", "createsuperuser", "makemigrations", "config", "help")]
     [string]$Command = "up",
