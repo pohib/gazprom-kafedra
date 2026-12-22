@@ -18,10 +18,9 @@ try {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw "Docker Desktop / Docker CLI не найден." }
     docker compose version | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Требуется Docker Compose v2." }
-    if (-not (Test-Path ".env.dev")) {
-        python scripts/generate-secrets.py --mode dev --env-file .env.dev
-        if ($LASTEXITCODE -ne 0) { throw "Не удалось создать .env.dev." }
-    }
+    # Keep existing local secrets stable while adding any newly required variables.
+    python scripts/generate-secrets.py --mode dev --env-file .env.dev
+    if ($LASTEXITCODE -ne 0) { throw "Не удалось подготовить .env.dev." }
     $env:APP_ENV_FILE = ".env.dev"
     $Compose = @("compose", "--env-file", ".env.dev", "-f", "compose.yaml", "-f", "compose.dev.yaml")
     switch ($Command) {
