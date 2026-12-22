@@ -4,6 +4,7 @@ from .models import HomepageSlide, Visit, PlanEvent
 from django.db import models
 from django import forms
 from django.utils import timezone
+from django.utils.html import format_html
 
 @admin.register(Visit)
 class VisitAdmin(admin.ModelAdmin):
