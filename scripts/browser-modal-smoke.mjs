@@ -240,6 +240,10 @@ async function testPlanCourseModal() {
     await check(await disciplineTabs.nth(1).getAttribute("aria-pressed") === "true", "Selected discipline tab did not expose aria-pressed");
     await professorDialog.getByRole("button", { name: "Закрыть окно преподавателя" }).click();
     await professorDialog.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => {
+        const trigger = document.querySelector(".professor-card");
+        return trigger instanceof HTMLElement && document.activeElement === trigger;
+    }, null, { timeout: 2000 });
     await check(await professorCard.evaluate(element => document.activeElement === element), "Professor dialog did not restore focus to its card");
     await check(pageErrors.length === 0, "Plan modal browser errors: " + pageErrors.join(" | "));
     await context.close();
