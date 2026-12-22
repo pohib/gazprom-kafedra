@@ -1,82 +1,12 @@
-window.homepageCarousel = ({ items }) => ({
-    items,
-    active: 0,
-    intervalId: null,
-    pauseReasons: new Set(),
-
-    init() {
-        this.visibilityHandler = () => this.syncAutoSlide();
-        this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        this.motionHandler = event => this.setPauseReason('reduced-motion', event.matches);
-        document.addEventListener('visibilitychange', this.visibilityHandler);
-        this.motionQuery.addEventListener('change', this.motionHandler);
-        this.setPauseReason('reduced-motion', this.motionQuery.matches);
-        this.$nextTick(() => this.syncAutoSlide());
-    },
-
-    destroy() {
-        this.stopAutoSlide();
-        document.removeEventListener('visibilitychange', this.visibilityHandler);
-        this.motionQuery?.removeEventListener('change', this.motionHandler);
-    },
-
-    prefersReducedMotion() {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    },
-
-    goTo(index, restart = true) {
-        const slider = this.$refs.slider;
-        if (!slider || !this.items.length) return;
-
-        this.active = Math.max(0, Math.min(index, this.items.length - 1));
-        slider.scrollTo({
-            left: this.active * slider.clientWidth,
-            behavior: this.prefersReducedMotion() ? 'auto' : 'smooth'
-        });
-        if (restart) this.syncAutoSlide();
-    },
-
-    previous() {
-        this.goTo(Math.max(0, this.active - 1));
-    },
-
-    next() {
-        this.goTo((this.active + 1) % this.items.length);
-    },
-
-    toggleRotation() {
-        this.setPauseReason('manual', !this.pauseReasons.has('manual'));
-    },
-
-    onScroll() {
-        const slider = this.$refs.slider;
-        if (!slider || !slider.clientWidth) return;
-        this.active = Math.max(0, Math.min(
-            this.items.length - 1,
-            Math.round(slider.scrollLeft / slider.clientWidth)
-        ));
-    },
-
-    setPauseReason(reason, paused) {
-        if (paused) this.pauseReasons.add(reason);
-        else this.pauseReasons.delete(reason);
-        this.syncAutoSlide();
-    },
-
-    syncAutoSlide() {
-        this.stopAutoSlide();
-        if (this.pauseReasons.size > 0 || document.hidden || this.items.length < 2) return;
-        this.intervalId = window.setInterval(() => {
-            this.goTo((this.active + 1) % this.items.length, false);
-        }, 7000);
-    },
-
-    stopAutoSlide() {
-        if (this.intervalId !== null) {
-            window.clearInterval(this.intervalId);
-            this.intervalId = null;
-        }
-    }
+window.homepageCarousel = ({items=[]}={}) => ({
+ items:Array.isArray(items)?items:[], active:0, intervalId:null, pauseReasons:new Set(),
+ init(){this.visibilityHandler=()=>this.syncAutoSlide();document.addEventListener('visibilitychange',this.visibilityHandler);this.$nextTick(()=>this.syncAutoSlide());},
+ destroy(){this.stopAutoSlide();document.removeEventListener('visibilitychange',this.visibilityHandler);},
+ goTo(index,restart=true){if(!this.items.length)return;this.active=(index+this.items.length)%this.items.length;if(restart)this.syncAutoSlide();},
+ previous(){this.goTo(this.active-1);}, next(){this.goTo(this.active+1);},
+ setPauseReason(reason,paused){if(paused)this.pauseReasons.add(reason);else this.pauseReasons.delete(reason);this.syncAutoSlide();},
+ syncAutoSlide(){this.stopAutoSlide();if(this.pauseReasons.size||document.hidden||this.items.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;this.intervalId=window.setInterval(()=>this.goTo(this.active+1,false),6500);},
+ stopAutoSlide(){if(this.intervalId!==null){window.clearInterval(this.intervalId);this.intervalId=null;}}
 });
 
     let currentImageIndex = 0;

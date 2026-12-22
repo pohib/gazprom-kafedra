@@ -2,6 +2,8 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from news.views import events as news_events
 from django.views.decorators.csrf import csrf_protect
+from django.templatetags.static import static
+from .models import HomepageSlide
 
 def healthz(request):
     """Lightweight process health endpoint for deployment probes."""
@@ -10,7 +12,19 @@ def healthz(request):
 
 @csrf_protect
 def index(request):
-    return render(request, 'index.html')
+    slides = HomepageSlide.objects.filter(is_active=True).order_by("sort_order", "id")
+    items = [{"src": slide.image.url, "title": slide.title, "description": slide.description} for slide in slides if slide.image]
+    if not items:
+        items = [{"src": static(f"img/carousel/image-{n}.jpg"), "title": title, "description": description} for n, title, description in [
+            (1, "Выступление на форуме «Россия»", "Студентка базовой кафедры ВНИИГАЗа ТИУ на выставке-форуме «Россия»."),
+            (2, "Уникальные проекты магистрантов", "Магистранты создают проекты и вносят вклад в научно-исследовательскую деятельность Института."),
+            (3, "Магистранты и ученые", "Магистранты встретились с учеными Института на лекции."),
+            (4, "«Энергия опыта»", "Магистранты знакомятся с учеными Института."),
+            (6, "Практика в Тюмени", "Магистранты проходят практику в Тюменском центре исследований пластовых систем."),
+            (7, "Посещение Сибирского Учебного Центра", "Магистранты посетили Сибирский Учебный Центр."),
+            (8, "Международная олимпиада PetroCup", "Студенты кафедры выступили в Лиге Северной Евразии PetroCup."),
+        ]]
+    return render(request, "index.html", {"carousel_items": items})
 
 @csrf_protect
 def enrollment(request):

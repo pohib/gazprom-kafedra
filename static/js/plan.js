@@ -285,7 +285,9 @@ function curriculum() {
 
 function professors() {
     return {
-        selectedProfessor: 0,
+        selectedProfessor: null,
+        activeDiscipline: 0,
+        professorReturnFocus: null,
         professorList: [
             {
                 shortName: 'Вотчель В.А.',
@@ -669,8 +671,25 @@ function professors() {
                     ]
                 },
             ],
-        selectProfessor(index) {
+        openProfessor(index) {
+            this.professorReturnFocus = document.activeElement;
             this.selectedProfessor = index;
+            this.activeDiscipline = 0;
+            document.documentElement.classList.add('professor-modal-open');
+            this.$nextTick(() => this.$el.querySelector('.professor-modal-close')?.focus());
+        },
+        closeProfessor() {
+            if (this.selectedProfessor === null) return;
+            this.selectedProfessor = null;
+            document.documentElement.classList.remove('professor-modal-open');
+            this.$nextTick(() => this.professorReturnFocus?.focus());
+        },
+        trapProfessorFocus(event) {
+            if (event.key !== 'Tab') return;
+            const nodes = [...this.$el.querySelectorAll('.professor-modal button, .professor-modal a[href]')].filter(el => el.offsetParent !== null);
+            if (!nodes.length) return;
+            if (event.shiftKey && document.activeElement === nodes[0]) { event.preventDefault(); nodes[nodes.length-1].focus(); }
+            else if (!event.shiftKey && document.activeElement === nodes[nodes.length-1]) { event.preventDefault(); nodes[0].focus(); }
         }
     };
 }

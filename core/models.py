@@ -1,5 +1,23 @@
 from django.db import models
 from django.utils import timezone
+from core.validators import validate_uploaded_image
+class HomepageSlide(models.Model):
+    title = models.CharField(max_length=200, verbose_name="Заголовок")
+    description = models.TextField(blank=True, verbose_name="Описание")
+    image = models.ImageField(upload_to="homepage/carousel/", validators=[validate_uploaded_image], verbose_name="Фотография")
+    sort_order = models.PositiveIntegerField(default=0, verbose_name="Порядок")
+    is_active = models.BooleanField(default=True, verbose_name="Показывать на главной")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Добавлено")
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "Слайд главной страницы"
+        verbose_name_plural = "Карусель главной страницы"
+
+    def __str__(self):
+        return self.title
+
+
 class Visit(models.Model):
     ip_address = models.GenericIPAddressField(blank=True, null=True, verbose_name='IP адрес')
     city = models.CharField(max_length=100, blank=True, null=True, default='Не определено', verbose_name='Город')

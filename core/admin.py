@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
-from .models import Visit, PlanEvent
+from .models import HomepageSlide, Visit, PlanEvent
 from django.db import models
 from django import forms
 from django.utils import timezone
@@ -57,3 +57,22 @@ class PlanEventAdmin(admin.ModelAdmin):
         ('Дата 5', {'fields': ('day5', 'month5')}),
         ('Дата 6', {'fields': ('day6', 'month6')}),
     )
+
+@admin.register(HomepageSlide)
+class HomepageSlideAdmin(admin.ModelAdmin):
+    list_display = ("image_preview", "title", "sort_order", "is_active", "created_at")
+    list_editable = ("sort_order", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("title", "description")
+    ordering = ("sort_order", "id")
+    readonly_fields = ("image_preview", "created_at")
+    fieldsets = (
+        ("Содержимое", {"fields": ("title", "description", "image", "image_preview")}),
+        ("Публикация", {"fields": ("is_active", "sort_order", "created_at")}),
+    )
+
+    @admin.display(description="Предпросмотр")
+    def image_preview(self, obj):
+        if not obj or not obj.image:
+            return "Изображение не загружено"
+        return format_html('<img src="{}" alt="" style="width:240px;height:135px;object-fit:cover;border-radius:12px">', obj.image.url)

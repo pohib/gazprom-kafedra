@@ -87,70 +87,10 @@
                 class="mt-4 px-4 py-2 bg-blue-500 text-white rounded focus-visible:outline focus-visible:outline-2">Закрыть</button>
         </div>
     </div>
-    <h1 class="header mt-16 font-semibold">Преподавательский состав</h1>
-    <div class="flex flex-col md:flex-row mt-8" x-data="professors()">
-        <div class="w-full md:w-1/4 bg-white p-4 rounded shadow-lg flex flex-col items-center">
-            <ul class="w-full">
-                <template :key="index" x-for="(professor, index) in professorList">
-                    <li class="wow animate__animated animate__fadeInDown">
-                        <button :class="{'active': selectedProfessor === index}" @click="selectProfessor(index)"
-                                class="professor-btn" x-text="professor.shortName"></button>
-                    </li>
-                </template>
-            </ul>
-        </div>
-        <div class="w-full md:w-3/4 bg-white p-4 ml-0 md:ml-4 mt-4 md:mt-0 rounded shadow-lg ">
-            <div class="professor-info" x-show="selectedProfessor !== null">
-                <div class="flex justify-center mb-4">
-                    <img :src="professorList[selectedProfessor].photo" alt="Professor Photo" class="professor-photo">
-                </div>
-                <div class="text-center mb-4 ">
-                    <div class="professor-details justify-center ">
-                        <img alt="Graduate Icon" src="{% static 'img/icons/graduate.png' %}" width="52">
-                        <h2 class="text-2xl font-bold ml-2" x-text="professorList[selectedProfessor].fullName"></h2>
-                    </div>
-                    <div class="professor-details">
-                        <img alt="Suitcase Icon" src="{% static 'img/icons/suitcase.png' %}" width="24">
-                        <p class="text-xl" x-text="professorList[selectedProfessor].position"></p>
-                    </div>
-                </div>
-                <div class="professor-section" x-data="{ selectedDiscipline: 0 }">
-                    <h3 class="text-xl font-bold">Дисциплины</h3>
-                    <template x-if="professorList[selectedProfessor].disciplines.length > 1">
-                        <div class="flex justify-center space-x-2 mb-4">
-                            <template :key="index"
-                                    x-for="(discipline, index) in professorList[selectedProfessor].disciplines">
-                                <button :class="{'active': selectedDiscipline === index}"
-                                        @click="selectedDiscipline = index" class="semester-btn"
-                                        x-text="discipline.subject"></button>
-                            </template>
-                        </div>
-                    </template>
-                    <div class="professor-details">
-                        <img alt="Subject Icon" src="{% static 'img/icons/subject.png' %}" width="24">
-                        <p class="text-xl ml-2"
-                        x-text="professorList[selectedProfessor].disciplines[selectedDiscipline].subject"></p>
-                    </div>
-                    <p><strong>В результате работы по дисциплине Магистрант сможет:</strong></p>
-                    <ul>
-                        <template
-                                :key="skill"
-                                x-for="skill in professorList[selectedProfessor].disciplines[selectedDiscipline].skills">
-                            <li><strong x-text="skill.split(':')[0] + ':'"></strong> <span x-text="skill.slice(skill.indexOf(':') + 1).trim()"></span></li>
-                        </template>
-                    </ul>
-                </div>
-                <div class="professor-section mt-4">
-                    <h3 class="text-xl font-bold">Круг задач в периметре компании</h3>
-                    <ul>
-                        <template :key="task" x-for="task in professorList[selectedProfessor].tasks">
-                            <li x-text="task"></li>
-                        </template>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
+    <section class="professors-section mt-16" x-data="professors()">
+<div class="professors-heading"><div><span class="professors-eyebrow">Экспертный состав</span><h2 class="header font-semibold">Преподавательский состав</h2><p class="professors-intro">Специалисты отрасли, которые делятся практическим опытом и ведут профильные дисциплины магистратуры.</p></div><span class="professors-count" x-text="professorList.length+' преподавателей'"></span></div>
+<div class="professor-card-grid"><template x-for="(professor,index) in professorList" :key="professor.shortName"><button type="button" class="professor-card" @click="openProfessor(index)" :aria-label="'Открыть информацию: '+professor.fullName" aria-haspopup="dialog"><img :src="professor.photo" :alt="professor.fullName" class="professor-card-photo"><span class="professor-card-copy"><strong class="professor-card-name" x-text="professor.fullName"></strong><span class="professor-card-position" x-text="professor.position"></span><span class="professor-card-meta"><span x-text="professor.disciplines.length+' дисциплин'"></span><span>Подробнее →</span></span></span></button></template></div>
+<div class="professor-modal-backdrop" x-show="selectedProfessor!==null" x-cloak x-transition.opacity @click.self="closeProfessor()" @keydown.window.escape="closeProfessor()"><section class="professor-modal" x-show="selectedProfessor!==null" x-transition role="dialog" aria-modal="true" aria-labelledby="professor-modal-title" @keydown.tab="trapProfessorFocus($event)"><button class="professor-modal-close" @click="closeProfessor()" aria-label="Закрыть">×</button><template x-if="selectedProfessor!==null"><div class="professor-modal-scroll"><header class="professor-modal-header"><img :src="professorList[selectedProfessor].photo" :alt="professorList[selectedProfessor].fullName"><div><span class="professors-eyebrow">Преподаватель кафедры</span><h2 id="professor-modal-title" x-text="professorList[selectedProfessor].fullName"></h2><p x-text="professorList[selectedProfessor].position"></p><p class="professor-contacts"><a x-show="professorList[selectedProfessor].email" :href="'mailto:'+professorList[selectedProfessor].email" x-text="professorList[selectedProfessor].email"></a><a x-show="professorList[selectedProfessor].phone" :href="'tel:'+professorList[selectedProfessor].phone.replace(/[^+\\d]/g,'')" x-text="professorList[selectedProfessor].phone"></a></p></div></header><main class="professor-modal-body"><section><h3>Дисциплины</h3><div class="professor-discipline-tabs" x-show="professorList[selectedProfessor].disciplines.length>1"><template x-for="(d,i) in professorList[selectedProfessor].disciplines" :key="d.subject"><button @click="activeDiscipline=i" :class="{'is-active':activeDiscipline===i}" x-text="d.subject"></button></template></div><h4 x-text="professorList[selectedProfessor].disciplines[activeDiscipline].subject"></h4><p>В результате освоения дисциплины магистрант сможет:</p><ul><template x-for="(skill,i) in professorList[selectedProfessor].disciplines[activeDiscipline].skills" :key="i"><li><strong x-text="skill.split(':')[0]+':'"></strong> <span x-text="skill.slice(skill.indexOf(':')+1).trim()"></span></li></template></ul></section><section><h3>Круг задач в периметре компании</h3><ul><template x-for="(task,i) in professorList[selectedProfessor].tasks" :key="i"><li x-text="task"></li></template></ul></section></main><footer class="professor-modal-footer"><span>Базовая кафедра «Газпром ВНИИГАЗ» ТИУ</span><button @click="closeProfessor()">Закрыть</button></footer></div></template></section></div></section>
 </div>
 
 <div class="container mx-auto mt-10">
