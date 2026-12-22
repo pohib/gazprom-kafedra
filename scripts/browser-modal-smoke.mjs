@@ -256,11 +256,14 @@ async function testPlanSkillsRendering() {
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => {
-        const firstSkill = document.querySelector("#plan-page .professor-section ul li");
-        return firstSkill && firstSkill.children.length === 2;
-    }, null, { timeout: 10000 });
-    const result = await page.locator("#plan-page .professor-section ul li").first().evaluate(element => ({
+    const professorCard = page.locator(".professor-card").first();
+    await professorCard.waitFor({ state: "visible" });
+    await professorCard.click();
+    const professorDialog = page.getByRole("dialog", { name: /Вотчель Виталий Андреевич/ });
+    await professorDialog.waitFor({ state: "visible" });
+    const firstSkill = professorDialog.locator(".professor-modal-body section:first-child ul li").first();
+    await firstSkill.waitFor({ state: "visible" });
+    const result = await firstSkill.evaluate(element => ({
         childTags: Array.from(element.children, child => child.tagName),
         label: element.querySelector("strong")?.textContent.trim(),
         description: element.querySelector("span")?.textContent.trim(),
@@ -270,7 +273,9 @@ async function testPlanSkillsRendering() {
     await check(["Знать:", "Уметь:", "Владеть:"].includes(result.label), "Plan skills: label was not rendered as text");
     await check(Boolean(result.description), "Plan skills: description is empty");
     await check(!result.hasHtmlDirective, "Plan skills: x-html remains on rendered content");
-    await check(await page.locator("#plan-page [x-html]").count() === 0, "Plan page still contains x-html directives");
+    await check(await page.locator("[x-html]").count() === 0, "Plan page still contains x-html directives");
+    await professorDialog.getByRole("button", { name: "Закрыть окно преподавателя" }).click();
+    await professorDialog.waitFor({ state: "hidden" });
     await check(pageErrors.length === 0, "Plan skills: browser errors: " + pageErrors.join(" | "));
     await page.screenshot({ path: outputDir + "/plan-skills.png", fullPage: false });
     await context.close();
