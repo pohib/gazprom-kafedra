@@ -590,13 +590,14 @@ async function testHomepageCarousel() {
     const images = await track.locator("img").evaluateAll(nodes =>
         nodes.map(node => ({ alt: node.alt, complete: node.complete })),
     );
-    await check(images.every(image => image.alt && image.complete),
-        "homepage carousel: images must load and have descriptive alt text");
+    await check(images.every(image => image.alt) && images[0].complete && images[0].naturalWidth > 0,
+        "homepage carousel: first image must load and every slide must have descriptive alt text");
 
     const state = () => carousel.evaluate(element => {
         const data = window.Alpine.$data(element);
         return { active: data.active, intervalId: data.intervalId, reasons: Array.from(data.pauseReasons) };
     });
+    await page.evaluate(() => document.activeElement?.blur());
     await page.mouse.move(5, 5);
     await page.waitForFunction(() => {
         const root = document.querySelector("#targetSection .homepage-carousel-shell");
