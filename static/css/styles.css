@@ -3807,3 +3807,80 @@ body.graduate-modal-open::-webkit-scrollbar {
         scroll-behavior: auto;
     }
 }
+
+
+/* Professor directory: full-width heading and consistent, taller cards. */
+#plan-page .professors-section {
+    width: 100%;
+    min-width: 0;
+}
+#plan-page .professors-heading {
+    width: 100%;
+    align-items: flex-end;
+}
+#plan-page .professors-heading > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+#plan-page .professors-heading .header {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+#plan-page .professors-count {
+    flex: 0 0 auto;
+}
+#plan-page .professor-card {
+    min-height: 190px;
+    align-items: stretch;
+    padding: 1.15rem;
+}
+#plan-page .professor-card-photo {
+    flex: 0 0 132px;
+    width: 132px;
+    height: 158px;
+    align-self: center;
+}
+#plan-page .professor-card-copy {
+    flex: 1 1 auto;
+    align-self: stretch;
+    min-width: 0;
+}
+#plan-page .professor-card-meta {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: auto;
+    padding-top: .65rem;
+}
+#plan-page .professor-card-meta > span:last-child {
+    flex: 0 0 auto;
+    margin-left: auto;
+    text-align: right;
+}
+@media (max-width: 650px) {
+    #plan-page .professor-card {
+        min-height: 166px;
+        padding: .9rem;
+    }
+    #plan-page .professor-card-photo {
+        flex-basis: 108px;
+        width: 108px;
+        height: 136px;
+    }
+    #plan-page .professor-card-meta {
+        gap: .4rem;
+        font-size: .72rem;
+    }
+    #plan-page .professors-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #plan-page .professor-card {
+        transition: none;
+    }
+}
