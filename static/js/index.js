@@ -1,13 +1,64 @@
-window.homepageCarousel = ({items=[]}={}) => ({
- items:Array.isArray(items)?items:[], active:0, intervalId:null, pauseReasons:new Set(),
- init(){this.visibilityHandler=()=>this.syncAutoSlide();document.addEventListener('visibilitychange',this.visibilityHandler);this.$nextTick(()=>this.syncAutoSlide());},
- destroy(){this.stopAutoSlide();document.removeEventListener('visibilitychange',this.visibilityHandler);},
- goTo(index,restart=true){if(!this.items.length)return;this.active=(index+this.items.length)%this.items.length;if(restart)this.syncAutoSlide();},
- previous(){this.goTo(this.active-1);}, next(){this.goTo(this.active+1);},
- setPauseReason(reason,paused){if(paused)this.pauseReasons.add(reason);else this.pauseReasons.delete(reason);this.syncAutoSlide();},
- syncAutoSlide(){this.stopAutoSlide();if(this.pauseReasons.size||document.hidden||this.items.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;this.intervalId=window.setInterval(()=>this.goTo(this.active+1,false),6500);},
- stopAutoSlide(){if(this.intervalId!==null){window.clearInterval(this.intervalId);this.intervalId=null;}}
-});
+window.homepageCarousel = (payload = []) => {
+    const items = Array.isArray(payload)
+        ? payload
+        : (Array.isArray(payload?.items) ? payload.items : []);
+
+    return {
+        items,
+        active: 0,
+        intervalId: null,
+        pauseReasons: new Set(),
+        visibilityHandler: null,
+        motionQuery: null,
+        motionHandler: null,
+
+        init() {
+            this.visibilityHandler = () => this.syncAutoSlide();
+            document.addEventListener("visibilitychange", this.visibilityHandler);
+
+            this.motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+            this.motionHandler = event => this.setPauseReason("reduced-motion", event.matches);
+            if (this.motionQuery.matches) this.pauseReasons.add("reduced-motion");
+            this.motionQuery.addEventListener?.("change", this.motionHandler);
+
+            this.$nextTick(() => this.syncAutoSlide());
+        },
+
+        destroy() {
+            this.stopAutoSlide();
+            document.removeEventListener("visibilitychange", this.visibilityHandler);
+            this.motionQuery?.removeEventListener?.("change", this.motionHandler);
+        },
+
+        goTo(index, restart = true) {
+            if (!this.items.length) return;
+            this.active = (index + this.items.length) % this.items.length;
+            if (restart) this.syncAutoSlide();
+        },
+
+        previous() { this.goTo(this.active - 1); },
+        next() { this.goTo(this.active + 1); },
+
+        setPauseReason(reason, paused) {
+            if (paused) this.pauseReasons.add(reason);
+            else this.pauseReasons.delete(reason);
+            this.syncAutoSlide();
+        },
+
+        syncAutoSlide() {
+            this.stopAutoSlide();
+            if (this.pauseReasons.size || document.hidden || this.items.length < 2) return;
+            this.intervalId = window.setInterval(() => this.goTo(this.active + 1, false), 6500);
+        },
+
+        stopAutoSlide() {
+            if (this.intervalId !== null) {
+                window.clearInterval(this.intervalId);
+                this.intervalId = null;
+            }
+        }
+    };
+};
 
     let currentImageIndex = 0;
     let lastPreviewTrigger = null;
