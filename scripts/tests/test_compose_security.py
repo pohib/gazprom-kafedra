@@ -63,7 +63,7 @@ class ComposeSecurityTests(unittest.TestCase):
         )
         static_block = nginx.split("location /static/ {", 1)[1].split("location /media/ {", 1)[0]
         media_block = nginx.split("location /media/ {", 1)[1].split("location ~ ^/[^/]+/login", 1)[0]
-        server_block = nginx.split("server {", 1)[1].split("location /static/ {", 1)[0]
+        server_block = nginx.rsplit("    add_header X-Content-Type-Options nosniff always;", 1)[1]
         for header in expected:
             with self.subTest(header=header):
                 self.assertIn(header, static_block)
