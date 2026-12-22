@@ -672,15 +672,20 @@ async function testHomepageCarousel() {
     );
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
     await mobileTrack.scrollIntoViewIfNeeded();
-    const mobileMetrics = await mobileTrack.evaluate(element => ({
-        viewport: document.documentElement.clientWidth,
-        track: element.getBoundingClientRect().width,
-        scrollWidth: document.documentElement.scrollWidth,
-    }));
-    await check(mobileMetrics.scrollWidth <= mobileMetrics.viewport + 1,
+    const mobileMetrics = await mobileTrack.evaluate(element => {
+        const carouselViewport = element.closest(".homepage-carousel-viewport");
+        return {
+            pageViewport: document.documentElement.clientWidth,
+            carouselViewport: carouselViewport?.getBoundingClientRect().width ?? 0,
+            track: element.getBoundingClientRect().width,
+            scrollWidth: document.documentElement.scrollWidth,
+        };
+    });
+    await check(mobileMetrics.scrollWidth <= mobileMetrics.pageViewport + 1,
         "homepage carousel: mobile layout causes horizontal page overflow");
-    await check(Math.abs(mobileMetrics.track - mobileMetrics.viewport) < 2,
-        "homepage carousel: mobile track does not match the viewport width");
+    await check(mobileMetrics.carouselViewport > 0
+        && Math.abs(mobileMetrics.track - mobileMetrics.carouselViewport) < 2,
+        "homepage carousel: track width does not match its carousel viewport");
     await mobilePage.screenshot({ path: outputDir + "/homepage-carousel-mobile.png", fullPage: false });
     await mobileContext.close();
     return { label: "homepage-carousel", status: "passed", slides: 7, autoplay: "6.5s", mobile: "passed" };
