@@ -669,8 +669,11 @@ function professors() {
                     ]
                 },
             ],
-        openProfessor(index) {
-            this.professorReturnFocus = document.activeElement;
+        openProfessor(index, event) {
+            const trigger = event?.currentTarget;
+            this.professorReturnFocus = trigger instanceof HTMLElement
+                ? trigger
+                : document.activeElement;
             this.selectedProfessor = index;
             this.activeDiscipline = 0;
             document.documentElement.classList.add('professor-modal-open');
