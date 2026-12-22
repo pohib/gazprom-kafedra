@@ -583,37 +583,44 @@ async function testHomepageCarousel() {
     const track = page.locator(".homepage-carousel-track");
     await page.waitForFunction(() => {
         const node = document.querySelector(".homepage-carousel-track");
-        return node && node.querySelectorAll("[data-carousel-slide]").length === 7;
+        return node && node.querySelectorAll("[data-carousel-slide]").length > 0;
     });
+    const expectedSlideCount = await page.locator("#homepage-carousel-data").evaluate(
+        node => JSON.parse(node.textContent).length,
+    );
+    await check(expectedSlideCount > 0, "homepage carousel: no active CMS or fallback slides are configured");
     const carousel = page.locator("#targetSection .homepage-carousel-shell");
     const region = page.getByRole("region", { name: "Фотогалерея кафедры" });
     const slides = region.locator("[data-carousel-slide]");
     const dots = page.locator(".homepage-carousel-dots button");
     const activeDot = () => page.locator(".homepage-carousel-dots button.is-active");
 
-    await check(await slides.count() === 7, "homepage carousel: expected seven rendered slides");
-    await check(await dots.count() === 7, "homepage carousel: expected seven indicators");
+    await check(await slides.count() === expectedSlideCount, "homepage carousel: rendered slide count differs from configured data");
+    await check(await dots.count() === expectedSlideCount, "homepage carousel: indicator count differs from configured data");
     await check(await region.getAttribute("aria-roledescription") === "carousel",
         "homepage carousel: accessible carousel role description is missing");
-    await check(await slides.first().getAttribute("aria-label") === "Слайд 1 из 7",
+    await check(await slides.first().getAttribute("aria-label") === `Слайд 1 из ${expectedSlideCount}`,
         "homepage carousel: slide position is not announced");
     await check(await activeDot().getAttribute("aria-current") === "true",
         "homepage carousel: first indicator should be active");
     await check(await page.locator(".homepage-carousel-rotation").count() === 0,
         "homepage carousel: obsolete stop/start control must not be rendered");
 
-    await page.getByRole("button", { name: "Следующий слайд" }).click();
-    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 2",
-        "homepage carousel: next button did not advance");
-    await dots.nth(4).click();
-    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 5",
-        "homepage carousel: indicator did not navigate to requested slide");
-    await page.getByRole("button", { name: "Предыдущий слайд" }).click();
-    await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 4",
-        "homepage carousel: previous button did not move backwards");
+    if (expectedSlideCount > 1) {
+        await page.getByRole("button", { name: "Следующий слайд" }).click();
+        await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 2",
+            "homepage carousel: next button did not advance");
+        const targetSlide = Math.min(5, expectedSlideCount);
+        await dots.nth(targetSlide - 1).click();
+        await check(await activeDot().getAttribute("aria-label") === `Перейти к слайду ${targetSlide}`,
+            "homepage carousel: indicator did not navigate to requested slide");
+        await page.getByRole("button", { name: "Предыдущий слайд" }).click();
+        await check(await activeDot().getAttribute("aria-label") === `Перейти к слайду ${targetSlide - 1}`,
+            "homepage carousel: previous button did not move backwards");
+    }
 
     const carouselImages = track.locator("img");
-    await check(await carouselImages.count() === 7,
+    await check(await carouselImages.count() === expectedSlideCount,
         "homepage carousel: every slide must render its image element");
     await check(await carouselImages.evaluateAll(nodes => nodes.every(node => Boolean(node.alt))),
         "homepage carousel: every slide must have descriptive alt text");
@@ -628,6 +635,7 @@ async function testHomepageCarousel() {
         const data = window.Alpine.$data(element);
         return { active: data.active, intervalId: data.intervalId, reasons: Array.from(data.pauseReasons) };
     });
+    if (expectedSlideCount > 1) {
     await page.evaluate(() => document.activeElement?.blur());
     await page.mouse.move(5, 5);
     await page.waitForFunction(() => {
@@ -668,6 +676,7 @@ async function testHomepageCarousel() {
         return data && data.intervalId !== null && !data.pauseReasons.has("reduced-motion");
     });
 
+    }
     await check(pageErrors.length === 0,
         "homepage carousel: browser errors: " + pageErrors.join(" | "));
     await page.screenshot({ path: outputDir + "/homepage-carousel-desktop.png", fullPage: false });
@@ -677,8 +686,13 @@ async function testHomepageCarousel() {
     const mobilePage = await mobileContext.newPage();
     await mobilePage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
     await mobilePage.waitForFunction(() =>
-        document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length === 7,
+        document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length > 0,
     );
+    const mobileSlideCount = await mobilePage.locator("#homepage-carousel-data").evaluate(
+        node => JSON.parse(node.textContent).length,
+    );
+    await check(mobileSlideCount === expectedSlideCount,
+        "homepage carousel: desktop and mobile configured slide counts differ");
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
     await mobileTrack.scrollIntoViewIfNeeded();
     const mobileMetrics = await mobileTrack.evaluate(element => {
@@ -697,7 +711,7 @@ async function testHomepageCarousel() {
         "homepage carousel: track width does not match its carousel viewport");
     await mobilePage.screenshot({ path: outputDir + "/homepage-carousel-mobile.png", fullPage: false });
     await mobileContext.close();
-    return { label: "homepage-carousel", status: "passed", slides: 7, autoplay: "6.5s", mobile: "passed" };
+    return { label: "homepage-carousel", status: "passed", slides: expectedSlideCount, autoplay: expectedSlideCount > 1 ? "6.5s" : "not applicable (single slide)", mobile: "passed" };
 }
 
 async function testHomepageResponsiveBreakpoints() {
