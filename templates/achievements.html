@@ -7,11 +7,11 @@
 
 <div class="achievements-page flex flex-col items-center min-h-screen"
     x-data="{ tab: '2022-2024', open: false, imageUrl: '' }">
-<h1 class="text-4xl w-full font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg animate__animated animate__fadeInDown">
+<h1 class="achievements-page-title text-4xl w-full font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg animate__animated animate__fadeInDown">
     Достижения
 </h1>
 <div class="w-full max-w-4xl mx-auto px-4 py-6">
-    <ul class="flex flex-wrap text-sm text-xl font-semibold text-center text-gray-500 dark:text-gray-400">
+    <ul class="achievements-period-tabs flex flex-wrap text-sm text-xl font-semibold text-center text-gray-500 dark:text-gray-400">
         <li class="me-2">
             <a :class="{'bg-blue-600 text-white': tab === '2022-2024'}" @click.prevent="tab = '2022-2024'" class="inline-block px-4 py-3 rounded-lg" href="#">2022-2024</a>
         </li>
