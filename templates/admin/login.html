@@ -1,6 +1,50 @@
-{% extends "admin/login.html" %}
-{% load static %}
+{% extends "admin/base_site.html" %}
+{% load i18n %}
 
-{% block branding %}
-    <h1 id="site-name">Панель администрирования</h1>
+{% block bodyclass %}{{ block.super }} admin-login-page{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="admin-login-layout">
+    <section class="admin-login-aside">
+        <span class="admin-login-kicker">GAZPROM · ТИУ</span>
+        <div class="admin-login-emblem" aria-hidden="true">Г</div>
+        <h1>Рабочее пространство кафедры</h1>
+        <p>Управление учебными материалами, преподавателями, новостями и событиями в единой системе.</p>
+        <div class="admin-login-aside-rule"></div>
+        <span class="admin-login-aside-caption">ВНИИГАЗ · Тюменский индустриальный университет</span>
+    </section>
+    <section class="admin-login-panel">
+        <p class="admin-login-eyebrow">Защищённый доступ</p>
+        <h2>Вход в систему</h2>
+        <p class="admin-login-description">Введите учётные данные администратора сайта.</p>
+        {% if form.errors and not form.non_field_errors %}
+            <p class="admin-login-error" role="alert">Проверьте правильность введённых данных.</p>
+        {% endif %}
+        {% if form.non_field_errors %}
+            <div class="admin-login-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% if user.is_authenticated %}
+            <p class="admin-login-error" role="alert">У этой учётной записи нет доступа к панели управления.</p>
+        {% endif %}
+        <form action="{{ app_path }}" method="post" id="login-form" class="admin-login-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="admin-login-field">
+                <label for="{{ form.username.id_for_label }}">Имя пользователя</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="admin-login-field">
+                <label for="{{ form.password.id_for_label }}">Пароль</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <button type="submit" class="admin-login-submit">Войти в панель <span aria-hidden="true">→</span></button>
+        </form>
+        <a class="admin-login-back" href="/">← Вернуться на публичный сайт</a>
+    </section>
+</div>
 {% endblock %}
