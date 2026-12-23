@@ -547,3 +547,76 @@
 .calendar-page .calendar-event-card>div>div:first-child img{transform:scale(1);transition:transform .45s ease}
 .calendar-page .calendar-event-card:hover>div>div:first-child img{transform:scale(1.045)}
 @media(max-width:767px){.calendar-page-heading{margin-bottom:1.5rem!important}.calendar-page .calendar-hero-badge{width:calc(100% - 1rem);max-width:100%}.calendar-page .calendar-visual{margin-bottom:2rem!important}}
+
+
+/* Partners map: editorial framing, keyboard access and a non-map directory. */
+.partners-page{width:min(100%,1440px);margin:0 auto;padding:0 clamp(.75rem,2.5vw,2rem) 2rem}
+.partners-page-header{width:min(100%,1200px);margin:clamp(1.25rem,3vw,2rem) auto 1.25rem;text-align:center}
+.partners-page-kicker{margin:0 0 .45rem;color:#64839A;font-size:.74rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.partners-page .partners-page-title{width:100%;margin:0!important;padding:.15rem 0!important;border:0;border-radius:0!important;background:none!important;box-shadow:none!important;color:#17456D!important;font-size:clamp(2rem,4.4vw,3.35rem);font-weight:850;line-height:1.1}
+.partners-page-intro{max-width:760px;margin:.9rem auto 0;color:#607C92;font-size:clamp(.95rem,1.5vw,1.08rem);line-height:1.7}
+.partners-map-frame{width:min(100%,1200px);height:clamp(390px,58vw,680px)!important;aspect-ratio:16/9;border:1px solid #C9DDEB!important;border-radius:18px!important;background:radial-gradient(circle at 50% 42%,#fff 0,#F5FAFD 66%,#EAF3F9 100%)!important;box-shadow:0 18px 42px rgba(0,55,96,.14),inset 0 1px 0 #fff}
+.partners-map-frame:before{position:absolute;inset:0;z-index:0;border-radius:inherit;background-image:linear-gradient(rgba(0,92,145,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,92,145,.035) 1px,transparent 1px);background-size:34px 34px;content:"";pointer-events:none}
+.partners-map-frame #map-zoom-wrapper{z-index:1}
+.partners-map-frame .map-image-contain{padding:1.25rem;filter:drop-shadow(0 8px 8px rgba(19,65,96,.08))}
+.partners-map-frame .map-marker{border:3px solid #fff;background:linear-gradient(145deg,#0788D0,#00518F)!important;box-shadow:0 6px 16px rgba(0,63,125,.26),0 0 0 1px rgba(0,91,145,.12);opacity:1}
+.partners-map-frame .map-marker:after{animation:none!important;opacity:0!important}
+.partners-map-frame .map-marker:hover,.partners-map-frame .map-marker:focus{background:linear-gradient(145deg,#1599DF,#004B82)!important;box-shadow:0 9px 22px rgba(0,63,125,.32),0 0 0 5px rgba(0,121,194,.13)}
+.partners-map-frame .map-marker:focus-visible{outline:3px solid #F2B84B;outline-offset:5px}
+.partners-map-frame .city-label{border:1px solid rgba(255,255,255,.55);border-radius:7px;background:#17456D;color:#fff;box-shadow:0 4px 12px rgba(0,45,85,.2);font-size:.7rem;font-weight:750;letter-spacing:.005em}
+.partners-map-frame .popover.map-popover{border:1px solid #D5E4EE;border-radius:12px;background:#fff;box-shadow:0 16px 34px rgba(0,45,85,.2);color:#294A64}
+.partners-map-frame .popover.map-popover strong{display:inline-block;margin-bottom:.3rem;color:#17456D;font-size:1rem}
+.partners-map-frame .partners-zoom-control{max-width:360px;border:1px solid #D8E6EF;border-radius:12px;background:rgba(255,255,255,.96);box-shadow:0 9px 24px rgba(0,45,85,.16);backdrop-filter:blur(10px)}
+.partners-map-frame #zoom-value{padding:.35rem .65rem;border:1px solid #DCE8F0;border-radius:7px;background:#fff;color:#005B91;font-size:.85rem;box-shadow:0 4px 12px rgba(0,45,85,.12)}
+.partners-directory{width:min(100%,1200px);margin:1.5rem auto 0;border:1px solid #DCE8F0;border-radius:14px;background:#fff;box-shadow:0 8px 22px rgba(0,63,125,.065);overflow:hidden}
+.partners-directory>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.35rem;color:#17456D;font-weight:800;cursor:pointer;list-style:none}
+.partners-directory>summary::-webkit-details-marker{display:none}
+.partners-directory>summary:after{content:"+";display:grid;place-items:center;width:28px;height:28px;border:1px solid #C9DDEB;border-radius:50%;color:#0079C2;font-size:1.2rem;line-height:1}
+.partners-directory[open]>summary:after{content:"−"}
+.partners-directory>summary:focus-visible{outline:3px solid rgba(0,121,194,.35);outline-offset:-3px}
+.partners-directory-content{padding:0 1.35rem 1.35rem;border-top:1px solid #E5EDF3}
+.partners-directory-content>p{margin:1rem 0;color:#607C92;font-size:.9rem}
+.partners-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:0;padding:0;list-style:none}
+.partners-directory-grid li{min-width:0;padding:1rem;border:1px solid #E1EAF1;border-radius:10px;background:linear-gradient(145deg,#fff,#F8FBFD)}
+.partners-directory-grid h2{margin:0 0 .4rem;color:#17456D;font-size:.95rem;font-weight:800}
+.partners-directory-grid p{margin:0;color:#5D7487;font-size:.84rem;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:680px){.partners-page{padding-inline:.5rem}.partners-page-header{margin-top:1rem}.partners-page-intro{padding-inline:.25rem}.partners-map-frame{height:clamp(330px,112vw,470px)!important;border-radius:12px!important}.partners-map-frame .map-image-contain{padding:.35rem}.partners-map-frame .partners-zoom-control{max-width:min(280px,86vw);padding:.65rem .85rem}.partners-directory-grid{grid-template-columns:1fr}.partners-directory>summary{padding:1rem}.partners-directory-content{padding:0 .9rem .9rem}}
+@media(max-width:380px){.partners-map-frame{height:340px!important}.partners-map-frame .city-label{font-size:.62rem;padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.partners-map-frame .map-marker,.partners-directory>summary:after{transition:none!important}}
+
+/* Achievements: separate awards, research indicators, project records and photo stories. */
+.achievements-page-header{width:100%;text-align:center}
+.achievements-page-intro{max-width:720px;margin:.25rem auto 1.25rem;padding:0 1rem;color:#607C92;font-size:.98rem;line-height:1.65}
+.achievements-content{width:min(100%,1140px)!important;padding-inline:clamp(.65rem,2vw,1.25rem)}
+.achievements-year-panel{display:grid;gap:1.15rem}
+.achievements-period-tabs a:focus-visible{outline:3px solid rgba(0,121,194,.38);outline-offset:3px}
+.achievement-section{margin:0!important;padding:clamp(1.15rem,2.5vw,2rem)!important;border:1px solid #D9E6EF!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#FBFDFF)!important;box-shadow:0 11px 28px rgba(0,63,125,.085)!important}
+.achievement-section>h2{margin-bottom:1.2rem!important;padding-bottom:.8rem;border-bottom:1px solid #DCE8F0;color:#17456D!important;font-size:clamp(1.25rem,2.1vw,1.65rem);line-height:1.25}
+.achievement-awards .bg-yellow-100{padding:clamp(1rem,2vw,1.4rem)!important}
+.achievement-awards .bg-yellow-100>.flex.items-center{gap:.25rem}
+.achievement-awards .bg-yellow-100>.flex.items-center>div:first-child{flex:0 0 auto;display:grid;place-items:center;width:58px;height:58px;padding:0!important;border:1px solid #E8CA72;background:linear-gradient(145deg,#FFF0B7,#F8D978)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 12px rgba(141,105,19,.13)}
+.achievement-awards .bg-yellow-100 h3{color:#5C4817;font-size:1rem;line-height:1.35}
+.achievement-awards .bg-yellow-100 p{color:#665B3F;font-size:.9rem;line-height:1.55}
+.achievement-research>.flex.justify-between.items-center{display:grid;grid-template-columns:minmax(88px,.22fr) minmax(0,1fr);gap:1rem;align-items:center;margin:0!important;padding:1rem 0;border-bottom:1px solid #E7EEF3}
+.achievement-research>.flex.justify-between.items-center:last-child{border-bottom:0}
+.achievement-research .text-6xl.font-bold.text-blue-500{min-width:0!important;font-size:clamp(2.2rem,4.4vw,3.5rem);line-height:1;color:#0079C2!important}
+.achievement-research>.flex.justify-between.items-center>div:last-child p:first-child{margin:0 0 .25rem;color:#17456D;font-size:1rem;font-weight:800}
+.achievement-research>.flex.justify-between.items-center>div:last-child p:last-child{margin:0;color:#687F91;font-size:.88rem;line-height:1.55}
+.achievement-professional>.grid{align-items:stretch}
+.achievement-professional .bg-gradient-to-r-block{height:100%;padding:1.15rem!important}
+.achievement-professional .bg-gradient-to-r-block h3{margin:0 0 .5rem;color:#17456D;font-size:1rem;line-height:1.35}
+.achievement-professional .bg-gradient-to-r-block>p{margin:.25rem 0 .7rem;color:#607C92;font-size:.88rem;font-weight:700}
+.achievement-professional .bg-gradient-to-r-block ul{margin:.5rem 0 0;padding-left:1.2rem}
+.achievement-professional .bg-gradient-to-r-block li{padding:.15rem 0;color:#41596B;font-size:.88rem;line-height:1.55}
+.achievement-gallery .grid{align-items:stretch}
+.achievement-gallery img{display:block;width:100%;height:clamp(190px,26vw,340px);border:1px solid #DCE8F0;border-radius:11px;object-fit:cover;box-shadow:0 8px 20px rgba(0,45,85,.11);transition:transform .28s ease,box-shadow .28s ease}
+.achievement-gallery img:hover{transform:translateY(-3px);box-shadow:0 13px 26px rgba(0,45,85,.16)}
+.achievement-student-slider .flex.items-center{align-items:flex-start;gap:1rem}
+.achievement-student-slider .flex.items-center>.ml-6{margin-left:0;min-width:0}
+.achievement-student-slider .achievements-slider{margin-top:1.5rem}
+.achievement-student-slider .achievements-slide{overflow:hidden;border:1px solid #DCE8F0;border-radius:13px;background:#F3F8FC}
+.achievement-student-slider .achievements-slide img{display:block;width:100%;max-height:560px;object-fit:contain}
+.achievement-student-slider .achievements-slider>button{width:42px;height:42px;border:1px solid #D6E4ED;background:rgba(255,255,255,.94);color:#17456D;font-size:1.5rem}
+.achievement-student-slider .achievements-slider>div:last-child button{width:11px;height:11px;min-width:11px}
+@media(max-width:640px){.achievements-page-intro{margin:.1rem auto .85rem;font-size:.9rem}.achievements-content{padding-inline:.4rem}.achievement-section{padding:1rem!important}.achievement-research>.flex.justify-between.items-center{grid-template-columns:76px minmax(0,1fr);gap:.7rem}.achievement-research .text-6xl.font-bold.text-blue-500{font-size:2.2rem}.achievement-professional>.grid{grid-template-columns:1fr}.achievement-gallery img{height:clamp(190px,62vw,280px)}.achievement-student-slider .flex.items-center{gap:.6rem}.achievement-student-slider .flex.items-center>.flex-shrink-0 i{font-size:2rem}.achievement-student-slider .flex.items-center>.ml-6 h2{font-size:1.3rem}}
+@media(prefers-reduced-motion:reduce){.achievement-gallery img{transition:none!important}}

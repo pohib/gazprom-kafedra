@@ -65,9 +65,10 @@ $(document).ready(function () {
         $wrapper[0].style.setProperty('--label-scale', labelScale);
         $wrapper[0].style.setProperty('--popover-scale', popoverScale);
         
-        const displayValue = Math.round(((value - 80) / (800 - 80)) * 100);
+        const displayValue = Math.round(value);
 
         $zoomValue.text(displayValue + '%');
+        $zoom.attr('aria-valuetext', displayValue + '%');
 
         const $container = $zoom.closest('.zoom-control-container');
         const containerRect = $container[0].getBoundingClientRect();
@@ -115,7 +116,7 @@ $(document).ready(function () {
     document.addEventListener('touchend', endDrag, { passive: false });
     
     function startDrag(e) {
-        if (e.target.closest('.zoom-control-container')) return;
+        if (e.target.closest('.zoom-control-container, .map-marker, .city-label')) return;
         if (scale <= 1) return;
         isDragging = true;
         $wrapper.addClass('dragging');
@@ -189,38 +190,44 @@ $(document).ready(function () {
         applyZoom(newValue);
     });
 
-    $('.map-marker, .city-label').hover(
-        function() {
-            clearTimeout(hoverTimeout); 
-            isHoveringMarker = true;
-            
-            const $marker = $(this).closest('.map-marker');
-            const $label = $marker.find('.city-label');
-            const $popover = $marker.find('.popover.map-popover');
-            
-            $marker.css('z-index', '40');
-            $label.css('z-index', '41');
-            $popover.css('z-index', '49');
-            
-            $popover.stop(true, true).css('visibility', 'visible').fadeTo(250, 1);
-        },
-        function() {
-            isHoveringMarker = false;
-            hoverTimeout = setTimeout(() => {
-                if (!isHoveringMarker) {
-                    const $marker = $(this).closest('.map-marker');
-                    const $label = $marker.find('.city-label');
-                    const $popover = $marker.find('.popover.map-popover');
+    function showMarkerPopover($marker) {
+        const $label = $marker.find('.city-label');
+        const $popover = $marker.find('.popover.map-popover');
+        $marker.attr('aria-expanded', 'true').css('z-index', '40');
+        $label.css('z-index', '41');
+        $popover.css('z-index', '49').stop(true, true).css('visibility', 'visible').fadeTo(180, 1);
+    }
 
-                    $marker.css('z-index', '20');
-                    $label.css('z-index', '40');
-                    $popover.css('z-index', '48');
-                    
-                    $popover.stop(true, true).fadeTo(200, 0, function() {
-                        $(this).css('visibility', 'hidden');
-                    });
-                }
-            }, 50);
+    function hideMarkerPopover($marker) {
+        if (!$marker.length) return;
+        $marker.attr('aria-expanded', 'false').css('z-index', '20');
+        $marker.find('.city-label').css('z-index', '40');
+        $marker.find('.popover.map-popover').css('z-index', '48').stop(true, true).fadeTo(160, 0, function () {
+            $(this).css('visibility', 'hidden');
+        });
+    }
+
+    $('.map-marker').on('mouseenter focusin click', function () {
+        clearTimeout(hoverTimeout);
+        showMarkerPopover($(this));
+    });
+
+    $('.map-marker').on('mouseleave focusout', function () {
+        const $marker = $(this);
+        hoverTimeout = setTimeout(() => {
+            const focusedInside = $marker[0].contains(document.activeElement);
+            const hoveredInside = $marker.is(':hover');
+            if (!focusedInside && !hoveredInside) hideMarkerPopover($marker);
+        }, 70);
+    });
+
+    $('.map-marker').on('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            showMarkerPopover($(this));
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            hideMarkerPopover($(this));
         }
-    );
+    });
 });

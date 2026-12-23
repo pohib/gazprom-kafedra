@@ -7,22 +7,25 @@
 
 <div class="achievements-page flex flex-col items-center min-h-screen"
     x-data="{ tab: '2022-2024', open: false, imageUrl: '' }">
+<header class="achievements-page-header">
 <h1 class="achievements-page-title text-4xl w-full font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg animate__animated animate__fadeInDown">
     Достижения
 </h1>
+<p class="achievements-page-intro">Научные результаты, профессиональные проекты и достижения студентов кафедры.</p>
+</header>
 <div class="w-full max-w-4xl mx-auto px-4 py-6">
-    <ul class="achievements-period-tabs flex flex-wrap text-sm text-xl font-semibold text-center text-gray-500 dark:text-gray-400">
+    <ul class="achievements-period-tabs flex flex-wrap text-sm text-xl font-semibold text-center text-gray-500 dark:text-gray-400" role="tablist" aria-label="Период достижений">
         <li class="me-2">
-            <a :class="{'bg-blue-600 text-white': tab === '2022-2024'}" @click.prevent="tab = '2022-2024'" class="inline-block px-4 py-3 rounded-lg" href="#">2022-2024</a>
+            <a id="achievements-tab-2022" role="tab" aria-controls="achievements-panel-2022" :aria-selected="tab === '2022-2024' ? 'true' : 'false'" :tabindex="tab === '2022-2024' ? 0 : -1" :class="{'bg-blue-600 text-white': tab === '2022-2024'}" @click.prevent="tab = '2022-2024'" class="inline-block px-4 py-3 rounded-lg" href="#achievements-panel-2022">2022-2024</a>
         </li>
         <li class="me-2">
-            <a :class="{'bg-blue-600 text-white': tab === '2023-2025'}" @click.prevent="tab = '2023-2025'" class="inline-block px-4 py-3 rounded-lg" href="#">2023-2025</a>
+            <a id="achievements-tab-2023" role="tab" aria-controls="achievements-panel-2023" :aria-selected="tab === '2023-2025' ? 'true' : 'false'" :tabindex="tab === '2023-2025' ? 0 : -1" :class="{'bg-blue-600 text-white': tab === '2023-2025'}" @click.prevent="tab = '2023-2025'" class="inline-block px-4 py-3 rounded-lg" href="#achievements-panel-2023">2023-2025</a>
         </li>
     </ul>
 </div>
 <div class="w-full max-w-4xl mx-auto animate__animated animate__fadeIn">
-    <div class="animate__animated animate__fadeIn" x-show="tab === '2022-2024'">
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 wow animate__animated animate__fadeIn">
+    <div id="achievements-panel-2022" class="animate__animated animate__fadeIn achievements-year-panel achievements-year-panel-2022" role="tabpanel" aria-labelledby="achievements-tab-2022" tabindex="0" x-show="tab === '2022-2024'">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 wow animate__animated animate__fadeIn achievement-section achievement-awards">
             <h2 class="text-2xl font-bold mb-6">Медалисты</h2>
             <div class="bg-yellow-100 p-4 rounded-lg shadow-md mb-4 wow animate__animated animate__fadeInUp">
                 <div class="flex items-center mb-2">
@@ -45,7 +48,7 @@
                 </div>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-6 achievement-section achievement-research">
             <h2 class="text-2xl font-bold mb-6">Научная деятельность</h2>
             <div class="flex justify-between items-center mb-4">
                 <div class="text-6xl font-bold text-blue-500">28</div>
@@ -68,7 +71,7 @@
                 </div>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-6 achievement-section achievement-professional">
             <h2 class="text-2xl font-bold text-accent-color mb-6">Достижения профессиональной деятельности</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
@@ -123,14 +126,14 @@
                 </div>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-4">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-gallery">
             <h2 class="text-2xl font-bold mb-2">Галерея</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <img alt="" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement1.png' %}">
+                            <img alt="Фотография студенческого достижения кафедры" loading="lazy" decoding="async" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement1.png' %}">
                         </div>
                         <div>
-                            <img alt="" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement2.png' %}">
+                            <img alt="Фотография студенческого достижения кафедры" loading="lazy" decoding="async" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement2.png' %}">
                         </div>
                     </div>
                 </div>
@@ -150,7 +153,7 @@
                 prev() { this.current = (this.current - 1 + this.images.length) % this.images.length }
             }">
 
-            <div class="bg-white p-6 rounded-lg shadow-lg mb-4">
+            <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-student-slider">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
                         <i class="fas fa-graduation-cap text-indigo-500 text-5xl"></i>
@@ -173,7 +176,7 @@
                             <img
                                 x-show="current === index"
                                 :src="image"
-                                :alt="'Achievement ' + (index + 1)"
+                                :alt="'Фотография студенческого достижения ' + (index + 1)"
                                 class="transition-opacity duration-500"
                             >
                         </template>
@@ -182,14 +185,14 @@
                     <button
                         type="button"
                         @click="prev"
-                        class="absolute top-1/2 left-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow"
+                        class="absolute top-1/2 left-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow" aria-label="Предыдущее фото достижения"
                     >
                         ‹
                     </button>
                     <button
                         type="button"
                         @click="next"
-                        class="absolute top-1/2 right-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow"
+                        class="absolute top-1/2 right-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow" aria-label="Следующее фото достижения"
                     >
                         ›
                     </button>
@@ -209,8 +212,8 @@
         </div>
 
     </div>
-    <div class="animate__animated animate__fadeIn" x-show="tab === '2023-2025'">
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-4">
+    <div id="achievements-panel-2023" class="animate__animated animate__fadeIn achievements-year-panel achievements-year-panel-2023" role="tabpanel" aria-labelledby="achievements-tab-2023" tabindex="0" x-show="tab === '2023-2025'">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-research">
             <h2 class="text-2xl font-bold mb-2 ">Научная деятельность</h2>
             <div class="flex justify-between items-center mb-4">
                 <div class="text-6xl font-bold text-blue-500">18</div>
@@ -233,7 +236,7 @@
                 </div>
             </div>
         </div>
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-6">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-6 achievement-section achievement-professional">
             <h2 class="text-2xl font-bold text-accent-color wow animate__fadeInDown mb-6">Достижения профессиональной деятельности</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
@@ -269,22 +272,20 @@
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-4">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-gallery">
             <h2 class="text-2xl font-bold mb-2">Галерея</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <img alt="" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement3.png' %}">
+                    <img alt="Фотография студенческого достижения кафедры" loading="lazy" decoding="async" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement3.png' %}">
                 </div>
                 <div>
-                    <img alt="" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement4.png' %}">
+                    <img alt="Фотография студенческого достижения кафедры" loading="lazy" decoding="async" class="h-auto max-w-full rounded-lg" src="{% static 'img/students/student_achievement4.png' %}">
                 </div>
             </div>
         </div>
     </div>
 
 </div>
-
-</body>
 
 {% endblock %}
 
