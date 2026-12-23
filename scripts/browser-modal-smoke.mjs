@@ -108,6 +108,17 @@ async function testRuntimeOriginInventory() {
                 viewport: window.innerWidth,
                 document: document.documentElement.scrollWidth,
                 body: document.body.scrollWidth,
+                scrolling: Array.from(document.body.querySelectorAll("*"))
+                    .filter(element => element.scrollWidth > element.clientWidth + 1)
+                    .slice(0, 12)
+                    .map(element => ({
+                        tag: element.tagName,
+                        className: typeof element.className === "string" ? element.className : "",
+                        clientWidth: element.clientWidth,
+                        scrollWidth: element.scrollWidth,
+                        left: Math.round(element.getBoundingClientRect().left),
+                        right: Math.round(element.getBoundingClientRect().right),
+                    })),
                 overflowing: Array.from(document.body.querySelectorAll("*"))
                     .filter(element => {
                         const rect = element.getBoundingClientRect();

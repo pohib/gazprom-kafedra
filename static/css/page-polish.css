@@ -460,6 +460,8 @@
  .achievements-page .bg-yellow-100>.flex.items-center>.ml-4{flex:1 1 0;min-width:0;margin-left:.75rem;overflow-wrap:anywhere}
  .achievements-page .bg-yellow-100 h3,.achievements-page .bg-yellow-100 p{overflow-wrap:anywhere}
  .achievements-page .bg-white>.flex.items-center{align-items:flex-start;gap:.65rem}
+ .achievements-page .bg-white>.flex.items-center>.ml-4{flex:1 1 0;min-width:0;margin-left:.75rem;overflow-wrap:anywhere}
+ .achievements-page .bg-white>.flex.items-center>.ml-4 p{max-width:100%;overflow-wrap:anywhere}
  .achievements-page .bg-white>.flex.items-center>.ml-6{flex:1 1 0;min-width:0;margin-left:0;overflow-wrap:anywhere}
  .achievements-page .bg-white>.flex.items-center>.ml-6 h2{font-size:clamp(1.25rem,6vw,1.65rem);line-height:1.2;overflow-wrap:anywhere}
 }
