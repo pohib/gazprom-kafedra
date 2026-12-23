@@ -267,6 +267,166 @@ async function testPinnedAssets() {
     return { label: "pinned-assets-and-csp-report-only", status: "passed", assets: pinnedAssetUrls.length, reportCollector: 204 };
 }
 
+
+async function testPlanResponsiveLayout() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.Alpine && document.querySelectorAll(".semester-btn").length === 4);
+    await page.waitForFunction(() => document.querySelectorAll(".professor-card").length > 0);
+    const courseCount = await page.locator(".course-item").count();
+    await check(courseCount > 0, "Plan explorer: selected semester has no rendered courses");
+    await check(await page.locator(".plan-course-count").textContent().then(value => /\\d+ дисциплин/.test(value)),
+        "Plan explorer: selected semester course count is not displayed");
+    await check(await page.locator(".professors-heading .header").evaluate(element => element.getBoundingClientRect().width
+        >= element.parentElement.getBoundingClientRect().width - 1),
+    "Plan explorer: professor heading does not span the available section width");
+
+    const widths = [320, 390, 768, 1024, 1440];
+    const geometry = [];
+    for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => {
+            const rect = selector => {
+                const element = document.querySelector(selector);
+                const box = element?.getBoundingClientRect();
+                return box ? { left: box.left, right: box.right, width: box.width, height: box.height } : null;
+            };
+            return {
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                explorer: rect("#plan-page"),
+                semesterRail: rect(".plan-semester-rail"),
+                courseSurface: rect(".plan-course-surface"),
+                firstProfessor: rect(".professor-card"),
+                professorPhoto: rect(".professor-card-photo"),
+            };
+        });
+        await check(metrics.document <= width + 1,
+            "Plan explorer: document overflows at " + width + "px: " + JSON.stringify(metrics));
+        for (const [label, box] of Object.entries({
+            explorer: metrics.explorer, semesterRail: metrics.semesterRail,
+            courseSurface: metrics.courseSurface, firstProfessor: metrics.firstProfessor,
+            professorPhoto: metrics.professorPhoto,
+        })) {
+            await check(Boolean(box) && box.width > 0 && box.left >= -1 && box.right <= width + 1,
+                "Plan explorer: " + label + " is outside viewport at " + width + "px: " + JSON.stringify(metrics));
+        }
+        geometry.push({ width, ...metrics });
+        if (width === 390) await page.screenshot({ path: outputDir + "/plan-responsive-mobile.png", fullPage: true });
+        if (width === 1440) await page.screenshot({ path: outputDir + "/plan-responsive-desktop.png", fullPage: true });
+    }
+
+    await page.locator(".professor-card").first().click();
+    const dialog = page.getByRole("dialog", { name: /Вотчель Виталий Андреевич/ });
+    await dialog.waitFor({ state: "visible" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const modalMetrics = await dialog.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        const close = element.querySelector(".professor-modal-close").getBoundingClientRect();
+        return {
+            left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom,
+            closeRight: close.right, closeTop: close.top,
+            maxHeight: getComputedStyle(element).maxHeight,
+        };
+    });
+    await check(modalMetrics.left >= -1 && modalMetrics.right <= 391
+        && modalMetrics.top >= -1 && modalMetrics.bottom <= 845,
+    "Professor dialog: mobile modal exceeds viewport: " + JSON.stringify(modalMetrics));
+    await check(modalMetrics.closeRight <= modalMetrics.right + 1 && modalMetrics.closeTop >= modalMetrics.top - 1,
+        "Professor dialog: mobile close control is outside the dialog");
+    await page.screenshot({ path: outputDir + "/professor-modal-mobile.png", fullPage: false });
+    await dialog.getByRole("button", { name: "Закрыть окно преподавателя" }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await check(pageErrors.length === 0, "Plan responsive browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "plan-responsive-and-professor-modal", status: "passed", widths, geometry, modalMetrics };
+}
+
+async function testAdmissionAndEventDetail() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(baseURL + "/enrollment/", { waitUntil: "domcontentloaded" });
+    await page.locator(".admission-page").waitFor({ state: "visible" });
+    await check(await page.locator(".admission-step[role='listitem']").count() === 8,
+        "Admission page: expected all eight original steps");
+    await check(await page.locator(".admission-stats .number-container").count() === 2,
+        "Admission page: places and tuition figures are missing");
+    await check(await page.locator("#admission-documents li").count() === 5,
+        "Admission page: original document list is incomplete");
+    const admissionWidths = [];
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            heading: (() => { const r = document.querySelector(".admission-heading h1").getBoundingClientRect(); return { left: r.left, right: r.right }; })(),
+            steps: (() => { const r = document.querySelector(".admission-steps").getBoundingClientRect(); return { left: r.left, right: r.right }; })(),
+        }));
+        await check(metrics.document <= width + 1,
+            "Admission page: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.heading.left >= -1 && metrics.heading.right <= width + 1
+            && metrics.steps.left >= -1 && metrics.steps.right <= width + 1,
+        "Admission page: primary content exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
+        admissionWidths.push({ width, ...metrics });
+        if (width === 390) await page.screenshot({ path: outputDir + "/admission-mobile.png", fullPage: true });
+        if (width === 1440) await page.screenshot({ path: outputDir + "/admission-desktop.png", fullPage: true });
+    }
+
+    await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
+    const eventLink = page.locator('a.calendar-event-card[href*="/events/event/"]').first();
+    await eventLink.waitFor({ state: "visible", timeout: 10000 });
+    const eventHref = await eventLink.getAttribute("href");
+    await page.goto(new URL(eventHref, baseURL).toString(), { waitUntil: "domcontentloaded" });
+    await page.locator("article.event-detail-article").waitFor({ state: "visible" });
+    await check(await page.locator(".event-detail-title").textContent().then(value => value.trim().length > 0),
+        "Event detail: title is empty");
+    await check(await page.locator(".event-detail-description").isVisible(),
+        "Event detail: description is missing");
+    const eventWidths = [];
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => {
+            const rect = selector => {
+                const element = document.querySelector(selector);
+                const r = element?.getBoundingClientRect();
+                return r ? { left: r.left, right: r.right, width: r.width } : null;
+            };
+            return {
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                title: rect(".event-detail-title"),
+                description: rect(".event-detail-description"),
+                meta: rect(".event-detail-meta"),
+                image: rect(".event-detail-image"),
+            };
+        });
+        await check(metrics.document <= width + 1,
+            "Event detail: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        for (const [label, box] of Object.entries({ title: metrics.title, description: metrics.description, meta: metrics.meta })) {
+            if (box) await check(box.left >= -1 && box.right <= width + 1,
+                "Event detail: " + label + " exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
+        }
+        eventWidths.push({ width, ...metrics });
+        if (width === 390) await page.screenshot({ path: outputDir + "/event-detail-mobile.png", fullPage: true });
+        if (width === 1440) await page.screenshot({ path: outputDir + "/event-detail-desktop.png", fullPage: true });
+    }
+    await check(pageErrors.length === 0,
+        "Admission/event detail browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return {
+        label: "admission-and-event-detail-responsive",
+        status: "passed",
+        admissionWidths,
+        eventHref,
+        eventWidths,
+    };
+}
+
 async function testPlanCourseModal() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
@@ -983,6 +1143,8 @@ try {
     results.push(await testHomepageCarousel());
     results.push(await testHomepageResponsiveBreakpoints());
     results.push(await testHomepageImagePreview());
+    results.push(await testPlanResponsiveLayout());
+    results.push(await testAdmissionAndEventDetail());
     results.push(await testPlanCourseModal());
     results.push(await testPlanSkillsRendering());
     results.push(await testPinnedAssets());

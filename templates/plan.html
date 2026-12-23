@@ -6,13 +6,13 @@
 {% endblock %}
 
 {% block content %}
-<h2 class="page-title plan-page-title">
+<h2 class="page-title plan-page-title plan-editorial-title">
     Учебный план
 </h2>
 
 
-<div class="plan-direction-wrap mt-6 flex justify-center">
-    <div class="max-w-xl w-full rounded-xl shadow-lg bg-gradient-to-r from-blue-600 via-blue-400 to-blue-600 border-l-8 border-blue-800 px-6 py-5 flex items-center">
+<div class="plan-direction-wrap plan-direction-callout mt-6 flex justify-center">
+    <div class="plan-direction-card max-w-xl w-full rounded-xl shadow-lg bg-gradient-to-r from-blue-600 via-blue-400 to-blue-600 border-l-8 border-blue-800 px-6 py-5 flex items-center">
         <svg width="36" height="36" fill="none" viewBox="0 0 36 36" class="mr-4 text-white opacity-80">
             <circle cx="18" cy="18" r="16" fill="#0078C1"/>
             <path d="M18 12v12M12 18h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<div id="plan-page" class="plan-main max-w-7xl mx-auto px-4 py-8" x-data="curriculum()"
+<div id="plan-page" class="plan-main plan-explorer max-w-7xl mx-auto px-4 py-8" x-data="curriculum()"
     data-votchel="{% static 'img/plan/votchel.png' %}"
     data-deliu="{% static 'img/plan/deliu.png' %}"
     data-malyshev="{% static 'img/plan/malyshev.png' %}"
@@ -37,20 +37,21 @@
     data-ignatiev="{% static 'img/plan/ignatiev.png' %}"
     data-sharafutdinov="{% static 'img/plan/sharafutdinov.png' %}"
     data-sergeeva="{% static 'img/plan/sergeeva.png' %}">
-    <h1 class="header font-semibold">Дисциплины</h1>
+    <header class="plan-explorer-heading"><p class="plan-section-kicker">Учебная программа</p><h1 class="header font-semibold">Дисциплины</h1><p class="plan-explorer-intro">Выберите семестр, чтобы посмотреть дисциплины и открыть описание курса.</p></header>
     <div class="flex flex-col md:flex-row mt-8">
-        <div class="plan-semester-panel w-full md:w-1/4 bg-white p-4 rounded shadow-lg flex flex-col items-center mb-4 md:mb-0">
-            <ul class="w-full">
+        <nav class="plan-semester-panel plan-semester-rail w-full md:w-1/4 bg-white p-4 rounded shadow-lg flex flex-col items-center mb-4 md:mb-0" aria-label="Выбор семестра">
+            <ul class="plan-semester-list w-full">
                 <template :key="index" x-for="(semester, index) in semesters">
                     <li>
-                        <button :class="{'active': selectedSemester === index}" @click="selectSemester(index)"
+                        <button :class="{'active': selectedSemester === index}" :aria-pressed="selectedSemester === index" @click="selectSemester(index)"
                             class="semester-btn" x-text="semester.name"></button>
                     </li>
                 </template>
             </ul>
-        </div>
-        <div class="plan-course-panel w-full md:w-3/4 bg-white p-4 rounded shadow-lg">
-            <ul class="plan-course-list space-y-2 animate__animated animate__fadeIn">
+        </nav>
+        <section class="plan-course-panel plan-course-surface w-full md:w-3/4 bg-white p-4 rounded shadow-lg" aria-label="Дисциплины выбранного семестра">
+            <header class="plan-course-heading"><div><p class="plan-section-kicker">Содержание программы</p><h2>Дисциплины семестра</h2></div><span class="plan-course-count" x-text="semesters[selectedSemester].courses.length + ' дисциплин'"></span></header>
+            <ul class="plan-course-list space-y-2 animate__animated animate__fadeIn" :aria-label="'Список дисциплин: ' + semesters[selectedSemester].name">
                 <template :key="course.title" x-for="course in semesters[selectedSemester].courses">
                     <li @click="openModal(course)"
                         @keydown.enter.prevent="openModal(course)"
@@ -62,7 +63,7 @@
                     ></li>
                 </template>
             </ul>
-        </div>
+        </section>
     </div>
     <div @keydown.window.escape="closeModal()" class="fixed z-10 inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50"
         id="modal" x-cloak x-show="isModalOpen" role="dialog" aria-modal="true"
@@ -88,7 +89,7 @@
         </div>
     </div>
     <section class="professors-section mt-16" x-data="professors()">
-<div class="professors-heading"><h2 class="header font-semibold">Преподавательский состав</h2></div>
+<div class="professors-heading"><p class="plan-section-kicker">Люди и экспертиза</p><h2 class="header font-semibold">Преподавательский состав</h2></div>
 <div class="professor-card-grid"><template x-for="(professor,index) in professorList" :key="professor.shortName"><button type="button" class="professor-card" @click="openProfessor(index, $event)" :aria-label="'Открыть информацию: '+professor.fullName" aria-haspopup="dialog"><img :src="professor.photo" :alt="professor.fullName" class="professor-card-photo"><span class="professor-card-copy">
 <strong class="professor-card-name" x-text="professor.fullName"></strong>
 <span class="professor-card-position" x-text="professor.position"></span>
@@ -108,7 +109,7 @@
 <div class="professor-modal-backdrop" x-show="selectedProfessor!==null" x-cloak x-transition.opacity @click.self="closeProfessor()" @keydown.window.escape="closeProfessor()"><section class="professor-modal" x-show="selectedProfessor!==null" x-transition role="dialog" aria-modal="true" aria-labelledby="professor-modal-title" @keydown.tab="trapProfessorFocus($event)"><button type="button" class="professor-modal-close" @click="closeProfessor()" aria-label="Закрыть окно преподавателя">×</button><template x-if="selectedProfessor!==null"><div class="professor-modal-scroll"><header class="professor-modal-header"><img :src="professorList[selectedProfessor].photo" :alt="professorList[selectedProfessor].fullName"><div><span class="professors-eyebrow">Преподаватель кафедры</span><h2 id="professor-modal-title" x-text="professorList[selectedProfessor].fullName"></h2><p x-text="professorList[selectedProfessor].position"></p><p class="professor-contacts"><a x-show="professorList[selectedProfessor].email" :href="'mailto:'+professorList[selectedProfessor].email" x-text="professorList[selectedProfessor].email"></a><a x-show="professorList[selectedProfessor].phone" :href="'tel:'+professorList[selectedProfessor].phone.replace(/[^+\\d]/g,'')" x-text="professorList[selectedProfessor].phone"></a></p></div></header><main class="professor-modal-body"><section><h3>Дисциплины</h3><div class="professor-discipline-tabs" x-show="professorList[selectedProfessor].disciplines.length>1"><template x-for="(d,i) in professorList[selectedProfessor].disciplines" :key="d.subject"><button type="button" @click.stop="activeDiscipline=i" :class="{'is-active':activeDiscipline===i}" :aria-pressed="activeDiscipline===i" x-text="d.subject"></button></template></div><h4 x-text="professorList[selectedProfessor].disciplines[activeDiscipline].subject"></h4><p>В результате освоения дисциплины магистрант сможет:</p><ul><template x-for="(skill,i) in professorList[selectedProfessor].disciplines[activeDiscipline].skills" :key="i"><li><strong x-text="skill.split(':')[0]+':'"></strong> <span x-text="skill.slice(skill.indexOf(':')+1).trim()"></span></li></template></ul></section><section><h3>Круг задач в периметре компании</h3><ul><template x-for="(task,i) in professorList[selectedProfessor].tasks" :key="i"><li x-text="task"></li></template></ul></section></main><footer class="professor-modal-footer"><span>Базовая кафедра «Газпром ВНИИГАЗ» ТИУ</span><button type="button" @click="closeProfessor()">Закрыть</button></footer></div></template></section></div></section>
 </div>
 
-<div class="plan-table-section container mx-auto mt-10">
+<div class="plan-table-section plan-table-editorial container mx-auto mt-10">
     <h1 class="header plan-table-title md-hidden font-semibold">Учебный план (таблица)</h1>
     <div class="overflow-x-auto">
         <div class="md:hidden space-y-4">
