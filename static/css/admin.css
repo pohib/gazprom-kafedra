@@ -23,7 +23,8 @@ body {
 #header {
     position: relative;
     z-index: 20;
-    display: flex;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
     min-height: 82px;
     align-items: center;
     justify-content: space-between;
@@ -34,7 +35,9 @@ body {
     box-shadow: 0 5px 22px rgba(20,54,82,.055);
     color: var(--admin-ink);
 }
-#branding { min-width: 0; }
+#branding { min-width: 0; grid-column: 1; }
+#header #branding { width: auto; }
+#header #user-tools { grid-column: 2; justify-self: end; }
 #branding h1, #branding h1 a, #branding h1 a:link, #branding h1 a:visited {
     color: var(--admin-ink);
     font-size: 17px;
