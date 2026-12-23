@@ -12,7 +12,7 @@
     --admin-radius: 12px;
 }
 html, body { min-height: 100%; }
-body#django-admin {
+body {
     margin: 0;
     background: var(--admin-canvas);
     color: var(--admin-ink);
@@ -241,7 +241,9 @@ fieldset.module { margin-bottom: 17px; }
     .admin-brand-stats { display: none; }
 }
 @media (max-width: 800px) {
-    #header { min-height: 72px; padding: 10px 16px; }
+    #header { min-height: 72px; flex-wrap: wrap; padding: 10px 16px; }
+    #branding { flex: 1 1 220px; }
+    #toggle-nav-sidebar { display: none; }
     #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #content, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
     #content { padding-top: 22px; }
