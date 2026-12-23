@@ -9,37 +9,26 @@
             <h1 class="admin-dashboard-title">Рабочая панель</h1>
             <p class="admin-dashboard-description">Контент кафедры, учебные материалы и публикации собраны в одном месте. Выберите раздел, чтобы просмотреть записи или добавить новые.</p>
         </div>
-        <a class="admin-dashboard-action" href="/">Открыть сайт</a>
+        <a class="admin-dashboard-action" href="/" target="_blank" rel="noopener noreferrer">Открыть сайт <span aria-hidden="true">↗</span></a>
     </header>
-
     <h2 class="admin-dashboard-section-title">Разделы управления</h2>
     <div class="admin-app-grid">
         {% for app in app_list %}
             <section class="admin-app-card">
-                <header class="admin-app-card-header">
-                    <h3>{{ app.name }}</h3>
-                </header>
+                <header class="admin-app-card-header"><h3>{{ app.name }}</h3></header>
                 <ul class="admin-app-models">
                     {% for model in app.models %}
                         <li class="admin-app-model">
-                            {% if model.admin_url %}
-                                <a class="admin-app-model-name" href="{{ model.admin_url }}">{{ model.name }}</a>
-                            {% else %}
-                                <span class="admin-app-model-name">{{ model.name }}</span>
-                            {% endif %}
+                            {% if model.admin_url %}<a class="admin-app-model-name" href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span class="admin-app-model-name">{{ model.name }}</span>{% endif %}
                             <span class="admin-app-model-actions">
                                 {% if model.add_url %}<a href="{{ model.add_url }}">Добавить</a>{% endif %}
                                 {% if model.admin_url %}<a href="{{ model.admin_url }}">Открыть</a>{% endif %}
                             </span>
                         </li>
-                    {% empty %}
-                        <li class="admin-empty">Нет доступных моделей.</li>
-                    {% endfor %}
+                    {% empty %}<li class="admin-empty">Нет доступных моделей.</li>{% endfor %}
                 </ul>
             </section>
-        {% empty %}
-            <p class="admin-empty">Нет доступных разделов управления.</p>
-        {% endfor %}
+        {% empty %}<p class="admin-empty">Нет доступных разделов управления.</p>{% endfor %}
     </div>
 </div>
 {% endblock %}
