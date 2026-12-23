@@ -121,6 +121,37 @@ async function testRuntimeOriginInventory() {
         await context.close();
     }
 
+    const responsiveContext = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const responsivePage = await responsiveContext.newPage();
+    await responsivePage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    const footerWidths = [];
+    for (const width of [320, 375, 560, 768, 1024, 1440]) {
+        await responsivePage.setViewportSize({ width, height: 900 });
+        const footerMetrics = await responsivePage.locator(".site-footer").evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            const grid = element.querySelector(".site-footer-grid");
+            return {
+                left: rect.left,
+                right: rect.right,
+                width: rect.width,
+                clientWidth: element.clientWidth,
+                scrollWidth: element.scrollWidth,
+                gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0,
+            };
+        });
+        await check(footerMetrics.left >= -1 && footerMetrics.right <= width + 1,
+            "footer: horizontal overflow at viewport " + width + "px");
+        await check(footerMetrics.scrollWidth <= footerMetrics.clientWidth + 1,
+            "footer: content overflows its surface at viewport " + width + "px");
+        if (width <= 560) await check(footerMetrics.gridColumns === 1,
+            "footer: mobile columns did not collapse at " + width + "px");
+        if (width > 560 && width <= 960) await check(footerMetrics.gridColumns === 2,
+            "footer: tablet layout did not use two columns at " + width + "px");
+        footerWidths.push({ width, columns: footerMetrics.gridColumns, scrollWidth: footerMetrics.scrollWidth });
+    }
+    await responsiveContext.close();
+    console.log("RESPONSIVE_FOOTER_SMOKE=" + JSON.stringify(footerWidths));
+
     await writeFile(
         outputDir + "/runtime-origins.json",
         JSON.stringify(inventory, null, 2) + "\n",
