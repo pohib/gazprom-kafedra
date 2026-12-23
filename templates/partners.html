@@ -4,13 +4,13 @@
 {% block title %}Партнёры{% endblock %}
 
 {% block content %}
-<h1 class="text-4xl font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg"> 
+<h1 class="partners-page-title text-4xl font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg"> 
     Наши партнёры 
 </h1>
 
 <div class="map-container relative w-full max-w-6xl mx-auto mt-8 bg-gradient-to-b from-gray-900/80 to-transparent rounded-2xl shadow-2xl border-4 border-blue-500/30 overflow-hidden aspect-[16/9] h-[70vh] md:h-[600px]">
     <div id="map-zoom-wrapper" class="w-full h-full transition-all duration-500 ease-out relative origin-center scale-marker draggable">
-        <img alt="Map of Russia" class="w-full h-full" src="{% static 'img/russia.svg' %}" class="map-image-contain">
+        <img alt="Map of Russia" class="map-image-contain w-full h-full" src="{% static 'img/russia.svg' %}">
         <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-new-urengoy">
             <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-lg drop-shadow-lg">5</div>
             <div class="city-label city-label city-label-new-urengoy">Новый Уренгой</div>
