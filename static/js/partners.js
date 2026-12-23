@@ -7,7 +7,7 @@ $(document).ready(function () {
     let translateX = 0, translateY = 0;
     let isDragging = false;
     let lastX, lastY;
-    let hoverTimeout, isHoveringMarker = false;
+    let hoverTimeout;
     let containerRect = {};
     let maxTranslateX = 0, minTranslateX = 0;
     let maxTranslateY = 0, minTranslateY = 0;
