@@ -84,7 +84,7 @@ def _rate_limited():
         if cache.add(key, 1, timeout=120):
             return False
         return cache.incr(key) > MAX_CSP_REPORTS_PER_MINUTE
-    except Exception:
+    except Exception:  # noqa: BLE001 — cache backends expose backend-specific failures.
         # Fail closed: an unavailable cache must not turn the public collector
         # into an unbounded log-ingestion endpoint.
         logger.warning("CSP report rate limiter unavailable; dropping report.")
