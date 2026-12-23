@@ -149,7 +149,7 @@ a:hover { color: #034a78; }
 #changelist-filter h2 { background: #eaf3f8; color: var(--admin-ink); }
 #changelist-filter li { padding: 4px 0; }
 #changelist-filter li.selected a { color: var(--admin-blue-deep); font-weight: 800; }
-#toolbar, #changelist-search, #changelist .actions { padding: 13px 16px; border-bottom: 1px solid var(--admin-line); background: #f8fbfd; }
+#toolbar, #changelist-search, #changelist .actions { box-sizing: border-box; max-width: 100%; overflow-x: auto; padding: 13px 16px; border-bottom: 1px solid var(--admin-line); background: #f8fbfd; }
 #changelist-form .results { overflow-x: auto; }
 #result_list { min-width: 680px; }
 #result_list thead th { padding: 12px 13px; background: #edf4f8; color: #48677d; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
