@@ -85,8 +85,10 @@ def _rate_limited():
             return False
         return cache.incr(key) > MAX_CSP_REPORTS_PER_MINUTE
     except Exception:
-        logger.debug("CSP report rate limiter unavailable.", exc_info=True)
-        return False
+        # Fail closed: an unavailable cache must not turn the public collector
+        # into an unbounded log-ingestion endpoint.
+        logger.warning("CSP report rate limiter unavailable; dropping report.")
+        return True
 
 
 def _report_records(payload):
