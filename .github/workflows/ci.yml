@@ -312,21 +312,6 @@ jobs:
             -e ADMIN_VISUAL_SMOKE_USERNAME -e ADMIN_VISUAL_SMOKE_PASSWORD \
             mcr.microsoft.com/playwright:v1.56.1-noble \
             bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/admin-visual-smoke.mjs'
-      - name: Create temporary admin account for visual browser checks
-        run: |
-          docker compose exec -T web python manage.py shell -c 'from django.contrib.auth import get_user_model; User=get_user_model(); user,_=User.objects.get_or_create(username="visual-smoke", defaults={"email":"visual-smoke@example.test","is_staff":True,"is_superuser":True,"is_active":True}); user.is_staff=True; user.is_superuser=True; user.is_active=True; user.set_password("ci-visual-smoke-password-only"); user.save()'
-      - name: Verify the custom administration interface on desktop and mobile
-        env:
-          ADMIN_VISUAL_SMOKE_USERNAME: visual-smoke
-          ADMIN_VISUAL_SMOKE_PASSWORD: ci-visual-smoke-password-only
-        run: |
-          docker run --rm --network host --ipc=host \
-            -v "$PWD:/work" -w /work \
-            -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
-            -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
-            -e ADMIN_VISUAL_SMOKE_USERNAME -e ADMIN_VISUAL_SMOKE_PASSWORD \
-            mcr.microsoft.com/playwright:v1.56.1-noble \
-            bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/admin-visual-smoke.mjs'
       - name: Cache npm package downloads
         uses: actions/cache@v4
         with:
