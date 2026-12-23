@@ -546,13 +546,16 @@ async function testAdminBrandingAndStyles() {
     const branding = page.locator(".admin-brand");
     await branding.waitFor({ state: "visible" });
     await check(await page.locator(".admin-brand-stat").count() === 3, "admin: expected all three visit statistic cards");
-    await page.locator('link[href="/static/css/admin.css"]').waitFor({ state: "attached" });
+    const adminStylesheetLoaded = await page.locator('link[rel="stylesheet"]').evaluateAll(links =>
+        links.some(link => /\\/static\\/css\\/admin(?:\\.[a-f0-9]+)?\\.css$/.test(new URL(link.href).pathname)),
+    );
+    await check(adminStylesheetLoaded, "admin: admin.css stylesheet link is missing");
     const computed = await page.evaluate(() => ({
         brandingDisplay: getComputedStyle(document.querySelector(".admin-brand")).display,
         statsDisplay: getComputedStyle(document.querySelector(".admin-brand-stats")).display,
         statsGap: getComputedStyle(document.querySelector(".admin-brand-stats")).gap,
         stylesheet: Array.from(document.styleSheets).some(
-            sheet => sheet.href && new URL(sheet.href).pathname === "/static/css/admin.css",
+            sheet => sheet.href && /\\/static\\/css\\/admin(?:\\.[a-f0-9]+)?\\.css$/.test(new URL(sheet.href).pathname),
         ),
     }));
     await check(computed.brandingDisplay === "flex", "admin: custom branding stylesheet was not applied");
