@@ -258,8 +258,8 @@ fieldset.module { margin-bottom: 17px; }
     #header #user-tools { position: static !important; justify-content: flex-start; margin: 0; }
     #user-tools form { flex: 0 0 auto; }
     #toggle-nav-sidebar { display: none; }
-    body:not(.toggle-nav-sidebar) #nav-sidebar { position: static; left: auto; width: auto; max-height: 260px; margin: 12px 14px 0; }
-    #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
+    body #nav-sidebar { position: static !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; width: auto !important; max-height: 260px; margin: 12px 14px 0 !important; transform: none !important; }
+    body #content-start { width: auto !important; max-width: 100%; margin-left: 0 !important; }
     #content, #content.colMS, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
     #content.colMS, #content.colM { float: none !important; width: auto !important; max-width: 100%; }
     #content { padding-top: 22px; }
