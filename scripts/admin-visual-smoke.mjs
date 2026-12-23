@@ -64,6 +64,7 @@ try {
         }));
         await check(metrics.document <= metrics.viewport + 1, "Dashboard horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Body horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.sidebar > 0, "Custom sidebar is hidden at " + viewport.width + "px.");
         results.push({ label: "dashboard-responsive", viewport, metrics });
         if (viewport.width === 390 || viewport.width === 320) {
             await page.screenshot({ path: outputDir + "/dashboard-" + viewport.width + ".png", fullPage: true });
