@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 
@@ -50,5 +52,19 @@ admin_user.is_active = True
 admin_user.set_password("ci-browser-smoke-password")
 admin_user.save(update_fields=["is_staff", "is_superuser", "is_active", "password"])
 
-cache.delete("events_page_data_v3")
+Event.objects.update_or_create(
+    title="Browser event detail smoke test",
+    defaults={
+        "description": "Long event description for responsive browser verification. " * 24,
+        "event_date_start": timezone.localdate() + timedelta(days=14),
+        "event_date_end": timezone.localdate() + timedelta(days=15),
+        "registration_deadline": timezone.localdate() + timedelta(days=7),
+        "location": "Тюмень",
+        "venue": "Тестовая площадка CI",
+        "tags": "CI, визуальная регрессия",
+        "is_active": True,
+    },
+)
+
+cache.delete("events_page_data_v4")
 print("Browser modal smoke fixtures created.")
