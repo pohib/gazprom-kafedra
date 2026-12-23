@@ -467,6 +467,9 @@
  .achievements-page .bg-white>.flex.items-center>.ml-6{flex:1 1 0;min-width:0;margin-left:0;overflow-wrap:anywhere}
  .achievements-page .bg-white>.flex.items-center>.ml-6 h2{font-size:clamp(1.25rem,6vw,1.65rem);line-height:1.2;overflow-wrap:anywhere}
  .achievements-page .bg-white h2{max-width:100%;min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+}
+
+@media(max-width:560px){
  .site-footer:before{display:none}
  .site-footer-heading{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
  .site-footer-column,.site-footer-brand{min-width:0;max-width:100%}

@@ -181,7 +181,7 @@ async function testRuntimeOriginInventory() {
         await check(footerMetrics.left >= -1 && footerMetrics.right <= width + 1,
             "footer: horizontal overflow at viewport " + width + "px");
         await check(footerMetrics.scrollWidth <= footerMetrics.clientWidth + 1,
-            "footer: content overflows its surface at viewport " + width + "px");
+            "footer: content overflows its surface at viewport " + width + "px: " + JSON.stringify(footerMetrics));
         if (width <= 560) await check(footerMetrics.gridColumns === 1,
             "footer: mobile columns did not collapse at " + width + "px");
         if (width > 560 && width <= 960) await check(footerMetrics.gridColumns === 2,
