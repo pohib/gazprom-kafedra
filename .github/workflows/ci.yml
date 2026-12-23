@@ -322,12 +322,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
       - name: Verify modal positioning, scrolling, focus, and image viewer in Chromium
+        env:
+          ADMIN_VISUAL_SMOKE_USERNAME: visual-smoke
+          ADMIN_VISUAL_SMOKE_PASSWORD: ci-visual-smoke-password-only
         run: |
           mkdir -p artifacts/browser-modal-smoke
           docker run --rm --network host --ipc=host \
             -v "$PWD:/work" -w /work \
             -e PLAYWRIGHT_MODULE=/tmp/browser-tools/node_modules/playwright/index.mjs \
             -e SMOKE_BASE_URL=http://127.0.0.1:8080 \
+            -e ADMIN_VISUAL_SMOKE_USERNAME -e ADMIN_VISUAL_SMOKE_PASSWORD \
             mcr.microsoft.com/playwright:v1.56.1-noble \
             bash -lc 'npm install --prefix /tmp/browser-tools --no-save playwright@1.56.1 && node scripts/browser-modal-smoke.mjs'
       - name: Dump Django logs when browser smoke tests fail
