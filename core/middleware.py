@@ -60,3 +60,21 @@ class UniqueVisitMiddleware(MiddlewareMixin):
                     pass
 
         return str(peer_ip)
+
+
+
+class AdminLoginSecurityHeadersMiddleware:
+    """Prevent indexing, caching, and referrer leakage from the admin login page."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        login_path = f"/{(settings.ADMIN_URL or 'admin/').strip('/')}/login"
+        if request.path.rstrip("/") == login_path:
+            response["Cache-Control"] = "private, no-store, no-cache, max-age=0, must-revalidate"
+            response["Pragma"] = "no-cache"
+            response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+            response["Referrer-Policy"] = "no-referrer"
+        return response

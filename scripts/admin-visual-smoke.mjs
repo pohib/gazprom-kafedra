@@ -25,6 +25,12 @@ try {
     const loginResponse = await page.goto(baseURL + "/admin/", { waitUntil: "domcontentloaded" });
     await check(loginResponse && loginResponse.status() < 400, "Admin login page did not load.");
     await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
+    await check(await page.locator(".admin-login-security").count() === 1, "Login security notice is missing.");
+    await check((loginResponse.headers()["x-robots-tag"] || "").includes("noindex"), "Admin login must not be indexed.");
+    await check((loginResponse.headers()["cache-control"] || "").includes("no-store"), "Admin login response must not be cached.");
+    await check((loginResponse.headers()["referrer-policy"] || "") === "no-referrer", "Admin login must suppress referrer leakage.");
+    await check(await page.locator("#id_username").getAttribute("autocomplete") === "username", "Username autocomplete hint is missing.");
+    await check(await page.locator("#id_password").getAttribute("autocomplete") === "current-password", "Password autocomplete hint is missing.");
     await check(await page.locator('link[href*="/static/css/admin."]').count() === 1, "Custom admin stylesheet is missing.");
     const stylesheetPath = await page.locator('link[href*="/static/css/admin."]').getAttribute("href");
     const stylesheetResponse = await page.request.get(new URL(stylesheetPath, baseURL).toString());

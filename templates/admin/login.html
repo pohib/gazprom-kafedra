@@ -5,6 +5,11 @@
 {% block usertools %}{% endblock %}
 {% block nav-sidebar %}{% endblock %}
 {% block breadcrumbs %}{% endblock %}
+{% block extrahead %}
+    {{ block.super }}
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+{% endblock %}
 
 {% block content %}
 <div class="admin-login-layout">
@@ -20,6 +25,13 @@
         <p class="admin-login-eyebrow">Защищённый доступ</p>
         <h2>Вход в систему</h2>
         <p class="admin-login-description">Введите учётные данные администратора сайта.</p>
+        <div class="admin-login-security" role="note" aria-label="Защита входа">
+            <span class="admin-login-security-mark" aria-hidden="true">✓</span>
+            <div>
+                <strong>Дополнительная защита входа</strong>
+                <p>Форма защищена от подделки запросов. Серия неудачных попыток приводит к временному ограничению входа. При работе сайта используйте HTTPS.</p>
+            </div>
+        </div>
         {% if form.errors and not form.non_field_errors %}
             <p class="admin-login-error" role="alert">Проверьте правильность введённых данных.</p>
         {% endif %}

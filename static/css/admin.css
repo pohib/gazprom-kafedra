@@ -234,7 +234,11 @@ fieldset.module { margin-bottom: 17px; }
 .admin-login-panel { display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 5vw, 56px); }
 .admin-login-eyebrow { margin: 0 0 8px; color: var(--admin-blue); font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
 .admin-login-panel h2 { margin: 0; color: var(--admin-ink); font-size: 28px; font-weight: 800; letter-spacing: -.035em; }
-.admin-login-description { margin: 8px 0 24px; color: var(--admin-muted); font-size: 12px; line-height: 1.6; }
+.admin-login-description { margin: 8px 0 18px; color: var(--admin-muted); font-size: 12px; line-height: 1.6; }
+.admin-login-security { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 20px; padding: 12px; border: 1px solid #d5e7f2; border-radius: 8px; background: #f4f9fc; }
+.admin-login-security-mark { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; border-radius: 50%; background: #e0f0f8; color: #00669f; font-size: 13px; font-weight: 850; }
+.admin-login-security strong { display: block; margin: 1px 0 4px; color: #174b6d; font-size: 11px; font-weight: 800; }
+.admin-login-security p { margin: 0; color: #5e788b; font-size: 10px; line-height: 1.55; }
 .admin-login-form { display: grid; gap: 17px; }
 .admin-login-field { display: grid; gap: 7px; }
 .admin-login-field label { color: #365a75; font-size: 11px; font-weight: 750; }

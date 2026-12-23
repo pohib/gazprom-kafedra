@@ -463,3 +463,100 @@ class CSPReportOnlyTests(TestCase):
 
         self.assertTrue(_rate_limited())
         cache_add.assert_called_once()
+
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
+    TRUSTED_PROXY_IPS=(),
+)
+class AdminLoginRateLimitTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        cache.clear()
+        self.factory = RequestFactory()
+        self.user = get_user_model().objects.create_superuser(
+            username="rate-limit-admin",
+            email="rate-limit-admin@example.test",
+            password="Correct-Admin-Password-2026",
+        )
+
+    def make_form(self, password, remote_addr="198.51.100.40", forwarded_for=""):
+        from .admin_security import RateLimitedAdminAuthenticationForm
+
+        request = self.factory.post(
+            "/admin/login/",
+            REMOTE_ADDR=remote_addr,
+            HTTP_X_FORWARDED_FOR=forwarded_for,
+        )
+        return RateLimitedAdminAuthenticationForm(
+            request,
+            data={"username": self.user.username, "password": password},
+        )
+
+    def test_repeated_failures_temporarily_block_further_authentication(self):
+        from .admin_security import get_admin_login_cache_keys
+
+        request = self.factory.post("/admin/login/", REMOTE_ADDR="198.51.100.40")
+        _, lock_key = get_admin_login_cache_keys(request)
+
+        for _ in range(5):
+            form = self.make_form("incorrect-password")
+            self.assertFalse(form.is_valid())
+
+        self.assertTrue(cache.get(lock_key))
+        blocked_form = self.make_form("Correct-Admin-Password-2026")
+        self.assertFalse(blocked_form.is_valid())
+        self.assertIn("Неверное имя пользователя или пароль.", str(blocked_form.non_field_errors()))
+
+    def test_successful_authentication_clears_previous_failure_counter(self):
+        from .admin_security import get_admin_login_cache_keys
+
+        request = self.factory.post("/admin/login/", REMOTE_ADDR="198.51.100.41")
+        attempts_key, lock_key = get_admin_login_cache_keys(request)
+        cache.set(attempts_key, 3, timeout=900)
+
+        form = self.make_form("Correct-Admin-Password-2026", remote_addr="198.51.100.41")
+
+        self.assertTrue(form.is_valid())
+        self.assertIsNone(cache.get(attempts_key))
+        self.assertIsNone(cache.get(lock_key))
+
+    def test_untrusted_forwarded_address_cannot_bypass_ip_throttle(self):
+        from .admin_security import get_admin_login_client_ip
+
+        request = self.factory.post(
+            "/admin/login/",
+            REMOTE_ADDR="198.51.100.42",
+            HTTP_X_FORWARDED_FOR="203.0.113.99",
+        )
+
+        self.assertEqual(get_admin_login_client_ip(request), "198.51.100.42")
+
+    @override_settings(TRUSTED_PROXY_IPS=("172.30.0.10",))
+    def test_real_client_address_is_resolved_from_trusted_proxy(self):
+        from .admin_security import get_admin_login_client_ip
+
+        request = self.factory.post(
+            "/admin/login/",
+            REMOTE_ADDR="172.30.0.10",
+            HTTP_X_FORWARDED_FOR="203.0.113.77",
+        )
+
+        self.assertEqual(get_admin_login_client_ip(request), "203.0.113.77")
+
+    def test_throttle_fails_closed_when_shared_cache_is_unavailable(self):
+        from unittest.mock import patch
+        from .admin_security import RateLimitedAdminAuthenticationForm
+
+        request = self.factory.post("/admin/login/", REMOTE_ADDR="198.51.100.43")
+        form = RateLimitedAdminAuthenticationForm(
+            request,
+            data={"username": self.user.username, "password": "Correct-Admin-Password-2026"},
+        )
+        with patch("core.admin_security.cache.get", side_effect=RuntimeError("cache unavailable")):
+            self.assertFalse(form.is_valid())
+
+        self.assertIn("Вход временно недоступен.", str(form.non_field_errors()))

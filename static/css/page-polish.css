@@ -452,3 +452,14 @@
 @media(prefers-reduced-motion:reduce){
  .calendar-page *,.achievements-page *,.map-container *,.graduates-section *,.contact-page *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+
+/* Narrow-screen achievements: allow award copy and editorial headings to wrap. */
+@media(max-width:420px){
+ .achievements-page .bg-yellow-100>.flex.items-center{align-items:flex-start}
+ .achievements-page .bg-yellow-100>.flex.items-center>.ml-4{flex:1 1 0;min-width:0;margin-left:.75rem;overflow-wrap:anywhere}
+ .achievements-page .bg-yellow-100 h3,.achievements-page .bg-yellow-100 p{overflow-wrap:anywhere}
+ .achievements-page .bg-white>.flex.items-center{align-items:flex-start;gap:.65rem}
+ .achievements-page .bg-white>.flex.items-center>.ml-6{flex:1 1 0;min-width:0;margin-left:0;overflow-wrap:anywhere}
+ .achievements-page .bg-white>.flex.items-center>.ml-6 h2{font-size:clamp(1.25rem,6vw,1.65rem);line-height:1.2;overflow-wrap:anywhere}
+}

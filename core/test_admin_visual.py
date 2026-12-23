@@ -1,8 +1,11 @@
+from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from news.models import News
+
+from .admin_security import RateLimitedAdminAuthenticationForm
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
@@ -32,6 +35,13 @@ class AdminVisualSmokeTests(TestCase):
             "The branded stylesheet must load after Django's responsive stylesheet.",
         )
         self.assertNotContains(response, "Django administration")
+        self.assertContains(response, 'class="admin-login-security"')
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive")
+        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertIs(admin.site.login_form, RateLimitedAdminAuthenticationForm)
+        self.assertContains(response, 'autocomplete="username"')
+        self.assertContains(response, 'autocomplete="current-password"')
 
     def test_dashboard_uses_custom_working_panel_and_sidebar(self):
         response = self.client.get(reverse("admin:index"))
