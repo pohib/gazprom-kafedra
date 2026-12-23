@@ -271,6 +271,49 @@ class UploadedImageValidationTests(TestCase):
             validate_uploaded_image(upload)
 
 
+    def test_animated_image_with_too_many_frames_is_rejected(self):
+        buffer = BytesIO()
+        frames = [Image.new("RGB", (1, 1), color="white") for _ in range(101)]
+        frames[0].save(
+            buffer,
+            format="GIF",
+            save_all=True,
+            append_images=frames[1:],
+            duration=10,
+            loop=0,
+        )
+        upload = SimpleUploadedFile(
+            "animated.gif",
+            buffer.getvalue(),
+            content_type="image/gif",
+        )
+
+        with self.assertRaisesRegex(ValidationError, "более 100 кадров"):
+            validate_uploaded_image(upload)
+
+    def test_animated_image_with_excessive_total_pixels_is_rejected(self):
+        buffer = BytesIO()
+        frames = [Image.new("RGB", (2, 2), color="white") for _ in range(2)]
+        frames[0].save(
+            buffer,
+            format="GIF",
+            save_all=True,
+            append_images=frames[1:],
+            duration=10,
+            loop=0,
+        )
+        upload = SimpleUploadedFile(
+            "animated.gif",
+            buffer.getvalue(),
+            content_type="image/gif",
+        )
+
+        with (
+            patch("core.validators.MAX_TOTAL_IMAGE_PIXELS", 7),
+            self.assertRaisesRegex(ValidationError, "80 мегапикселей"),
+        ):
+            validate_uploaded_image(upload)
+
 @override_settings(
     SECURE_SSL_REDIRECT=False,
     CSP_REPORT_ONLY_ENABLED=True,
