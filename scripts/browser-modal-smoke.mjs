@@ -101,6 +101,34 @@ async function testRuntimeOriginInventory() {
         }));
         await check(visualFoundation.stylesheet, item.name + ": shared visual foundation stylesheet was not loaded");
         await check(visualFoundation.fontFamily.includes("Montserrat"), item.name + ": shared typography is not applied");
+        const responsiveWidths = [];
+        for (const width of [320, 390, 768, 1024, 1440]) {
+            await page.setViewportSize({ width, height: 900 });
+            const geometry = await page.evaluate(() => ({
+                viewport: window.innerWidth,
+                document: document.documentElement.scrollWidth,
+                body: document.body.scrollWidth,
+                overflowing: Array.from(document.body.querySelectorAll("*"))
+                    .filter(element => {
+                        const rect = element.getBoundingClientRect();
+                        const style = getComputedStyle(element);
+                        return style.display !== "none" && style.visibility !== "hidden"
+                            && rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1)
+                            && !element.closest("[data-allow-horizontal-overflow]");
+                    })
+                    .slice(0, 8)
+                    .map(element => ({
+                        tag: element.tagName,
+                        className: typeof element.className === "string" ? element.className : "",
+                        left: Math.round(element.getBoundingClientRect().left),
+                        right: Math.round(element.getBoundingClientRect().right),
+                    })),
+            }));
+            await check(geometry.document <= width + 1,
+                item.name + ": document overflows at " + width + "px: " + JSON.stringify(geometry));
+            responsiveWidths.push({ width, document: geometry.document, body: geometry.body });
+        }
+        console.log("RESPONSIVE_PAGE_SMOKE=" + JSON.stringify({ page: item.name, widths: responsiveWidths }));
         if (item.name === "calendar") {
             await page.waitForFunction(
                 () => typeof window.selectMonth === "function"
