@@ -62,7 +62,7 @@ body {
 .admin-brand-stat { display: grid; min-width: 70px; gap: 2px; padding: 7px 11px; border: 1px solid var(--admin-line); border-radius: 8px; background: #f8fbfd; text-align: center; }
 .admin-brand-stat strong { color: var(--admin-blue-deep); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .admin-brand-stat span { color: var(--admin-muted); font-size: 10px; }
-#user-tools { position: static; top: auto; right: auto; margin-left: auto; padding: 0; }
+#header #user-tools { position: static !important; top: auto !important; right: auto !important; left: auto !important; width: auto; margin-left: auto; padding: 0; }
 .admin-user-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; color: var(--admin-muted); font-size: 12px; }
 .admin-user-greeting strong { color: var(--admin-ink); }
 .admin-user-tools a { color: var(--admin-blue-deep)!important; text-decoration: none; }
@@ -250,14 +250,16 @@ fieldset.module { margin-bottom: 17px; }
     .admin-brand-stats { display: none; }
 }
 @media (max-width: 800px) {
-    #header { min-height: 72px; flex-wrap: wrap; padding: 10px 16px; }
+    #header { min-height: 72px; flex-wrap: wrap !important; padding: 10px 16px; }
+    #header #user-tools { position: static !important; flex: 1 1 100%; width: 100%; min-width: 0; margin: 0; }
     #branding { flex: 1 1 100%; min-width: 0; }
     #user-tools { float: none; flex: 1 1 100%; width: 100%; min-width: 0; justify-content: flex-start; }
     #user-tools form { flex: 0 0 auto; }
     #toggle-nav-sidebar { display: none; }
     body:not(.toggle-nav-sidebar) #nav-sidebar { position: static; left: auto; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
-    #content, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
+    #content, #content.colMS, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
+    #content.colMS { float: none; width: auto; }
     #content { padding-top: 22px; }
     #content-related { float: none; width: 100%; margin: 18px 0 0; }
     #changelist-filter { float: none; width: auto; border-top: 1px solid var(--admin-line); border-left: 0; border-radius: 0 0 10px 10px; }
