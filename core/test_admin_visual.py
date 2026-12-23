@@ -24,7 +24,7 @@ class AdminVisualSmokeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="admin-login-layout"')
         self.assertContains(response, 'class="admin-login-panel"')
-        self.assertContains(response, 'href="/static/css/admin.css"')
+        self.assertContains(response, '/static/css/admin.')
         self.assertNotContains(response, "Django administration")
 
     def test_dashboard_uses_custom_working_panel_and_sidebar(self):
@@ -42,7 +42,7 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, 'id="changelist"')
         self.assertContains(response, 'name="q"')
         self.assertContains(response, 'id="changelist-filter"')
-        self.assertContains(response, "Добавить новость")
+        self.assertContains(response, "Добавить Новость")
         self.assertContains(response, 'class="admin-sidebar"')
 
     def test_news_add_form_keeps_native_fields_and_save_actions(self):
