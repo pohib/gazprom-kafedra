@@ -18,9 +18,9 @@ async function check(condition, message) {
 try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
-    page.on("pageerror", error => failures.push(error.message));
+    page.on("pageerror", error => failures.push(error.stack || error.message));
     page.on("console", message => {
-        if (message.type() === "error") failures.push("console: " + message.text());
+        if (message.type() === "error") failures.push("console: " + message.text() + " @ " + JSON.stringify(message.location()));
     });
     const loginResponse = await page.goto(baseURL + "/admin/", { waitUntil: "domcontentloaded" });
     await check(loginResponse && loginResponse.status() < 400, "Admin login page did not load.");
