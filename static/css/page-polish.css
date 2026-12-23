@@ -337,3 +337,117 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Calendar: editorial scheduling surface with tactile date controls. */
+.calendar-page{padding-top:clamp(1.5rem,3vw,3rem);padding-bottom:4rem;background:radial-gradient(ellipse at 12% 2%,rgba(0,121,194,.10),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(0,75,130,.07),transparent 30%),linear-gradient(180deg,#F3F8FC 0%,#FFF 48%,#F7FAFD 100%)!important}
+.calendar-page-heading{animation:page-rise-in .55s ease both}
+.calendar-page .calendar-hero-badge{max-width:min(100% - 2rem,1120px);padding:clamp(1.5rem,4vw,3rem)!important;border:1px solid rgba(255,255,255,.55);border-radius:22px!important;background:linear-gradient(112deg,#003F7D 0%,#0068AE 58%,#0788D0 100%);box-shadow:0 20px 46px rgba(0,63,125,.25),inset 0 1px 0 rgba(255,255,255,.26)}
+.calendar-page .calendar-hero-title{text-shadow:0 3px 14px rgba(0,28,58,.28)}
+.calendar-page .calendar-hero-subtitle{opacity:.9;text-shadow:0 2px 8px rgba(0,28,58,.2)}
+.calendar-page .calendar-visual{padding:clamp(1rem,2.5vw,2rem);border:1px solid #D6E6F1;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(244,249,253,.97));box-shadow:0 18px 46px rgba(0,48,90,.12),inset 0 1px 0 #fff;backdrop-filter:none}
+.calendar-page .calendar-nav{border-color:#DCE8F1}
+.calendar-page .calendar-nav-title{color:#17456D;font-size:clamp(1.35rem,3vw,1.8rem)}
+.calendar-page .calendar-nav-btn,.calendar-page .filter-btn{border:1px solid rgba(255,255,255,.24);background:linear-gradient(115deg,#00518F,#0079C2);box-shadow:0 7px 18px rgba(0,75,135,.19);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.calendar-page .calendar-nav-btn:hover,.calendar-page .filter-btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,75,135,.25);filter:brightness(1.05)}
+.calendar-page .month-btn{border:1px solid #D5E4EF;border-radius:11px;color:#31536F;background:#fff;box-shadow:0 3px 9px rgba(0,63,125,.045)}
+.calendar-page .month-btn:hover,.calendar-page .month-btn.active{border-color:#0079C2;color:#fff;background:linear-gradient(115deg,#00518F,#0079C2)!important;box-shadow:0 8px 18px rgba(0,75,135,.2)}
+.calendar-page .calendar-day-header{color:#42637E}
+.calendar-page .calendar-day{width:min(100%,70px);border:1px solid #DCE8F1;border-radius:13px;color:#244A68;background:linear-gradient(145deg,#fff,#F4F9FC);box-shadow:0 3px 10px rgba(0,63,125,.045);backdrop-filter:none}
+.calendar-page .calendar-day:hover{transform:translateY(-3px);box-shadow:0 9px 18px rgba(0,63,125,.13)}
+.calendar-page .calendar-day.active{border-color:#0079C2;color:#fff;background:linear-gradient(145deg,#0788D0,#00518F);box-shadow:0 9px 20px rgba(0,75,135,.24)}
+.calendar-page .calendar-day.today{border-color:#D5A92C;color:#4B3907;background:linear-gradient(145deg,#FFF4C9,#F8D976);box-shadow:0 7px 16px rgba(178,133,16,.18)}
+.calendar-page .calendar-day.has-events:not(.active):not(.today){border-color:#86BDE0;background:#EDF7FD}
+.calendar-page .event-badge{background:#0079C2;box-shadow:0 2px 7px rgba(0,75,135,.22)}
+.calendar-page .calendar-event-card{border:1px solid #DFE9F1!important;border-radius:18px!important;background:linear-gradient(155deg,#fff,#FBFDFF);box-shadow:0 10px 28px rgba(0,55,105,.09);transition:transform .26s cubic-bezier(.2,.7,.2,1),box-shadow .26s ease,border-color .26s ease}
+.calendar-page .calendar-event-card:hover{transform:translateY(-6px);border-color:#B5D6EB!important;box-shadow:0 19px 38px rgba(0,63,125,.16)!important}
+.calendar-page .calendar-event-card>div>div:first-child{border-radius:13px!important}
+.calendar-page .calendar-event-card>div>div:first-child img{transition:transform .5s ease}
+.calendar-page .calendar-event-card:hover>div>div:first-child img{transform:scale(1.035)}
+.calendar-page .calendar-event-card .mt-auto>span{display:inline-flex;align-items:center;border-radius:10px!important;padding:.8rem 1.25rem!important;font-size:1rem!important;box-shadow:0 7px 16px rgba(0,75,135,.2);transition:transform .2s ease,box-shadow .2s ease}
+.calendar-page .calendar-event-card:hover .mt-auto>span{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,75,135,.26)}
+.calendar-page .glass-nav{border:1px solid #DCE8F1;background:#F7FAFD;box-shadow:0 10px 28px rgba(0,63,125,.1)}
+.calendar-page .glass-nav a{border:1px solid #DCE8F1}
+
+/* Achievements: awards and measurable results get a clear visual hierarchy. */
+.achievements-page{gap:.25rem;background:linear-gradient(180deg,#F3F8FC,#fff 42%,#F7FAFD)!important}
+.achievements-page>.achievements-page-title{position:relative;overflow:hidden;width:min(100%,1200px);margin:2rem auto 1rem!important;border:1px solid rgba(255,255,255,.25);border-radius:18px!important;background:linear-gradient(112deg,#003F7D,#0068AE 58%,#0788D0)!important;box-shadow:0 17px 36px rgba(0,63,125,.22)}
+.achievements-page>.achievements-page-title:after{position:absolute;content:"";top:0;right:-25%;width:45%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.14),transparent);transform:skewX(-20deg);pointer-events:none}
+.achievements-period-tabs{justify-content:center;gap:.65rem}
+.achievements-period-tabs li{margin:0!important}
+.achievements-period-tabs a{min-width:130px;border:1px solid #C9DDEB!important;border-radius:11px!important;background:#fff;box-shadow:0 5px 14px rgba(0,63,125,.07);transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.achievements-period-tabs a:hover{transform:translateY(-2px);box-shadow:0 9px 18px rgba(0,63,125,.12)}
+.achievements-page .max-w-4xl.mx-auto:not(.py-6){width:min(100%,1100px)}
+.achievements-page .max-w-4xl.mx-auto:not(.py-6)>div[x-show]{animation:page-rise-in .32s ease both}
+.achievements-page .max-w-4xl.mx-auto:not(.py-6) .bg-white{border:1px solid #DDE8F0;border-radius:17px;background:linear-gradient(145deg,#fff,#FBFDFF);box-shadow:0 10px 28px rgba(0,63,125,.085)}
+.achievements-page .max-w-4xl.mx-auto:not(.py-6) .bg-white>h2{padding-bottom:.85rem;border-bottom:2px solid #D7E8F3;color:#17456D}
+.achievements-page .bg-yellow-100{border:1px solid #F0D98B;border-radius:13px;background:linear-gradient(110deg,#FFF8DF,#FFFDF5)!important;box-shadow:0 6px 16px rgba(139,103,10,.08);transition:transform .22s ease,box-shadow .22s ease}
+.achievements-page .bg-yellow-100:hover{transform:translateY(-3px);box-shadow:0 11px 22px rgba(139,103,10,.13)}
+.achievements-page .text-6xl.font-bold.text-blue-500{min-width:92px;color:#0079C2;font-variant-numeric:tabular-nums;text-shadow:0 3px 14px rgba(0,121,194,.12)}
+.achievements-page .bg-gradient-to-r-block{border:1px solid #D9E7F1;border-left:4px solid #0783C8;border-radius:12px;background:linear-gradient(135deg,#F5FAFD,#fff 82%)!important;box-shadow:0 6px 17px rgba(0,63,125,.07);transition:transform .22s ease,box-shadow .22s ease}
+.achievements-page .bg-gradient-to-r-block:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,63,125,.12)}
+.achievements-page .achievements-slider{border-radius:16px}
+.achievements-page .achievements-slide img{border-radius:14px;box-shadow:0 12px 28px rgba(0,35,75,.16)}
+.achievements-page .achievements-slider>button{border:1px solid rgba(0,63,125,.12);backdrop-filter:blur(8px);transition:transform .2s ease,box-shadow .2s ease}
+.achievements-page .achievements-slider>button:hover{transform:translateY(-50%) scale(1.07);box-shadow:0 7px 16px rgba(0,35,75,.18)}
+
+/* Partner map: make the map a featured, well-framed interactive object. */
+.partners-page-title,.contact-page-title{width:min(calc(100% - 2rem),1200px);margin:2rem auto 1rem!important;border:1px solid rgba(255,255,255,.25);border-radius:18px!important;background:linear-gradient(112deg,#003F7D,#0068AE 58%,#0788D0)!important;box-shadow:0 16px 34px rgba(0,63,125,.22)}
+.map-container{width:min(calc(100% - 2rem),1200px)!important;margin:2rem auto 4rem!important;border:1px solid rgba(0,83,145,.24)!important;border-radius:22px!important;background:linear-gradient(145deg,#EAF3F9,#DDEAF3)!important;box-shadow:0 22px 48px rgba(0,45,85,.2),inset 0 1px 0 rgba(255,255,255,.8)!important}
+.map-container>#map-zoom-wrapper>img.map-image-contain{padding:1.5rem;filter:drop-shadow(0 5px 9px rgba(0,45,85,.12))}
+.map-container .map-marker{border:2px solid rgba(255,255,255,.9);background:linear-gradient(145deg,#1596DF,#00518F)!important;box-shadow:0 5px 14px rgba(0,55,105,.3),0 0 0 5px rgba(0,121,194,.11);transition:box-shadow .2s ease,filter .2s ease}
+.map-container .map-marker:hover{box-shadow:0 8px 20px rgba(0,55,105,.35),0 0 0 8px rgba(0,121,194,.15);filter:brightness(1.08)}
+.map-container .city-label{padding:.3rem .6rem;border:1px solid rgba(0,83,145,.12);border-radius:7px;color:#17456D;background:rgba(255,255,255,.94);box-shadow:0 3px 9px rgba(0,45,85,.12);font-weight:700;white-space:nowrap}
+.map-container .popover.map-popover{border:1px solid #D8E6F0;border-radius:13px;box-shadow:0 16px 34px rgba(0,35,75,.2)}
+.map-container .zoom-control-container{border:1px solid rgba(255,255,255,.62);background:rgba(0,55,100,.72)!important;box-shadow:0 9px 24px rgba(0,35,75,.22);backdrop-filter:blur(12px)}
+.map-container #zoom-value{color:#00518F;background:#fff;padding-inline:.8rem}
+
+/* Graduates: retain profile and modal behaviour, refine the card rhythm. */
+.graduates-section{padding:clamp(1rem,3vw,2.5rem) 1rem}
+.graduates-glass{width:min(100%,1320px);margin-inline:auto;border:1px solid rgba(0,83,145,.11);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,251,254,.98));box-shadow:0 18px 46px rgba(0,45,85,.11)}
+.graduates-header h1{color:#17456D;letter-spacing:-.035em}
+.graduates-header .subtitle{color:#47708E}
+.graduates-header .header-underline{width:104px;height:4px;background:linear-gradient(90deg,#00518F,#1596DF)}
+.statistics-section{gap:1rem}
+.statistics-section .stat-item{border:1px solid #D8E7F1;border-radius:15px;background:linear-gradient(145deg,#fff,#F3F9FD);box-shadow:0 8px 22px rgba(0,63,125,.08);transition:transform .22s ease,box-shadow .22s ease}
+.statistics-section .stat-item:hover{transform:translateY(-4px);box-shadow:0 13px 28px rgba(0,63,125,.14)}
+.graduates-section .graduate-card{border:1px solid #DCE7EF;border-radius:17px;box-shadow:0 9px 24px rgba(0,55,105,.10);animation:none}
+.graduates-section .graduate-card:hover{transform:translateY(-5px);border-color:#A9CFE7;box-shadow:0 18px 36px rgba(0,63,125,.17)}
+.graduates-section .graduate-photo-container{height:300px}
+.graduates-section .graduate-info{padding:1.35rem}
+.graduates-section .read-more-link{align-self:flex-end;margin-top:auto;border-radius:9px;box-shadow:0 6px 15px rgba(0,75,135,.17);transition:transform .2s ease,box-shadow .2s ease}
+.graduates-section .read-more-link:hover{transform:translateY(-2px);box-shadow:0 10px 21px rgba(0,75,135,.23)}
+
+/* Contact page: visual hierarchy without turning contact details into generic tiles. */
+.contact-page{padding:1px 0 4rem;background:radial-gradient(ellipse at 10% 0%,rgba(0,121,194,.09),transparent 34%),linear-gradient(180deg,#F2F7FB,#fff 55%,#F7FAFC)!important}
+.contact-panel{width:min(calc(100% - 2rem),1200px);border:1px solid #DCE8F1;border-radius:20px!important;background:linear-gradient(145deg,#fff,#F9FCFE);box-shadow:0 17px 42px rgba(0,45,85,.12)!important}
+.contact-panel>div>div:not(:last-child){padding:1.25rem 1.5rem;border:1px solid #E1EBF3;border-radius:15px;background:linear-gradient(110deg,#fff,#F7FBFE);box-shadow:0 7px 19px rgba(0,63,125,.07)}
+.contact-panel img{transition:transform .25s ease,box-shadow .25s ease}
+.contact-panel img:hover{transform:translateY(-2px)}
+.contact-panel a{transition:transform .2s ease,box-shadow .2s ease,color .2s ease}
+.contact-panel a:hover{transform:translateY(-2px)}
+.contact-panel .accent{color:#00518F}
+.contact-panel .main-text{color:#294A64;overflow-wrap:anywhere}
+
+@keyframes page-rise-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:767px){
+ .calendar-page .calendar-hero-badge{max-width:calc(100% - 1rem);padding:1.25rem!important;border-radius:16px!important}
+ .calendar-page .calendar-hero-title{font-size:clamp(2rem,8vw,3rem)!important}
+ .calendar-page .calendar-hero-subtitle{font-size:1.1rem!important}
+ .calendar-page .calendar-grid{gap:.3rem}
+ .calendar-page .calendar-day-header{padding:.45rem .1rem;font-size:.72rem}
+ .calendar-page .calendar-day{border-radius:9px;font-size:.9rem}
+ .calendar-page .month-btn{padding:.65rem .35rem;font-size:.8rem}
+ .calendar-page .calendar-event-card{padding:1rem!important}
+ .achievements-page>.achievements-page-title,.partners-page-title,.contact-page-title{width:calc(100% - 1rem);margin-top:1.25rem!important;border-radius:14px!important}
+ .achievements-page .max-w-4xl.mx-auto:not(.py-6){padding-inline:.25rem}
+ .achievements-page .text-6xl.font-bold.text-blue-500{min-width:66px;font-size:2.6rem}
+ .map-container{width:calc(100% - 1rem)!important;height:58vh!important;min-height:360px;border-radius:15px!important}
+ .map-container>#map-zoom-wrapper>img.map-image-contain{padding:.5rem}
+ .contact-panel{width:calc(100% - 1rem);padding:.75rem!important;border-radius:15px!important}
+ .contact-panel>div>div:not(:last-child){padding:1rem}
+ .graduates-glass{border-radius:15px}
+ .graduates-section .graduate-photo-container{height:260px}
+}
+@media(prefers-reduced-motion:reduce){
+ .calendar-page *,.achievements-page *,.map-container *,.graduates-section *,.contact-page *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
