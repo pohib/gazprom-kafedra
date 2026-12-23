@@ -35,6 +35,15 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
 
     const reviewedSelectors = new Set([
         ".arrow-down",
+        /* Responsive utility combinations are present in the corresponding Django templates.
+           PurgeCSS does not resolve the escaped Tailwind breakpoint colon in these selectors. */
+        ".homepage-content #location-block .flex.flex-col.md\\:flex-row",
+        ".homepage-content #places-block .flex.flex-col.sm\\:flex-row",
+        "#plan-page > .flex.flex-col.md\\:flex-row",
+        ".plan-table-section .md\\:hidden details",
+        ".plan-table-section .md\\:hidden details summary",
+        ".plan-table-section .md\\:hidden details[open] summary",
+        ".plan-table-section .md\\:hidden details > div > div",
         /* Legacy compatibility hooks retained for previously rendered content. */
         ".snap > div:nth-child(2) > img",
         ".snap",
