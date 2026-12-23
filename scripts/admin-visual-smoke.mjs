@@ -1,0 +1,104 @@
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
+import { mkdir, writeFile } from "node:fs/promises";
+
+const baseURL = process.env.SMOKE_BASE_URL || "http://127.0.0.1:8080";
+const username = process.env.ADMIN_VISUAL_SMOKE_USERNAME;
+const password = process.env.ADMIN_VISUAL_SMOKE_PASSWORD;
+if (!username || !password) throw new Error("Admin visual smoke credentials are required.");
+const outputDir = "artifacts/admin-visual-smoke";
+await mkdir(outputDir, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+const results = [];
+
+async function check(condition, message) {
+    if (!condition) throw new Error(message);
+}
+
+try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    page.on("pageerror", error => failures.push(error.message));
+    page.on("console", message => {
+        if (message.type() === "error") failures.push("console: " + message.text());
+    });
+    const loginResponse = await page.goto(baseURL + "/admin/", { waitUntil: "domcontentloaded" });
+    await check(loginResponse && loginResponse.status() < 400, "Admin login page did not load.");
+    await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
+    await check(await page.locator('link[href*="/static/css/admin.css"]').count() === 1, "Custom admin stylesheet is missing.");
+    const stylesheetResponse = await page.request.get(baseURL + "/static/css/admin.css");
+    await check(stylesheetResponse.status() === 200, "Admin stylesheet returned HTTP " + stylesheetResponse.status());
+    const stylesheetText = await stylesheetResponse.text();
+    await check(stylesheetText.includes(".admin-login-layout") && stylesheetText.includes(".admin-sidebar"), "Admin stylesheet is incomplete.");
+    await page.locator("#id_username").fill(username);
+    await page.locator("#id_password").fill(password);
+    await page.locator("#login-form button[type=submit]").click();
+    await page.waitForURL(url => !url.pathname.endsWith("/login/"), { timeout: 10000 });
+    await check(await page.locator(".admin-dashboard").count() === 1, "Custom dashboard did not render after login.");
+    await check(await page.locator(".admin-sidebar").count() === 1, "Custom sidebar did not render.");
+    await page.screenshot({ path: outputDir + "/dashboard-desktop.png", fullPage: true });
+
+    const viewports = [
+        { width: 1920, height: 1080 },
+        { width: 1440, height: 1000 },
+        { width: 1024, height: 900 },
+        { width: 800, height: 900 },
+        { width: 430, height: 932 },
+        { width: 390, height: 844 },
+        { width: 320, height: 720 },
+    ];
+    for (const viewport of viewports) {
+        await page.setViewportSize(viewport);
+        await page.waitForTimeout(80);
+        const metrics = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            sidebar: document.querySelector("#nav-sidebar")?.getBoundingClientRect().width || 0,
+            content: document.querySelector("#content")?.getBoundingClientRect().width || 0,
+        }));
+        await check(metrics.document <= metrics.viewport + 1, "Dashboard horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.body <= metrics.viewport + 1, "Body horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        results.push({ label: "dashboard-responsive", viewport, metrics });
+        if (viewport.width === 390 || viewport.width === 320) {
+            await page.screenshot({ path: outputDir + "/dashboard-" + viewport.width + ".png", fullPage: true });
+        }
+    }
+
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(baseURL + "/admin/news/news/", { waitUntil: "domcontentloaded" });
+    await check(await page.locator("#changelist").count() === 1, "Native Django changelist was not preserved.");
+    await check(await page.locator("#changelist-search input[name=q]").count() === 1, "Changelist search is missing.");
+    await check(await page.locator("#changelist-filter").count() === 1, "Changelist filters are missing.");
+    await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
+
+    const fuzzInputs = [
+        "<script>alert(1)</script>",
+        "</td><img src=x onerror=alert(1)>",
+        "'; \" autofocus onfocus=\"alert(1)",
+        "Кафедра Газпром — ТИУ",
+        "漢字かなカナ 한글 العربية עברית",
+        "A\u0301e\u0308 👩🏽‍💻 🛢️",
+        "x".repeat(1800),
+        "><svg><foreignObject><p>fuzz</p></foreignObject></svg>",
+    ];
+    for (const payload of fuzzInputs) {
+        await page.locator("#changelist-search input[name=q]").fill(payload);
+        await page.locator("#changelist-search input[name=q]").press("Enter");
+        await page.waitForLoadState("domcontentloaded");
+        await check(await page.locator("#changelist").count() === 1, "Changelist broke after fuzz query.");
+        await check(await page.locator("body").evaluate(node => node.scrollWidth <= document.documentElement.clientWidth + 1), "Fuzz query caused horizontal overflow.");
+    }
+    await check(failures.length === 0, "Admin browser errors: " + failures.join(" | "));
+    results.push({ label: "admin-fuzz-search-inputs", status: "passed", cases: fuzzInputs.length });
+
+    await page.goto(baseURL + "/admin/news/news/add/", { waitUntil: "domcontentloaded" });
+    await check(await page.locator("#content-main form").count() >= 1, "Native admin add form is missing.");
+    await check(await page.locator(".submit-row input[type=submit]").count() >= 1, "Native save controls are missing.");
+    await page.screenshot({ path: outputDir + "/news-add-form.png", fullPage: true });
+    await writeFile(outputDir + "/results.json", JSON.stringify(results, null, 2) + "\n", "utf8");
+    console.log("ADMIN_VISUAL_SMOKE=" + JSON.stringify({ status: "passed", results }));
+    await context.close();
+} finally {
+    await browser.close();
+}
