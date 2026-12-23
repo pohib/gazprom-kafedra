@@ -49,7 +49,8 @@
 {% block nav-sidebar %}
     {% if available_apps %}
         <nav id="nav-sidebar" class="admin-sidebar" aria-label="Разделы управления">
-            <button id="toggle-nav-sidebar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+            <button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
+            <input type="search" id="nav-filter" hidden aria-hidden="true" tabindex="-1">
             <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
                 <span aria-hidden="true">⌂</span><span>Рабочая панель</span>
             </a>
