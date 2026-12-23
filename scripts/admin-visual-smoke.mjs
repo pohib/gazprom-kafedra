@@ -25,8 +25,9 @@ try {
     const loginResponse = await page.goto(baseURL + "/admin/", { waitUntil: "domcontentloaded" });
     await check(loginResponse && loginResponse.status() < 400, "Admin login page did not load.");
     await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
-    await check(await page.locator('link[href*="/static/css/admin.css"]').count() === 1, "Custom admin stylesheet is missing.");
-    const stylesheetResponse = await page.request.get(baseURL + "/static/css/admin.css");
+    await check(await page.locator('link[href*="/static/css/admin."]').count() === 1, "Custom admin stylesheet is missing.");
+    const stylesheetPath = await page.locator('link[href*="/static/css/admin."]').getAttribute("href");
+    const stylesheetResponse = await page.request.get(new URL(stylesheetPath, baseURL).toString());
     await check(stylesheetResponse.status() === 200, "Admin stylesheet returned HTTP " + stylesheetResponse.status());
     const stylesheetText = await stylesheetResponse.text();
     await check(stylesheetText.includes(".admin-login-layout") && stylesheetText.includes(".admin-sidebar"), "Admin stylesheet is incomplete.");
