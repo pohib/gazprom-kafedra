@@ -21,6 +21,10 @@ class ComposeSecurityTests(unittest.TestCase):
         self.assertIn("location ~ ^/[^/]+/login/?$", nginx)
         self.assertIn("limit_req zone=admin_login burst=5 nodelay;", nginx)
         self.assertIn("proxy_set_header X-Forwarded-For $remote_addr;", nginx)
+        login_block = nginx.split("location ~ ^/[^/]+/login/?$ {", 1)[1].split("location / {", 1)[0]
+        self.assertIn("proxy_hide_header Referrer-Policy;", login_block)
+        self.assertIn("add_header Referrer-Policy no-referrer always;", login_block)
+        self.assertIn("add_header X-Frame-Options DENY always;", login_block)
         self.assertTrue((ROOT / "scripts/tests/verify-nginx-rate-limit.sh").is_file())
 
     def test_database_is_not_attached_to_the_proxy_network(self):

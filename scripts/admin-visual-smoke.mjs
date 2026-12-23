@@ -31,6 +31,34 @@ try {
     await check((loginResponse.headers()["referrer-policy"] || "") === "no-referrer", "Admin login must suppress referrer leakage.");
     await check(await page.locator("#id_username").getAttribute("autocomplete") === "username", "Username autocomplete hint is missing.");
     await check(await page.locator("#id_password").getAttribute("autocomplete") === "current-password", "Password autocomplete hint is missing.");
+    await page.screenshot({ path: outputDir + "/login-desktop.png", fullPage: true });
+    for (const viewport of [
+        { width: 1920, height: 1080 },
+        { width: 1440, height: 1000 },
+        { width: 1024, height: 900 },
+        { width: 800, height: 900 },
+        { width: 430, height: 932 },
+        { width: 390, height: 844 },
+        { width: 320, height: 720 },
+    ]) {
+        await page.setViewportSize(viewport);
+        const metrics = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            card: (() => {
+                const rect = document.querySelector(".admin-login-layout").getBoundingClientRect();
+                return { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+            })(),
+        }));
+        await check(metrics.document <= metrics.viewport + 1, "Login page horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.body <= metrics.viewport + 1, "Login page body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.card.left >= -1 && metrics.card.right <= metrics.viewport + 1, "Login card exceeds viewport at " + viewport.width + "px: " + JSON.stringify(metrics));
+        if (viewport.width === 390 || viewport.width === 320) {
+            await page.screenshot({ path: outputDir + "/login-" + viewport.width + ".png", fullPage: true });
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await check(await page.locator('link[href*="/static/css/admin."]').count() === 1, "Custom admin stylesheet is missing.");
     const stylesheetPath = await page.locator('link[href*="/static/css/admin."]').getAttribute("href");
     const stylesheetResponse = await page.request.get(new URL(stylesheetPath, baseURL).toString());

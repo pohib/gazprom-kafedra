@@ -548,7 +548,6 @@ class AdminLoginRateLimitTests(TestCase):
         self.assertEqual(get_admin_login_client_ip(request), "203.0.113.77")
 
     def test_throttle_fails_closed_when_shared_cache_is_unavailable(self):
-        from unittest.mock import patch
         from .admin_security import RateLimitedAdminAuthenticationForm
 
         request = self.factory.post("/admin/login/", REMOTE_ADDR="198.51.100.43")
