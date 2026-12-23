@@ -57,6 +57,10 @@ try {
             body: document.body.scrollWidth,
             sidebar: document.querySelector("#nav-sidebar")?.getBoundingClientRect().width || 0,
             content: document.querySelector("#content")?.getBoundingClientRect().width || 0,
+            overflowing: Array.from(document.querySelectorAll("body *")).map(element => {
+                const rect = element.getBoundingClientRect();
+                return { tag: element.tagName, id: element.id, className: typeof element.className === "string" ? element.className.slice(0, 100) : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+            }).filter(item => item.width > 0 && (item.left < -1 || item.right > document.documentElement.clientWidth + 1)).slice(0, 16),
         }));
         await check(metrics.document <= metrics.viewport + 1, "Dashboard horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Body horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
