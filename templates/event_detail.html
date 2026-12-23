@@ -4,7 +4,7 @@
 {% block title %}{{ event.title }} | Календарь событий{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-blue-100 py-10 relative overflow-hidden">
+<div class="event-detail-page min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-blue-100 py-10 relative overflow-hidden">
     <div class="event-detail-backdrop pointer-events-none absolute inset-0 opacity-30 blur-3xl">
     </div>
 
@@ -12,7 +12,7 @@
         <div class="container mx-auto px-4 max-w-5xl">
             <div class="animate-[fadeIn1_0.6s_ease-out]">
                 <a href="{% url 'news:events_calendar' %}"
-                    class="inline-flex items-center mb-10 px-7 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-black text-base md:text-lg rounded-2xl shadow-[0_20px_40px_rgba(0,94,184,0.4)] hover:shadow-[0_28px_60px_rgba(0,94,184,0.6)] transition-all duration-500 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
+                    class="event-detail-back-link inline-flex items-center mb-10 px-7 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-black text-base md:text-lg rounded-2xl shadow-[0_20px_40px_rgba(0,94,184,0.4)] hover:shadow-[0_28px_60px_rgba(0,94,184,0.6)] transition-all duration-500 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                     </svg>
@@ -20,18 +20,18 @@
                 </a>
 
                 {% if event.image %}
-                <div class="mb-6 rounded-3xl overflow-hidden shadow-2xl shadow-black/30 border border-white/50 glow-card group relative z-10">
+                <div class="event-detail-image mb-6 rounded-3xl overflow-hidden shadow-2xl shadow-black/30 border border-white/50 glow-card group relative z-10">
                     <img src="{{ event.image.url }}" alt="{{ event.title }}"
                         class="w-full md:h-[420px] lg:h-[500px] object-cover group-hover:scale-105 transition-transform duration-700">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"></div>
                 </div>
                 {% endif %}
 
-                <h1 class="event-title relative z-20 font-black text-center">
+                <h1 class="event-detail-title event-title relative z-20 font-black text-center">
                     {{ event.title }}
                 </h1>
 
-                <div class="bg-white/70 backdrop-blur-xl rounded-3xl p-8 md:p-10 mb-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/60 animate-[floatSoft_8s_ease-in-out_infinite]">
+                <div class="event-detail-meta bg-white/70 backdrop-blur-xl rounded-3xl p-8 md:p-10 mb-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/60">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
                         {% if event.event_date_start %}
                         <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
@@ -90,7 +90,7 @@
                     </h3>
                     <div class="flex flex-wrap gap-2">
                         {% for tag in event.get_tags_list %}
-                        <span class="px-4 py-2 tag-chip-base text-sky-900 font-semibold text-sm rounded-xl border border-sky-400/40 shadow-sm hover:shadow-md transition-all duration-200 cursor-default tag-chip">
+                        <span class="event-detail-tag px-4 py-2 tag-chip-base text-sky-900 font-semibold text-sm rounded-xl border border-sky-400/40 shadow-sm hover:shadow-md transition-all duration-200 cursor-default tag-chip">
                             #{{ tag }}
                         </span>
                         {% endfor %}
@@ -98,10 +98,10 @@
                 </div>
                 {% endif %}
 
-                <div class="bg-white/90 backdrop-blur-xl rounded-3xl p-8 md:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/70 mb-12 prose prose-lg max-w-none">
+                <div class="event-detail-description bg-white/90 backdrop-blur-xl rounded-3xl p-8 md:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/70 mb-12 prose prose-lg max-w-none">
                     {{ event.description|linebreaks }}
                 </div>
-                <div class="flex justify-between items-stretch gap-4 mb-4">
+                <div class="event-detail-pager flex justify-between items-stretch gap-4 mb-4">
                     {% if prev_event %}
                         <a href="{% url 'news:event_detail' prev_event.pk %}"
                         class="inline-flex items-center justify-center px-6 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-semibold text-sm md:text-base rounded-2xl shadow-[0_16px_36px_rgba(0,94,184,0.4)] hover:shadow-[0_24px_48px_rgba(0,94,184,0.6)] transition-all duration-400 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
