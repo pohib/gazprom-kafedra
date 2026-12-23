@@ -453,43 +453,39 @@ async function testPartnerMapInteractions(viewport, suffix) {
 }
 
 async function testAdminBrandingAndStyles() {
+    const username = process.env.ADMIN_VISUAL_SMOKE_USERNAME;
+    const password = process.env.ADMIN_VISUAL_SMOKE_PASSWORD;
+    await check(Boolean(username && password), "admin: visual smoke credentials are required");
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/admin/login/", { waitUntil: "domcontentloaded" });
-    await page.locator("#id_username").fill("browser-smoke-admin");
-    await page.locator("#id_password").fill("ci-browser-smoke-password");
-    await page.locator('input[type="submit"]').click();
-    await page.waitForURL(url => url.pathname.endsWith("/admin/"));
-    const branding = page.locator(".admin-branding");
+    await page.locator("#id_username").fill(username);
+    await page.locator("#id_password").fill(password);
+    await page.locator("#login-form button[type=submit]").click();
+    await page.waitForURL(url => url.pathname === "/admin/");
+    const branding = page.locator(".admin-brand");
     await branding.waitFor({ state: "visible" });
-    await check(await page.locator(".admin-stat").count() === 3, "admin: expected all three visit statistic cards");
-    await page.locator('link[href*="/static/css/admin"]').waitFor({ state: "attached" });
-    await page.waitForFunction(
-        () => Array.from(document.styleSheets).some(
-            sheet => sheet.href && /^\/static\/css\/admin\.[^/]+\.css$/.test(new URL(sheet.href).pathname),
-        ),
-        null,
-        { timeout: 10000 },
-    );
+    await check(await page.locator(".admin-brand-stat").count() === 3, "admin: expected all three visit statistic cards");
+    await page.locator('link[href="/static/css/admin.css"]').waitFor({ state: "attached" });
     const computed = await page.evaluate(() => ({
-        brandingDisplay: getComputedStyle(document.querySelector(".admin-branding")).display,
-        statsDisplay: getComputedStyle(document.querySelector(".admin-stats")).display,
-        statsGap: getComputedStyle(document.querySelector(".admin-stats")).gap,
+        brandingDisplay: getComputedStyle(document.querySelector(".admin-brand")).display,
+        statsDisplay: getComputedStyle(document.querySelector(".admin-brand-stats")).display,
+        statsGap: getComputedStyle(document.querySelector(".admin-brand-stats")).gap,
         stylesheet: Array.from(document.styleSheets).some(
-            sheet => sheet.href && /^\/static\/css\/admin\.[^/]+\.css$/.test(new URL(sheet.href).pathname),
+            sheet => sheet.href && new URL(sheet.href).pathname === "/static/css/admin.css",
         ),
     }));
     await check(computed.brandingDisplay === "flex", "admin: custom branding stylesheet was not applied");
     await check(computed.statsDisplay === "flex", "admin: statistics layout stylesheet was not applied");
     await check(computed.stylesheet, "admin: admin.css was not loaded");
     await page.screenshot({ path: outputDir + "/admin-index.png", fullPage: false });
-    const graduateLink = page.locator('a[href*="/halloffame/graduate/"]').first();
+    const graduateLink = page.locator('#nav-sidebar a[href*="/admin/halloffame/graduate/"]').first();
     await check(await graduateLink.count() === 1, "admin: Graduate model link is missing");
     await graduateLink.click();
-    await page.waitForURL(url => url.pathname.includes("/halloffame/graduate/"));
-    await check(await page.locator("body").count() === 1, "admin: graduate changelist did not render");
+    await page.waitForURL(url => url.pathname.includes("/admin/halloffame/graduate/"));
+    await check(await page.locator("#changelist").count() === 1, "admin: graduate changelist did not render");
     await page.screenshot({ path: outputDir + "/admin-graduates.png", fullPage: false });
     await check(pageErrors.length === 0, "admin: browser errors: " + pageErrors.join(" | "));
     await context.close();
