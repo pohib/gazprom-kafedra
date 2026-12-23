@@ -5,6 +5,10 @@
 
 {% block extrastyle %}
     {{ block.super }}
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'css/admin.css' %}">
 {% endblock %}
 
