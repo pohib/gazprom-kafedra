@@ -93,6 +93,14 @@ async function testRuntimeOriginInventory() {
         await page.waitForTimeout(item.wait);
         const inlineHandlers = await page.locator("[onclick], [onkeydown], [onkeyup], [onchange], [onsubmit]").count();
         await check(inlineHandlers === 0, item.name + ": inline event handlers remain in rendered page");
+        const visualFoundation = await page.evaluate(() => ({
+            stylesheet: Array.from(document.styleSheets).some(sheet =>
+                sheet.href && new URL(sheet.href).pathname === "/static/css/visual-refresh.css",
+            ),
+            fontFamily: getComputedStyle(document.body).fontFamily,
+        }));
+        await check(visualFoundation.stylesheet, item.name + ": shared visual foundation stylesheet was not loaded");
+        await check(visualFoundation.fontFamily.includes("Montserrat"), item.name + ": shared typography is not applied");
         if (item.name === "calendar") {
             await page.waitForFunction(
                 () => typeof window.selectMonth === "function"
