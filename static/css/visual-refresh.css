@@ -1,0 +1,246 @@
+/*
+ * Shared visual refinement layer.
+ * Intentionally limited to surface treatment, typography, focus states and
+ * responsive spacing; page-specific geometry and component behavior stay intact.
+ */
+
+:root {
+    --site-ink: #172b3d;
+    --site-muted: #607487;
+    --site-blue: #0072ce;
+    --site-blue-deep: #004a8d;
+    --site-blue-soft: #eaf4fc;
+    --site-line: #dce7f0;
+    --site-surface: #ffffff;
+    --site-surface-muted: #f5f8fb;
+    --site-shadow-sm: 0 5px 18px rgba(20, 54, 82, 0.07);
+    --site-shadow-md: 0 14px 36px rgba(20, 54, 82, 0.12);
+    --site-radius: 16px;
+    --site-radius-lg: 22px;
+}
+
+html {
+    scroll-padding-top: 6rem;
+}
+
+body {
+    color: var(--site-ink);
+    background-color: #f7f9fc;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+::selection {
+    color: #fff;
+    background: var(--site-blue);
+}
+
+a {
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(0, 114, 206, 0.48);
+    outline-offset: 3px;
+}
+
+.site-header {
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid rgba(210, 224, 237, 0.9);
+    box-shadow: 0 5px 22px rgba(19, 52, 79, 0.07);
+}
+
+.site-header .nav-item {
+    position: relative;
+    border-radius: 9px;
+    color: #263d52;
+    font-weight: 600;
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+.site-header .nav-item:hover,
+.site-header .nav-item.active {
+    color: var(--site-blue-deep);
+    background-color: var(--site-blue-soft);
+}
+
+.site-header .nav-item::after {
+    position: absolute;
+    right: 12px;
+    bottom: 3px;
+    left: 12px;
+    height: 2px;
+    content: "";
+    background: var(--site-blue);
+    border-radius: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 180ms ease;
+}
+
+.site-header .nav-item:hover::after,
+.site-header .nav-item.active::after {
+    transform: scaleX(1);
+}
+
+main {
+    min-width: 0;
+}
+
+main h1,
+main .section-title,
+main .news-page-title,
+main .event-title {
+    color: var(--site-blue-deep);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+main h2,
+main h3 {
+    text-wrap: balance;
+}
+
+main p,
+main li {
+    line-height: 1.7;
+}
+
+main img {
+    max-width: 100%;
+}
+
+.news-card,
+.graduate-card,
+.professor-card,
+.achievement-card,
+.partner-card,
+.feature-card,
+.content-block,
+.task-container,
+.professor-section,
+.event-card,
+.card {
+    border-color: var(--site-line);
+    box-shadow: var(--site-shadow-sm);
+    transition:
+        transform 220ms ease,
+        box-shadow 220ms ease,
+        border-color 220ms ease;
+}
+
+.news-card:hover,
+.graduate-card:hover,
+.professor-card:hover,
+.achievement-card:hover,
+.partner-card:hover,
+.feature-card:hover,
+.event-card:hover,
+.card:hover {
+    border-color: #b8d5eb;
+    box-shadow: var(--site-shadow-md);
+}
+
+.news-card,
+.graduate-card,
+.professor-card,
+.achievement-card,
+.partner-card,
+.event-card {
+    border-radius: var(--site-radius);
+    overflow: hidden;
+}
+
+button,
+.button,
+a.button,
+input[type="submit"] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:not(.burger-menu):not(.news-modal-close):not(.news-full-image-nav):not(.news-full-image-close) {
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+button:not(:disabled):active,
+input[type="submit"]:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+    border-color: #cbd9e5;
+    border-radius: 10px;
+    color: var(--site-ink);
+    background-color: #fff;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: var(--site-blue);
+    box-shadow: 0 0 0 3px rgba(0, 114, 206, 0.12);
+    outline: none;
+}
+
+footer {
+    background: #142b40;
+    color: #e6eef5;
+}
+
+footer a {
+    text-decoration-color: rgba(230, 238, 245, 0.45);
+    text-underline-offset: 3px;
+}
+
+footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    body {
+        font-size: 15px;
+    }
+
+    main h1,
+    main .news-page-title,
+    main .event-title {
+        letter-spacing: -0.025em;
+    }
+
+    .news-card,
+    .graduate-card,
+    .professor-card,
+    .achievement-card,
+    .partner-card,
+    .event-card {
+        border-radius: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
