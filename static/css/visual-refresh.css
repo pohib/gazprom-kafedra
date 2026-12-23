@@ -194,7 +194,8 @@ textarea:focus {
     outline: none;
 }
 
-footer {
+footer,
+footer.bg-gray-800 {
     background: #142b40;
     color: #e6eef5;
 }
