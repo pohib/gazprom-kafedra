@@ -88,3 +88,23 @@ body#django-admin { background: var(--admin-canvas); color: var(--admin-ink); }
     .admin-app-model { align-items: flex-start; flex-direction: column; }
     .admin-app-model-actions { flex-wrap: wrap; }
 }
+
+
+/* Final responsive and interaction pass for administration workflows. */
+.admin-app-card{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.admin-app-card:hover{border-color:#bfd7e7;box-shadow:0 15px 34px rgba(16,54,82,.10);transform:translateY(-2px)}
+.admin-app-model-name{overflow-wrap:anywhere}
+#changelist .paginator{padding:12px 16px;border-top:1px solid var(--admin-line);background:#fbfdfe}
+#changelist .actions{padding:12px 16px;border-bottom:1px solid var(--admin-line);background:#f8fbfd}
+#changelist .actions select{min-width:190px}
+#changelist-filter li{padding:3px 0}
+#changelist-filter a{display:inline-block;padding:3px 0}
+fieldset.module{margin-bottom:18px}
+fieldset.module .form-row:last-child{border-bottom:0}
+.aligned .form-row>div{max-width:100%}
+.help,.helptext,p.help{line-height:1.55}
+.selector .selector-available h2,.selector .selector-chosen h2{border-radius:0}
+#content h1{margin:0 0 18px;color:var(--admin-ink);font-size:clamp(22px,2.5vw,30px);font-weight:750;letter-spacing:-.025em}
+#content a:focus-visible,#content button:focus-visible,#content input:focus-visible,#content select:focus-visible,#content textarea:focus-visible{outline:3px solid rgba(0,121,194,.24);outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#result_list tbody tr{transition:background-color .16s ease}.admin-app-model-actions a{transition:color .16s ease}}
+@media(prefers-reduced-motion:reduce){.admin-app-card,#result_list tbody tr,.admin-app-model-actions a{transition:none!important}.admin-app-card:hover{transform:none}}
