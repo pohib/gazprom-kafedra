@@ -753,7 +753,7 @@
     font-size: .94rem;
     line-height: 1.65;
 }
-.plan-explorer > .flex.flex-col.md\\:flex-row {
+.plan-explorer > .flex.flex-col {
     align-items: stretch;
     gap: 1.15rem;
 }
@@ -924,7 +924,7 @@
 @media (max-width: 767px) {
     .plan-editorial-title { width: calc(100% - 2rem); }
     .plan-explorer { padding-inline: .75rem; }
-    .plan-explorer > .flex.flex-col.md\\:flex-row { gap: .8rem; }
+    .plan-explorer > .flex.flex-col { gap: .8rem; }
     .plan-semester-rail { width: 100%; padding: .65rem; }
     .plan-semester-list {
         flex-direction: row;
