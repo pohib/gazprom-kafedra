@@ -73,6 +73,24 @@ try {
     await check(await page.locator("#changelist-filter").count() === 1, "Changelist filters are missing.");
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
 
+    for (const viewport of [{ width: 800, height: 900 }, { width: 430, height: 932 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
+        await page.setViewportSize(viewport);
+        const metrics = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            results: document.querySelector("#changelist .results")?.clientWidth || 0,
+            resultsScroll: document.querySelector("#changelist .results")?.scrollWidth || 0,
+        }));
+        await check(metrics.document <= metrics.viewport + 1, "Changelist horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.body <= metrics.viewport + 1, "Changelist body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        results.push({ label: "changelist-responsive", viewport, metrics });
+        if (viewport.width === 390 || viewport.width === 320) {
+            await page.screenshot({ path: outputDir + "/changelist-" + viewport.width + ".png", fullPage: true });
+        }
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+
     const fuzzInputs = [
         "<script>alert(1)</script>",
         "</td><img src=x onerror=alert(1)>",
@@ -97,6 +115,19 @@ try {
     await check(await page.locator("#content-main form").count() >= 1, "Native admin add form is missing.");
     await check(await page.locator(".submit-row input[type=submit]").count() >= 1, "Native save controls are missing.");
     await page.screenshot({ path: outputDir + "/news-add-form.png", fullPage: true });
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 720 }]) {
+        await page.setViewportSize(viewport);
+        const metrics = await page.evaluate(() => ({
+            viewport: document.documentElement.clientWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+        }));
+        await check(metrics.document <= metrics.viewport + 1, "Admin form horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        await check(metrics.body <= metrics.viewport + 1, "Admin form body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
+        results.push({ label: "admin-form-responsive", viewport, metrics });
+        await page.screenshot({ path: outputDir + "/news-form-" + viewport.width + ".png", fullPage: true });
+    }
     await writeFile(outputDir + "/results.json", JSON.stringify(results, null, 2) + "\n", "utf8");
     console.log("ADMIN_VISUAL_SMOKE=" + JSON.stringify({ status: "passed", results }));
     await context.close();
