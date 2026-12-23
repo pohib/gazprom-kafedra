@@ -37,7 +37,7 @@ class AdminVisualSmokeTests(TestCase):
         self.assertNotContains(response, "Django administration")
         self.assertContains(response, 'class="admin-login-security"')
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow, noarchive")
-        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
         self.assertIn("no-store", response["Cache-Control"])
         self.assertIs(admin.site.login_form, RateLimitedAdminAuthenticationForm)
         self.assertContains(response, 'autocomplete="username"')

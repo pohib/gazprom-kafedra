@@ -1,6 +1,7 @@
 import hashlib
 import ipaddress
 import logging
+from typing import ClassVar
 
 from django.conf import settings
 from django.contrib.admin.forms import AdminAuthenticationForm
@@ -56,7 +57,7 @@ class RateLimitedAdminAuthenticationForm(AdminAuthenticationForm):
     MAX_FAILED_ATTEMPTS = 5
     ATTEMPT_WINDOW_SECONDS = 15 * 60
     LOCKOUT_SECONDS = 15 * 60
-    error_messages = {
+    error_messages: ClassVar[dict] = {
         **AdminAuthenticationForm.error_messages,
         "invalid_login": _("Неверное имя пользователя или пароль."),
     }

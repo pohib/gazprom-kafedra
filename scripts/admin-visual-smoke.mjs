@@ -28,7 +28,7 @@ try {
     await check(await page.locator(".admin-login-security").count() === 1, "Login security notice is missing.");
     await check((loginResponse.headers()["x-robots-tag"] || "").includes("noindex"), "Admin login must not be indexed.");
     await check((loginResponse.headers()["cache-control"] || "").includes("no-store"), "Admin login response must not be cached.");
-    await check((loginResponse.headers()["referrer-policy"] || "") === "no-referrer", "Admin login must suppress referrer leakage.");
+    await check((loginResponse.headers()["referrer-policy"] || "") === "strict-origin-when-cross-origin", "Admin login must use the strict cross-origin referrer policy.");
     await check(await page.locator("#id_username").getAttribute("autocomplete") === "username", "Username autocomplete hint is missing.");
     await check(await page.locator("#id_password").getAttribute("autocomplete") === "current-password", "Password autocomplete hint is missing.");
     await page.screenshot({ path: outputDir + "/login-desktop.png", fullPage: true });
@@ -65,6 +65,23 @@ try {
     await check(stylesheetResponse.status() === 200, "Admin stylesheet returned HTTP " + stylesheetResponse.status());
     const stylesheetText = await stylesheetResponse.text();
     await check(stylesheetText.includes(".admin-login-layout") && stylesheetText.includes(".admin-sidebar"), "Admin stylesheet is incomplete.");
+    const loginContext = await page.evaluate(() => {
+        const form = document.querySelector("#login-form");
+        return {
+            origin: window.location.origin,
+            href: window.location.href,
+            action: form.action,
+            actionOrigin: new URL(form.action).origin,
+        };
+    });
+    console.log("ADMIN_LOGIN_CONTEXT=" + JSON.stringify(loginContext));
+    await check(loginContext.origin === new URL(baseURL).origin, "Admin login page has an unexpected origin: " + JSON.stringify(loginContext));
+    await check(loginContext.actionOrigin === loginContext.origin, "Admin login form posts cross-origin: " + JSON.stringify(loginContext));
+    page.on("request", request => {
+        if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/login/")) {
+            console.log("ADMIN_LOGIN_POST_ORIGIN=" + (request.headers().origin || "missing"));
+        }
+    });
     await page.locator("#id_username").fill(username);
     await page.locator("#id_password").fill(password);
     await page.locator("#login-form button[type=submit]").click();

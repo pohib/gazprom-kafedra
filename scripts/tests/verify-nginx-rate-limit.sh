@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 login_headers="$(curl --silent --show-error --dump-header - --output /dev/null http://127.0.0.1:8080/admin/login/)"
-grep --ignore-case --quiet '^Referrer-Policy: no-referrer' <<<"$login_headers"
+grep --ignore-case --quiet '^Referrer-Policy: strict-origin-when-cross-origin' <<<"$login_headers"
 
 status_codes="$(
     for _ in $(seq 1 20); do

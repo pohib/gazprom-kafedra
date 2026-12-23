@@ -76,5 +76,5 @@ class AdminLoginSecurityHeadersMiddleware:
             response["Cache-Control"] = "private, no-store, no-cache, max-age=0, must-revalidate"
             response["Pragma"] = "no-cache"
             response["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-            response["Referrer-Policy"] = "no-referrer"
+            response["Referrer-Policy"] = "strict-origin-when-cross-origin"
         return response
