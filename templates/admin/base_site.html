@@ -3,6 +3,8 @@
 
 {% block title %}{{ title }} | Газпром ВНИИГАЗ — управление сайтом{% endblock %}
 
+{% block dark-mode-vars %}{% endblock %}
+
 {% block extrastyle %}
     {{ block.super }}
 {% endblock %}
@@ -47,6 +49,7 @@
 {% block nav-sidebar %}
     {% if available_apps %}
         <nav id="nav-sidebar" class="admin-sidebar" aria-label="Разделы управления">
+            <button id="toggle-nav-sidebar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
             <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
                 <span aria-hidden="true">⌂</span><span>Рабочая панель</span>
             </a>
