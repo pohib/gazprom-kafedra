@@ -1375,14 +1375,6 @@ html body #modal {
     box-shadow: 0 35px 60px rgba(0, 94, 184, 0.25);
 }
 
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-}
-
-.float-animation {
-    animation: float 6s ease-in-out infinite;
-}
 .calendar-visual {
     background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
     backdrop-filter: blur(24px);
