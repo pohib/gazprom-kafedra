@@ -57,6 +57,10 @@ try {
             body: document.body.scrollWidth,
             sidebar: document.querySelector("#nav-sidebar")?.getBoundingClientRect().width || 0,
             content: document.querySelector("#content")?.getBoundingClientRect().width || 0,
+            media800: window.matchMedia("(max-width: 800px)").matches,
+            headerWrap: getComputedStyle(document.querySelector("#header")).flexWrap,
+            userTools: (() => { const node = document.querySelector("#user-tools"); const style = getComputedStyle(node); const rect = node.getBoundingClientRect(); return { position: style.position, width: Math.round(rect.width), flex: style.flex, marginLeft: style.marginLeft }; })(),
+            contentStyle: (() => { const node = document.querySelector("#content"); const style = getComputedStyle(node); return { marginLeft: style.marginLeft, width: style.width, className: node.className }; })(),
             overflowing: Array.from(document.querySelectorAll("body *")).map(element => {
                 const rect = element.getBoundingClientRect();
                 return { tag: element.tagName, id: element.id, className: typeof element.className === "string" ? element.className.slice(0, 100) : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
