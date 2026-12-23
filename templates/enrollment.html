@@ -6,13 +6,15 @@
 {% block content %}
 <section class="admission-page overflow-hidden max-w-7xl w-full mx-auto p-10 bg-white shadow-2xl rounded-2xl mt-6 animate__animated animate__fadeIn" id="admission-info">
     
-    <div class="text-center">
+    <header class="admission-heading text-center">
+        <p class="admission-kicker">Поступление · целевое обучение</p>
         <h1 class="text-4xl md:text-4xl font-extrabold text-white mt-12 mb-8 p-8 bg-gradient-to-r from-blue-500 to-blue-700 rounded-2xl shadow-xl animate__animated animate__fadeInDown leading-tight">
             Порядок заключения целевого обучения на базовой кафедре ООО "Газпром ВНИИГАЗ"
         </h1>
-    </div>
+        <p class="admission-intro">От первого знакомства с работодателем до начала работы над собственным проектом.</p>
+    </header>
 
-    <div class="mt-16 flex flex-wrap justify-center gap-60 items-start">
+    <div class="admission-stats mt-16 flex flex-wrap justify-center gap-60 items-start" role="group" aria-label="Количество мест и стоимость обучения">
         <div class="number-container animate__animated animate__fadeInLeft scale-110">
             <div class="hexagon">14</div>
             <p class="number-text text-xl font-semibold mt-8">Бюджетных мест</p>
@@ -39,9 +41,9 @@
             <i class="fas fa-arrow-down text-3xl text-blue-400 mt-4 animate-bounce"></i>
         </div>
 
-        <div class="relative pt-4 pb-10 flex flex-col items-center">
+        <div class="admission-steps relative pt-4 pb-10 flex flex-col items-center" role="list" aria-label="Этапы поступления">
             
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
                     1
                 </div>
@@ -52,7 +54,7 @@
                 </div>
             </div>
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
                     2
                 </div>
@@ -63,7 +65,7 @@
                 </div>
             </div>
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
                     3
                 </div>
@@ -79,7 +81,7 @@
                 </div>
             </div>
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
                     4
                 </div>
@@ -89,7 +91,7 @@
                 </div>
             </div>
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
                     5
                 </div>
@@ -112,7 +114,7 @@
             {% for step, text, icon in steps_data %}
             {% endfor %}
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">6</div>
                 <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
                     <i class="fas fa-file-signature text-4xl text-blue-200 mr-6"></i>
@@ -120,7 +122,7 @@
                 </div>
             </div>
 
-            <div class="mb-10 w-full max-w-5xl flex items-center group">
+            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">7</div>
                 <div class="bg-orange-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
                     <i class="fas fa-trophy text-4xl text-blue-300 mr-6"></i>
@@ -128,7 +130,7 @@
                 </div>
             </div>
 
-            <div class="mb-2 w-full max-w-5xl flex items-center group">
+            <div class="admission-step admission-step-final mb-2 w-full max-w-5xl flex items-center group" role="listitem">
                 <div class="flex-none w-16 h-16 flex items-center justify-center bg-green-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">8</div>
                 <div class="bg-green-50 border-l-8 border-green-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
                     <i class="fas fa-briefcase text-4xl text-green-300 mr-6"></i>
@@ -140,9 +142,9 @@
     </div>
 </section>
 
-<section class="max-w-7xl mx-auto p-10 bg-gray-50 shadow-xl rounded-2xl mt-10 mb-16 animate__animated animate__fadeIn" id="documents">
+<section class="admission-documents max-w-7xl mx-auto p-10 bg-gray-50 shadow-xl rounded-2xl mt-10 mb-16 animate__animated animate__fadeIn" id="documents" aria-labelledby="admission-documents-title">
     <div class="content-block">
-        <h2 class="text-3xl font-bold mb-10 text-gray-800 border-b-2 border-blue-500 pb-4 inline-block">
+        <h2 id="admission-documents-title" class="text-3xl font-bold mb-10 text-gray-800 border-b-2 border-blue-500 pb-4 inline-block">
             Перечень необходимых документов:
         </h2>
         
