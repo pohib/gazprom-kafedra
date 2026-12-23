@@ -25,6 +25,12 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, 'class="admin-login-layout"')
         self.assertContains(response, 'class="admin-login-panel"')
         self.assertContains(response, '/static/css/admin.')
+        rendered = response.content.decode("utf-8")
+        self.assertLess(
+            rendered.index("/static/admin/css/responsive."),
+            rendered.index("/static/css/admin."),
+            "The branded stylesheet must load after Django's responsive stylesheet.",
+        )
         self.assertNotContains(response, "Django administration")
 
     def test_dashboard_uses_custom_working_panel_and_sidebar(self):
