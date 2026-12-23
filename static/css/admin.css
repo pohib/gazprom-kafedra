@@ -259,7 +259,7 @@ fieldset.module { margin-bottom: 17px; }
     body:not(.toggle-nav-sidebar) #nav-sidebar { position: static; left: auto; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #content, #content.colMS, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
-    #content.colMS { float: none; width: auto; }
+    #content.colMS, #content.colM { float: none !important; width: auto !important; max-width: 100%; }
     #content { padding-top: 22px; }
     #content-related { float: none; width: 100%; margin: 18px 0 0; }
     #changelist-filter { float: none; width: auto; border-top: 1px solid var(--admin-line); border-left: 0; border-radius: 0 0 10px 10px; }
