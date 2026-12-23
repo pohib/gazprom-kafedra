@@ -4035,17 +4035,23 @@ body.graduate-modal-open::-webkit-scrollbar {
     opacity: 1;
 }
 
-/* Keep every homepage section inset from the viewport, including nested .container blocks. */
+/* Preserve the narrower homepage frame while keeping nested sections inside its gutters. */
 .container.homepage-content {
     box-sizing: border-box;
-    width: 100%;
-    max-width: 1600px;
+    width: min(calc(100% - 3rem), 1440px);
+    max-width: 1440px;
     padding-inline: clamp(1rem, 3.5vw, 3.5rem);
     margin-inline: auto;
 }
 @media (max-width: 640px) {
     .container.homepage-content {
+        width: calc(100% - 1.5rem);
         padding-inline: 12px;
+    }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+    .container.homepage-content {
+        width: calc(100% - 2.5rem);
     }
 }
 @media (prefers-reduced-motion: reduce) {
