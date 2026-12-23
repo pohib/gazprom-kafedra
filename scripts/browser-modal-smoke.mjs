@@ -95,7 +95,7 @@ async function testRuntimeOriginInventory() {
         await check(inlineHandlers === 0, item.name + ": inline event handlers remain in rendered page");
         const visualFoundation = await page.evaluate(() => ({
             stylesheet: Array.from(document.styleSheets).some(sheet =>
-                sheet.href && new URL(sheet.href).pathname === "/static/css/visual-refresh.css",
+                sheet.href && /\/static\/css\/visual-refresh(?:\.[a-f0-9]+)?\.css$/.test(new URL(sheet.href).pathname),
             ),
             fontFamily: getComputedStyle(document.body).fontFamily,
         }));
