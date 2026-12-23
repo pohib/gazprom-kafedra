@@ -206,7 +206,7 @@ fieldset.module { margin-bottom: 17px; }
 .admin-dashboard-eyebrow { margin: 0 0 8px; color: var(--admin-blue); font-size: 10px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
 .admin-dashboard-title { margin: 0; color: var(--admin-ink); font-size: clamp(27px, 3vw, 38px); font-weight: 800; letter-spacing: -.04em; }
 .admin-dashboard-description { max-width: 650px; margin: 9px 0 0; color: var(--admin-muted); font-size: 13px; line-height: 1.65; }
-.admin-dashboard-action { display: inline-flex; min-height: 40px; align-items: center; padding: 0 15px; border-radius: 6px; background: var(--admin-blue); color: #fff!important; font-size: 12px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.admin-dashboard-action { box-sizing: border-box; display: inline-flex; min-height: 40px; align-items: center; padding: 0 15px; border-radius: 6px; background: var(--admin-blue); color: #fff!important; font-size: 12px; font-weight: 750; text-decoration: none; white-space: nowrap; }
 .admin-dashboard-section-title { margin: 27px 0 14px; color: var(--admin-ink); font-size: 15px; font-weight: 800; }
 .admin-app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .admin-app-card { min-width: 0; overflow: hidden; border: 1px solid var(--admin-line); border-radius: 10px; background: #fff; box-shadow: var(--admin-shadow); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
