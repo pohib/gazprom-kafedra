@@ -206,11 +206,11 @@ jobs:
           CSS_TOOLS_PATH: ${{ runner.temp }}/css-tools
         run: node scripts/audit-css.cjs
       - name: Lint Python modules
-        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py news/models.py news/admin.py news/tests.py core/test_admin_visual.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py core/test_admin_visual.py
+        run: ruff check core/csp.py core/middleware.py core/tests.py news/views.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py news/models.py news/admin.py news/tests.py core/test_admin_visual.py scripts/generate-secrets.py scripts/compute-cdn-sri.py scripts/validate-production-env.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py
       - name: Validate deployment scripts
         run: |
           bash -n scripts/dev.sh scripts/deploy-vps.sh scripts/backup-vps.sh scripts/restore-vps.sh scripts/tests/verify-postgres-role-upgrade.sh scripts/tests/verify-worker-db-roles.sh scripts/tests/verify-nginx-rate-limit.sh docker/postgres/10-provision-roles.sh
-          python -m py_compile core/csp.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py
+          python -m py_compile core/csp.py news/services.py news/management/commands/sync_vk_news.py scripts/check-runtime-db-role.py scripts/generate-secrets.py scripts/validate-production-env.py scripts/compute-cdn-sri.py scripts/check_pillow_advisory.py scripts/tests/test_pillow_advisory.py core/test_admin_visual.py
           python -m unittest discover -s scripts/tests -v
           tmp_env="$(mktemp)"
           rm "$tmp_env"
