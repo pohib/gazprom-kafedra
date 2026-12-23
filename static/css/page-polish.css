@@ -477,7 +477,7 @@
 
 
 /* Contact refresh: a clear two-column contact desk, not a stack of anonymous cards. */
-.contact-panel{padding:clamp(1rem,2.4vw,2.25rem)!important}
+.contact-panel{margin:2rem auto 0;padding:clamp(1rem,2.4vw,2.25rem)!important}.contact-panel>div>div:not(:last-child){padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .contact-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:clamp(1.25rem,3vw,2.5rem);align-items:stretch}
 .contact-primary{display:grid;gap:1rem;align-content:start;min-width:0}
 .contact-card{display:flex;align-items:center;gap:clamp(1rem,2.4vw,2rem);min-width:0;padding:clamp(1.25rem,2.6vw,2rem);border:1px solid #DCE8F1;border-radius:17px;background:linear-gradient(145deg,#fff,#F8FBFD);box-shadow:0 9px 24px rgba(0,63,125,.075);transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
@@ -534,3 +534,16 @@
 @media(max-width:680px){.statistics-section{grid-template-columns:1fr;gap:.65rem}.statistics-section .stat-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;text-align:left}.statistics-section .stat-label{margin-top:0;text-align:right}.graduates-header{margin-bottom:1.5rem}.filter-section{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:.2rem .1rem .75rem;scrollbar-width:thin}.filter-btn-1{flex:0 0 auto}.graduates-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:1rem}}
 @media(max-width:420px){.graduates-glass{padding:1rem .75rem}.graduates-section .graduate-photo-container{height:245px}.graduates-section .graduate-info{padding:1rem}.graduates-section .graduate-name{font-size:1.12rem}}
 @media(prefers-reduced-motion:reduce){.contact-card,.contact-qr-link,.contact-method,.filter-btn-1,.graduates-section .graduate-card{transition:none!important}}
+
+
+/* Calendar: keep the heading compact so the interactive calendar stays primary. */
+.calendar-page-heading{margin-bottom:clamp(1.5rem,3vw,2.5rem)!important}
+.calendar-page .calendar-hero-badge{justify-content:center;width:fit-content;max-width:min(calc(100% - 2rem),960px);padding:clamp(1.35rem,3vw,2.35rem)!important}
+.calendar-page .calendar-hero-title{font-size:clamp(2.15rem,5vw,4.35rem);line-height:1.08;text-wrap:balance}
+.calendar-page .calendar-hero-subtitle{font-size:clamp(1rem,2vw,1.45rem);line-height:1.4}
+.calendar-page .calendar-visual{margin-bottom:clamp(2rem,4vw,3.5rem)!important}
+.calendar-page .calendar-event-card>div>div:first-child{height:clamp(185px,19vw,245px)!important;margin-bottom:1.25rem!important;transform:none!important}
+.calendar-page .calendar-event-card:hover>div>div:first-child{transform:none!important}
+.calendar-page .calendar-event-card>div>div:first-child img{transform:scale(1);transition:transform .45s ease}
+.calendar-page .calendar-event-card:hover>div>div:first-child img{transform:scale(1.045)}
+@media(max-width:767px){.calendar-page-heading{margin-bottom:1.5rem!important}.calendar-page .calendar-hero-badge{width:calc(100% - 1rem);max-width:100%}.calendar-page .calendar-visual{margin-bottom:2rem!important}}
