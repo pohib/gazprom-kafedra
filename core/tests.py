@@ -456,3 +456,10 @@ class CSPReportOnlyTests(TestCase):
         response = self.client.get(reverse("csp-report"))
 
         self.assertEqual(response.status_code, 405)
+
+    @patch("core.csp.cache.add", side_effect=RuntimeError("cache unavailable"))
+    def test_rate_limiter_fails_closed_when_cache_is_unavailable(self, cache_add):
+        from core.csp import _rate_limited
+
+        self.assertTrue(_rate_limited())
+        cache_add.assert_called_once()
