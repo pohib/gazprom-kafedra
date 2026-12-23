@@ -70,6 +70,7 @@ body {
 .admin-logout-button { min-height: 34px; padding: 0 12px; border: 1px solid var(--admin-line); border-radius: 6px; background: #fff; color: var(--admin-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .admin-logout-button:hover { border-color: #b7d3e4; background: var(--admin-blue-soft); }
 #nav-sidebar {
+    display: block !important;
     position: fixed;
     top: 100px;
     bottom: 20px;
@@ -243,7 +244,9 @@ fieldset.module { margin-bottom: 17px; }
 }
 @media (max-width: 800px) {
     #header { min-height: 72px; flex-wrap: wrap; padding: 10px 16px; }
-    #branding { flex: 1 1 220px; }
+    #branding { flex: 1 1 100%; min-width: 0; }
+    #user-tools { float: none; flex: 1 1 100%; width: 100%; min-width: 0; justify-content: flex-start; }
+    #user-tools form { flex: 0 0 auto; }
     #toggle-nav-sidebar { display: none; }
     #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #content, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
