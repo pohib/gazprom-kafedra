@@ -90,6 +90,10 @@ try {
             body: document.body.scrollWidth,
             results: document.querySelector("#changelist .results")?.clientWidth || 0,
             resultsScroll: document.querySelector("#changelist .results")?.scrollWidth || 0,
+            overflowing: Array.from(document.querySelectorAll("body *")).map(element => {
+                const rect = element.getBoundingClientRect();
+                return { tag: element.tagName, id: element.id, className: typeof element.className === "string" ? element.className.slice(0, 100) : "", left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
+            }).filter(item => item.width > 0 && (item.left < -1 || item.right > document.documentElement.clientWidth + 1)).slice(0, 18),
         }));
         await check(metrics.document <= metrics.viewport + 1, "Changelist horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Changelist body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
