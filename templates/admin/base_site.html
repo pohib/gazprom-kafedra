@@ -1,5 +1,7 @@
-{% extends "admin/base_site.html" %}
-{% load static %}
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | Газпром ВНИИГАЗ — управление сайтом{% endblock %}
 
 {% block extrastyle %}
     {{ block.super }}
@@ -7,12 +9,75 @@
 {% endblock %}
 
 {% block branding %}
-<div class="admin-branding">
-    <a class="admin-branding-link" href="{% url 'admin:index' %}">Панель администрирования</a>
-    <div id="stats-container" class="admin-stats">
-        <div class="admin-stat admin-stat-total"><div class="admin-stat-value">{{ admin_total_visits|default:0 }}</div><div class="admin-stat-label">всего</div></div>
-        <div class="admin-stat admin-stat-today"><div class="admin-stat-value">{{ admin_today_visits|default:0 }}</div><div class="admin-stat-label">сегодня</div></div>
-        <div class="admin-stat admin-stat-week"><div class="admin-stat-value">{{ admin_week_visits|default:0 }}</div><div class="admin-stat-label">неделя</div></div>
+    <div class="admin-brand">
+        <a class="admin-brand-link" href="{% url 'admin:index' %}" aria-label="На главную панель управления">
+            <span class="admin-brand-mark" aria-hidden="true">Г</span>
+            <span class="admin-brand-copy">
+                <strong>Газпром ВНИИГАЗ</strong>
+                <small>Управление сайтом кафедры</small>
+            </span>
+        </a>
+        <div class="admin-brand-stats" aria-label="Статистика посещений">
+            <div class="admin-brand-stat"><strong>{{ admin_total_visits|default:0 }}</strong><span>Всего</span></div>
+            <div class="admin-brand-stat"><strong>{{ admin_today_visits|default:0 }}</strong><span>Сегодня</span></div>
+            <div class="admin-brand-stat"><strong>{{ admin_week_visits|default:0 }}</strong><span>За неделю</span></div>
+        </div>
     </div>
-</div>
+{% endblock %}
+
+{% block usertools %}
+    <div id="user-tools" class="admin-user-tools">
+        {% if user.is_active and user.is_staff %}
+            <span class="admin-user-greeting">Вы вошли как <strong>{{ user.get_username }}</strong></span>
+            {% if user.has_usable_password %}
+                <a href="{% url 'admin:password_change' %}">Сменить пароль</a>
+            {% endif %}
+            <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="admin-logout-button">Выйти</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
+
+{% block nav-sidebar %}
+    {% if available_apps %}
+        <nav id="nav-sidebar" class="admin-sidebar" aria-label="Разделы управления">
+            <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
+                <span aria-hidden="true">⌂</span><span>Рабочая панель</span>
+            </a>
+            {% for app in available_apps %}
+                <section class="admin-sidebar-group">
+                    <h2>{{ app.name }}</h2>
+                    <ul>
+                        {% for model in app.models %}
+                            <li>
+                                <a href="{{ model.admin_url|default:'#' }}" {% if model.admin_url and request.path == model.admin_url %}aria-current="page"{% endif %}>
+                                    <span>{{ model.name }}</span>
+                                    {% if model.add_url %}<span class="admin-sidebar-add" aria-label="Добавить {{ model.name }}">+</span>{% endif %}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endfor %}
+            <a class="admin-sidebar-public" href="/" target="_blank" rel="noopener noreferrer">Открыть публичный сайт <span aria-hidden="true">↗</span></a>
+        </nav>
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+    {% if not is_popup %}
+        <nav class="admin-breadcrumbs" aria-label="Навигационная цепочка">
+            <a href="{% url 'admin:index' %}">Панель управления</a>
+            {% if title %}<span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}
+
+{% block footer %}
+    <footer class="admin-footer">
+        <span>Газпром ВНИИГАЗ × Тюменский индустриальный университет</span>
+        <a href="/" target="_blank" rel="noopener noreferrer">Перейти на сайт <span aria-hidden="true">↗</span></a>
+    </footer>
 {% endblock %}
