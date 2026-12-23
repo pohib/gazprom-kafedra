@@ -108,6 +108,7 @@ body {
 }
 #content-main { float: none; width: 100%; min-width: 0; }
 #content-related { float: right; width: 270px; margin-right: 0; }
+#footer { clear: both; padding: 0; }
 #content h1 { margin: 0 0 18px; color: var(--admin-ink); font-size: clamp(23px, 2.4vw, 31px); font-weight: 800; letter-spacing: -.035em; }
 .admin-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 0 0 20px; color: #91a1ad; font-size: 11px; }
 .admin-breadcrumbs a { color: var(--admin-blue-deep)!important; font-weight: 700; text-decoration: none; }
@@ -247,6 +248,8 @@ fieldset.module { margin-bottom: 17px; }
     #nav-sidebar { position: static; width: auto; max-height: 260px; margin: 12px 14px 0; }
     #content, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
     #content { padding-top: 22px; }
+    #content-related { float: none; width: 100%; margin: 18px 0 0; }
+    #changelist-filter { float: none; width: auto; border-top: 1px solid var(--admin-line); border-left: 0; border-radius: 0 0 10px 10px; }
     .admin-footer { padding-top: 14px; padding-bottom: 18px; }
     .admin-app-grid { grid-template-columns: 1fr; }
     .admin-login-page #content { width: min(100% - 28px, 560px); padding: 18px 0; }
