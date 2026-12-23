@@ -253,10 +253,9 @@ fieldset.module { margin-bottom: 17px; }
     .admin-brand-stats { display: none; }
 }
 @media (max-width: 800px) {
-    #header { min-height: 72px; flex-wrap: wrap !important; padding: 10px 16px; }
-    #header #user-tools { position: static !important; flex: 1 1 100%; width: 100%; min-width: 0; margin: 0; }
-    #branding { flex: 1 1 100%; min-width: 0; }
-    #user-tools { float: none; flex: 1 1 100%; width: 100%; min-width: 0; justify-content: flex-start; }
+    #header { display: grid !important; grid-template-columns: minmax(0, 1fr); min-height: 72px; align-items: start; gap: 8px; padding: 10px 16px; }
+    #header #branding, #header #user-tools { grid-column: 1; float: none !important; width: 100% !important; min-width: 0; justify-self: stretch; }
+    #header #user-tools { position: static !important; justify-content: flex-start; margin: 0; }
     #user-tools form { flex: 0 0 auto; }
     #toggle-nav-sidebar { display: none; }
     body:not(.toggle-nav-sidebar) #nav-sidebar { position: static; left: auto; width: auto; max-height: 260px; margin: 12px 14px 0; }
