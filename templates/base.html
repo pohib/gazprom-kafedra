@@ -67,48 +67,40 @@
     {% block content %}
     {% endblock %}
 </main>
-<footer class="bg-gray-800 text-gray-200 py-8 mt-auto w-full">
-    <div class="container mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-                <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-address-card"></i> Адреса</h3>
-                <p>
-                    Газпром ВНИИГАЗ:<br>
-                    ул. Перекопская, 19, Тюмень, Россия<br><br>
-                    Тюменский индустриальный университет:<br>
-                    ул. Мельникайте, 70, Тюмень, Россия
-                </p>
-            </div>
-            <div>
-                <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-school"></i> Приёмная кафедры</h3>
-                <ul>
-                    <li><a class="hover:text-gray-400" href="mailto:bkgazpromvniigaz@tyuiu.ru">bkgazpromvniigaz@tyuiu.ru</a></li>
-                    <li><a class="hover:text-gray-400" href="tel:+7(3452)54-55-90">+7 (3452) 54-55-90</a></li>
+<footer class="site-footer mt-auto w-full">
+    <div class="site-footer-inner container mx-auto px-4">
+        <div class="site-footer-grid">
+            <section class="site-footer-column site-footer-addresses">
+                <h3 class="site-footer-heading"><i class="fa-solid fa-address-card" aria-hidden="true"></i> Адреса</h3>
+                <p><strong>Газпром ВНИИГАЗ</strong><br>ул. Перекопская, 19, Тюмень, Россия</p>
+                <p><strong>Тюменский индустриальный университет</strong><br>ул. Мельникайте, 70, Тюмень, Россия</p>
+            </section>
+            <section class="site-footer-column">
+                <h3 class="site-footer-heading"><i class="fa-solid fa-school" aria-hidden="true"></i> Приёмная кафедры</h3>
+                <ul class="site-footer-links">
+                    <li><a href="mailto:bkgazpromvniigaz@tyuiu.ru">bkgazpromvniigaz@tyuiu.ru</a></li>
+                    <li><a href="tel:+7(3452)54-55-90">+7 (3452) 54-55-90</a></li>
                 </ul>
-            </div>
-            <div>
-                <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-star"></i> Социальные сети</h3>
-                <ul class="flex space-x-4">
-                    <li><a class="hover:text-gray-400" href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">ВКонтакте</a></li>
-                    <li><a class="hover:text-gray-400" href="https://vniigaz.gazprom.ru/" target="_blank" rel="noopener noreferrer">Официальный сайт</a></li>
+                <h3 class="site-footer-heading site-footer-subheading"><i class="fa-solid fa-star" aria-hidden="true"></i> Социальные сети</h3>
+                <ul class="site-footer-socials">
+                    <li><a href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">ВКонтакте</a></li>
+                    <li><a href="https://vniigaz.gazprom.ru/" target="_blank" rel="noopener noreferrer">Официальный сайт</a></li>
                 </ul>
-            </div>
-            <div>
-                <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-book-open"></i> Заведующий кафедрой</h3>
-                <ul>
-                    <li>Самойлов Александр Сергеевич</li>
-                    <li>Заведующий кафедрой</li>
-                    <li><a class="hover:text-gray-400" href="mailto:A_Samoylov@vniigaz.gazprom.ru">A_Samoylov@vniigaz.gazprom.ru</a></li>
-                    <li><a class="hover:text-gray-400" href="tel:+7 (3452) 54 55 90">+7 (3452) 54 55 90</a></li>
+            </section>
+            <section class="site-footer-column">
+                <h3 class="site-footer-heading"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Заведующий кафедрой</h3>
+                <p><strong>Самойлов Александр Сергеевич</strong><br>Заведующий кафедрой</p>
+                <ul class="site-footer-links">
+                    <li><a href="mailto:A_Samoylov@vniigaz.gazprom.ru">A_Samoylov@vniigaz.gazprom.ru</a></li>
+                    <li><a href="tel:+7 (3452) 54 55 90">+7 (3452) 54 55 90</a></li>
                 </ul>
-            </div>
-            <div>
-                <img alt="Логотип Газпром ВНИИГАЗ" class="h-24 w-auto logo" src="{% static 'img/logo-gazprom-white.png' %}">
+            </section>
+            <div class="site-footer-brand">
+                <img alt="Логотип Газпром ВНИИГАЗ" class="site-footer-logo" src="{% static 'img/logo-gazprom-white.png' %}">
+                <p>Базовая кафедра ВНИИГАЗ<br>Тюменский индустриальный университет</p>
             </div>
         </div>
-        <div class="text-center mt-8">
-            <p>&copy; {% now "Y" %} ООО Газпром ВНИИГАЗ ФГБОУ ВО ТИУ</p>
-        </div>
+        <div class="site-footer-bottom"><p>&copy; {% now "Y" %} ООО Газпром ВНИИГАЗ ФГБОУ ВО ТИУ</p></div>
     </div>
 </footer>
 
