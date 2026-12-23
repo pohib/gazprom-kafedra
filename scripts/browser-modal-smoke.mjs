@@ -278,7 +278,7 @@ async function testPlanResponsiveLayout() {
     await page.waitForFunction(() => document.querySelectorAll(".professor-card").length > 0);
     const courseCount = await page.locator(".course-item").count();
     await check(courseCount > 0, "Plan explorer: selected semester has no rendered courses");
-    await check(await page.locator(".plan-course-count").textContent().then(value => /\\d+ дисциплин/.test(value)),
+    await check(await page.locator(".plan-course-count").textContent().then(value => /\d+ дисциплин/.test(value)),
         "Plan explorer: selected semester course count is not displayed");
     await check(await page.locator(".professors-heading .header").evaluate(element => element.getBoundingClientRect().width
         >= element.parentElement.getBoundingClientRect().width - 1),
@@ -320,7 +320,7 @@ async function testPlanResponsiveLayout() {
     }
 
     await page.locator(".professor-card").first().click();
-    const dialog = page.getByRole("dialog", { name: /Вотчель Виталий Андреевич/ });
+    const dialog = page.locator(".professor-modal[role=\"dialog\"]");
     await dialog.waitFor({ state: "visible" });
     await page.setViewportSize({ width: 390, height: 844 });
     const modalMetrics = await dialog.evaluate(element => {
@@ -356,7 +356,7 @@ async function testAdmissionAndEventDetail() {
         "Admission page: expected all eight original steps");
     await check(await page.locator(".admission-stats .number-container").count() === 2,
         "Admission page: places and tuition figures are missing");
-    await check(await page.locator("#admission-documents li").count() === 5,
+    await check(await page.locator("#documents li").count() === 5,
         "Admission page: original document list is incomplete");
     const admissionWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
@@ -378,9 +378,11 @@ async function testAdmissionAndEventDetail() {
     }
 
     await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
-    const eventLink = page.locator('a.calendar-event-card[href*="/events/event/"]').first();
+    const eventLink = page.locator("a.calendar-event-card").filter({ hasText: "Browser event detail smoke test" }).first();
     await eventLink.waitFor({ state: "visible", timeout: 10000 });
     const eventHref = await eventLink.getAttribute("href");
+    await check(/^\/events\/event\/\d+\/$/.test(eventHref || ""),
+        "Event detail: seeded event URL is missing or malformed: " + eventHref);
     await page.goto(new URL(eventHref, baseURL).toString(), { waitUntil: "domcontentloaded" });
     await page.locator("article.event-detail-article").waitFor({ state: "visible" });
     await check(await page.locator(".event-detail-title").textContent().then(value => value.trim().length > 0),

@@ -2,9 +2,10 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.utils import timezone
 
 from halloffame.models import Graduate
-from news.models import News, NewsImage
+from news.models import Event, News, NewsImage
 
 news, _ = News.objects.update_or_create(
     source_id="browser-modal-smoke-test",
@@ -56,9 +57,9 @@ Event.objects.update_or_create(
     title="Browser event detail smoke test",
     defaults={
         "description": "Long event description for responsive browser verification. " * 24,
-        "event_date_start": timezone.localdate() + timedelta(days=14),
-        "event_date_end": timezone.localdate() + timedelta(days=15),
-        "registration_deadline": timezone.localdate() + timedelta(days=7),
+        "event_date_start": timezone.localdate(),
+        "event_date_end": timezone.localdate(),
+        "registration_deadline": timezone.localdate(),
         "location": "Тюмень",
         "venue": "Тестовая площадка CI",
         "tags": "CI, визуальная регрессия",
