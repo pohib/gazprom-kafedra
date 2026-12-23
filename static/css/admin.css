@@ -62,6 +62,7 @@ body {
 .admin-brand-stat { display: grid; min-width: 70px; gap: 2px; padding: 7px 11px; border: 1px solid var(--admin-line); border-radius: 8px; background: #f8fbfd; text-align: center; }
 .admin-brand-stat strong { color: var(--admin-blue-deep); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .admin-brand-stat span { color: var(--admin-muted); font-size: 10px; }
+#user-tools { position: static; top: auto; right: auto; margin-left: auto; padding: 0; }
 .admin-user-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; color: var(--admin-muted); font-size: 12px; }
 .admin-user-greeting strong { color: var(--admin-ink); }
 .admin-user-tools a { color: var(--admin-blue-deep)!important; text-decoration: none; }
