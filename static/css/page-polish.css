@@ -957,3 +957,31 @@
     #plan-page .semester-btn,
     #plan-page .course-item { transition: none !important; }
 }
+
+
+/* Grid sizing prevents the 25/75 utility widths plus the inter-column gap from overflowing. */
+@media (min-width: 768px) {
+    .plan-explorer > .flex.flex-col {
+        display: grid;
+        grid-template-columns: minmax(210px, .34fr) minmax(0, 1fr);
+        gap: 1.15rem;
+    }
+    .plan-explorer .plan-semester-rail,
+    .plan-explorer .plan-course-surface {
+        width: auto;
+        max-width: 100%;
+        min-width: 0;
+    }
+}
+@media (max-width: 767px) {
+    .plan-explorer > .flex.flex-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .plan-explorer .plan-semester-rail,
+    .plan-explorer .plan-course-surface {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+}
