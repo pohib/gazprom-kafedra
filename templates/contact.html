@@ -4,58 +4,67 @@
 {% block title %}Контакты{% endblock %}
 
 {% block content %}
+<div class="contact-page">
+    <h1 class="contact-page-title text-4xl font-bold text-center text-white mt-8 mb-4 p-4 rounded-lg shadow-lg">Контакты</h1>
+    <main class="contact-panel">
+        <div class="contact-layout">
+            <div class="contact-primary">
+                <section class="contact-card contact-card--department" aria-labelledby="contact-department-title">
+                    <div class="contact-brandmark">
+                        <img alt="Логотип Газпром ВНИИГАЗ" src="{% static 'img/logo-gazprom-white.png' %}">
+                    </div>
+                    <div class="contact-card-copy">
+                        <span class="contact-eyebrow">Базовая кафедра</span>
+                        <h2 id="contact-department-title">Приёмная кафедры</h2>
+                        <a class="contact-method" href="mailto:bkgazpromvniigaz@tyuiu.ru">
+                            <img alt="" src="{% static 'img/email-icon.png' %}">
+                            <span>bkgazpromvniigaz@tyuiu.ru</span>
+                        </a>
+                    </div>
+                </section>
 
-<div class="contact-page bg-gray-100">
-    <h1 class="contact-page-title text-4xl font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg animate__animated animate__fadeInDown">Контакты</h1> 
-    <div class="contact-panel max-w-7xl mx-auto px-4 py-8 bg-white shadow-lg mt-8 rounded-lg"> 
-        <div class="rounded-lg p-6 flex flex-col items-center">
-            <div class="w-full max-w-3xl mb-8">
-                <div class="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0">
-                    <div class="md:w-48 flex justify-center md:justify-start">
-                        <img alt="Логотип Газпром ВНИИГАЗ" class="h-24 w-auto" src="{% static 'img/logo-gazprom-white.png' %}">
+                <section class="contact-card contact-card--lead" aria-labelledby="contact-lead-title">
+                    <img class="contact-lead-photo" alt="Самойлов Александр Сергеевич" src="{% static 'img/plan/samoylov.png' %}">
+                    <div class="contact-card-copy">
+                        <span class="contact-eyebrow">Руководство кафедры</span>
+                        <h2 id="contact-lead-title">Самойлов Александр Сергеевич</h2>
+                        <p class="contact-role">Заведующий кафедрой</p>
+                        <a class="contact-method" href="tel:+73452545590">
+                            <img alt="" src="{% static 'img/phone-icon.png' %}">
+                            <span>+7 (3452) 54 55 90</span>
+                        </a>
+                        <a class="contact-method" href="mailto:A_Samoylov@vniigaz.gazprom.ru">
+                            <img alt="" src="{% static 'img/email-icon.png' %}">
+                            <span>A_Samoylov@vniigaz.gazprom.ru</span>
+                        </a>
                     </div>
-                    <div class="text-left">
-                        <h3 class="text-xl font-semibold accent">Приёмная кафедры:</h3>
-                        <p class="text-lg main-text flex items-center mt-2">
-                            <img alt="Email Icon" class="h-6 w-6 mr-2" src="{% static 'img/email-icon.png' %}">bkgazpromvniigaz@tyuiu.ru
-                        </p>
-                    </div>
-                </div>
+                </section>
             </div>
-            <div class="w-full max-w-3xl mb-8">
-                <div class="flex flex-col md:flex-row md:items-center md:space-x-6 space-y-4 md:space-y-0">
-                    <img alt="Самойлов Александр Сергеевич" class="h-48 w-auto md:w-48 object-cover rounded-lg shadow" src="{% static 'img/plan/samoylov.png' %}">
-                    <div class="text-left">
-                        <h3 class="text-xl font-semibold accent">Самойлов Александр Сергеевич</h3>
-                        <p class="text-lg sub-accent">Заведующий кафедрой</p>
-                        <p class="text-lg main-text mt-2 flex items-center">
-                            <img alt="Phone Icon" class="h-6 w-6 mr-2" src="{% static 'img/phone-icon.png' %}">+7 (3452) 54 55 90
-                        </p>
-                        <p class="text-lg main-text flex items-center">
-                            <img alt="Email Icon" class="h-6 w-6 mr-2" src="{% static 'img/email-icon.png' %}">A_Samoylov@vniigaz.gazprom.ru
-                        </p>
-                    </div>
+
+            <aside class="contact-links-panel" aria-label="Официальные ресурсы">
+                <div class="contact-links-heading">
+                    <span class="contact-eyebrow">Официальные ресурсы</span>
+                    <h2>Оставайтесь на связи</h2>
+                    <p>Новости кафедры и дополнительная информация.</p>
                 </div>
-            </div>
-            <div class="flex flex-col md:flex-row items-center justify-center md:space-x-6 space-y-4 md:space-y-0 mt-6">
-                <div class="text-center">
-                    <h3 class="text-xl font-semibold accent">Сообщество ВКонтакте</h3>
-                    <a class="block hover-translate p-2 rounded-lg max-w-xs" href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">
-                        <img alt="Сообщество ВКонтакте" class="h-32 w-32 mx-auto" src="{% static 'img/vk-qr-code.svg' %}">
+                <div class="contact-qr-list">
+                    <a class="contact-qr-link" href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">
+                        <img alt="QR-код сообщества ВКонтакте" src="{% static 'img/vk-qr-code.svg' %}">
+                        <span>
+                            <strong>Сообщество ВКонтакте</strong>
+                            <small>Открыть официальное сообщество</small>
+                        </span>
+                    </a>
+                    <a class="contact-qr-link" href="https://taplink.io/id:010939312:fb8a" target="_blank" rel="noopener noreferrer">
+                        <img alt="QR-код официального сайта дополнительного образования" src="{% static 'img/web-qr-code.svg' %}">
+                        <span>
+                            <strong>Официальный сайт ДО</strong>
+                            <small>Перейти к дополнительному образованию</small>
+                        </span>
                     </a>
                 </div>
-                <div class="text-center mt-4 md:mt-0">
-                    <h3 class="text-xl font-semibold accent">Официальный сайт ДО</h3>
-                    <a class="block hover-translate p-2 rounded-lg max-w-xs" href="https://taplink.io/id:010939312:fb8a" target="_blank" rel="noopener noreferrer">
-                        <img alt="Официальный сайт ДО" class="h-32 w-32 mx-auto" src="{% static 'img/web-qr-code.svg' %}">
-                    </a>
-                </div>
-            </div>
+            </aside>
         </div>
-    </div>
-</body>
-{% endblock %}
-
-{% block extra_scripts %}
-
+    </main>
+</div>
 {% endblock %}
