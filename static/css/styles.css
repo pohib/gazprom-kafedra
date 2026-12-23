@@ -4563,3 +4563,475 @@ body.graduate-modal-open::-webkit-scrollbar {
         transform: none;
     }
 }
+
+
+/* Curriculum page: structured study navigation and readable course catalogue. */
+#plan-page {
+    max-width: 1440px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+.plan-page-title {
+    width: min(calc(100% - 3rem), 1440px);
+    margin: 1.5rem auto 1.25rem;
+    padding: 0 0 .85rem;
+    border-bottom: 2px solid #0079C2;
+    background: transparent;
+    color: #20394c;
+    font-size: clamp(1.8rem, 3vw, 2.45rem);
+    line-height: 1.2;
+    text-align: left;
+}
+.plan-direction-wrap {
+    width: min(calc(100% - 3rem), 1440px);
+    margin: 0 auto;
+    justify-content: flex-start;
+}
+.plan-direction-wrap > div {
+    width: 100%;
+    max-width: none;
+    min-height: 64px;
+    padding: 1rem 1.25rem;
+    border: 1px solid #dce4ea;
+    border-left: 4px solid #0079C2;
+    border-radius: 3px;
+    background: #f5f8fa;
+    box-shadow: none;
+}
+.plan-direction-wrap a {
+    color: #005b91;
+    font-size: .98rem;
+    line-height: 1.5;
+}
+.plan-direction-wrap a:hover { color: #003f66; }
+#plan-page > .header,
+#plan-page .professors-heading > .header,
+.plan-table-title {
+    display: block;
+    width: 100%;
+    margin: 0 0 1.1rem;
+    padding: 0 0 .7rem;
+    border: 0;
+    border-bottom: 1px solid #dce4ea;
+    border-radius: 0;
+    background: transparent;
+    color: #20394c;
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+}
+#plan-page > .flex.flex-col.md\:flex-row {
+    align-items: stretch;
+    gap: 1.25rem;
+}
+#plan-page .plan-semester-panel,
+#plan-page .plan-course-panel {
+    min-width: 0;
+    padding: 1.15rem;
+    border: 1px solid #dce4ea;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(22, 48, 67, .06);
+}
+#plan-page .plan-semester-panel {
+    align-items: stretch;
+}
+#plan-page .semester-btn {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 0 0 .45rem;
+    padding: .8rem 1rem;
+    border: 1px solid #dce4ea;
+    border-left: 3px solid transparent;
+    border-radius: 3px;
+    background: #f7f9fa;
+    color: #425665;
+    font-size: .95rem;
+    font-weight: 600;
+    text-align: left;
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+#plan-page .semester-btn:hover {
+    border-color: #b7cfdf;
+    background: #f0f6fa;
+}
+#plan-page .semester-btn.active {
+    border-color: #c5dbe9;
+    border-left-color: #0079C2;
+    background: #edf5fa;
+    color: #005b91;
+    box-shadow: none;
+}
+#plan-page .plan-course-list {
+    display: grid;
+    gap: .55rem;
+}
+#plan-page .course-item {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 0;
+    padding: .85rem 1rem;
+    border: 1px solid #e0e7ec;
+    border-left: 3px solid #a9cadd;
+    border-radius: 3px;
+    background: #fff;
+    color: #344b5d;
+    font-size: .96rem;
+    line-height: 1.45;
+    text-align: left;
+    box-shadow: none;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+#plan-page .course-item:hover {
+    border-color: #b8d3e3;
+    border-left-color: #0079C2;
+    background: #f5f9fb;
+    color: #005b91;
+    transform: none;
+    box-shadow: none;
+}
+#plan-page .course-item:focus-visible {
+    outline: 3px solid rgba(0, 121, 194, .3);
+    outline-offset: 2px;
+}
+#plan-page #modal {
+    background: rgba(15, 35, 52, .58);
+    backdrop-filter: none;
+}
+#plan-page .course-modal-panel {
+    width: min(680px, calc(100% - 24px));
+    max-width: 680px;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid #dce4ea;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(15, 35, 52, .22);
+}
+#plan-page #course-modal-title {
+    max-width: calc(100% - 3rem);
+    margin-bottom: 1.25rem;
+    padding-bottom: .8rem;
+    border-bottom: 1px solid #dce4ea;
+    color: #20394c;
+    font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+    line-height: 1.3;
+}
+#plan-page .course-modal-panel > img {
+    width: auto;
+    max-width: min(100%, 360px);
+    max-height: 260px;
+    margin: 0 0 1.25rem;
+    border: 1px solid #dce4ea;
+    border-radius: 3px;
+    object-fit: contain;
+}
+#plan-page .course-modal-panel > p {
+    color: #425665;
+    line-height: 1.7;
+}
+#plan-page .course-modal-panel > p + p { margin-top: 1rem; }
+#plan-page .course-modal-close {
+    top: 1rem;
+    right: 1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 3px;
+    box-shadow: none;
+}
+#plan-page .course-modal-close:hover {
+    transform: none;
+    background: #005b91;
+}
+#plan-page .course-modal-dismiss {
+    min-height: 42px;
+    padding: .65rem 1.1rem;
+    border-radius: 3px;
+}
+#plan-page .professors-section {
+    margin-top: clamp(3rem, 5vw, 4.5rem);
+}
+#plan-page .professors-heading > .header {
+    margin-bottom: 1.35rem;
+}
+#plan-page .professor-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+#plan-page .professor-card {
+    min-height: 220px;
+    gap: 1.1rem;
+    padding: 1rem;
+    border: 1px solid #dce4ea;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(22, 48, 67, .07);
+}
+#plan-page .professor-card::before {
+    width: 3px;
+    background: #0079C2;
+}
+#plan-page .professor-card:hover {
+    transform: translateY(-2px);
+    border-color: #aac9dc;
+    box-shadow: 0 9px 22px rgba(22, 48, 67, .12);
+}
+#plan-page .professor-card-photo {
+    flex-basis: 145px;
+    width: 145px;
+    height: 176px;
+    border-radius: 3px;
+    box-shadow: none;
+}
+#plan-page .professor-card-name {
+    color: #20394c;
+    font-size: 1rem;
+}
+#plan-page .professor-card-position,
+#plan-page .professor-card-focus {
+    color: #637482;
+}
+#plan-page .professor-discipline-chip,
+#plan-page .professor-discipline-more {
+    border-color: #dce4ea;
+    border-radius: 3px;
+    background: #f5f8fa;
+    color: #425665;
+}
+#plan-page .professor-card-meta {
+    color: #005b91;
+    border-top-color: #e4eaee;
+}
+#plan-page .professors-footer {
+    margin-top: .75rem;
+}
+#plan-page .professors-footer .professors-count {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #637482;
+}
+#plan-page .professor-modal-backdrop {
+    padding: 1.25rem;
+    background: rgba(15, 35, 52, .62);
+    backdrop-filter: none;
+}
+#plan-page .professor-modal {
+    width: min(960px, 100%);
+    border: 1px solid #dce4ea;
+    border-radius: 4px;
+    box-shadow: 0 18px 48px rgba(15, 35, 52, .24);
+}
+#plan-page .professor-modal-header {
+    gap: 1.5rem;
+    padding: 1.75rem;
+    border-bottom: 1px solid #dce4ea;
+    background: #f3f7f9;
+}
+#plan-page .professor-modal-header > img {
+    border-radius: 3px;
+    box-shadow: none;
+}
+#plan-page .professor-modal-header h2 {
+    color: #20394c;
+    font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+}
+#plan-page .professor-modal-header p {
+    color: #526574;
+}
+#plan-page .professor-modal-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #cbd8e1;
+    border-radius: 3px;
+    background: #fff;
+    color: #005b91;
+    box-shadow: none;
+}
+#plan-page .professor-modal-close:hover {
+    transform: none;
+    background: #0079C2;
+    color: #fff;
+}
+#plan-page .professor-modal-body {
+    padding: 1.5rem 1.75rem;
+}
+#plan-page .professor-modal-body h3 {
+    color: #20394c;
+    font-size: 1.12rem;
+}
+#plan-page .professor-modal-body h4 {
+    color: #005b91;
+}
+#plan-page .professor-discipline-tabs button {
+    border-radius: 3px;
+}
+#plan-page .professor-discipline-tabs button.is-active {
+    border-color: #9dc4dc;
+    background: #edf5fa;
+    color: #005b91;
+}
+#plan-page .professor-modal-footer {
+    padding: .9rem 1.75rem;
+    border-top: 1px solid #dce4ea;
+    background: #f7f9fa;
+}
+#plan-page .professor-modal-footer button {
+    min-height: 40px;
+    padding: .6rem 1rem;
+    border-radius: 3px;
+    background: #0079C2;
+}
+.plan-table-section {
+    width: min(calc(100% - 3rem), 1440px);
+    max-width: 1440px;
+    margin: 3rem auto 4rem;
+}
+.plan-table-section .overflow-x-auto {
+    border: 1px solid #dce4ea;
+    border-radius: 3px;
+    background: #fff;
+}
+.plan-table-section table {
+    min-width: 760px;
+    color: #344b5d;
+    font-size: .86rem;
+}
+.plan-table-section table th {
+    padding: .8rem .65rem;
+    border-color: #dce4ea;
+    color: #20394c;
+    font-weight: 700;
+}
+.plan-table-section table td {
+    padding: .7rem .65rem;
+    border-color: #e2e8ed;
+    line-height: 1.45;
+}
+.plan-table-section table thead th {
+    background: #edf5fa;
+}
+.plan-table-section .md\:hidden details {
+    overflow: hidden;
+    border: 1px solid #dce4ea;
+    border-radius: 3px;
+    background: #fff;
+}
+.plan-table-section .md\:hidden details summary {
+    min-height: 50px;
+    background: #f3f7f9;
+    color: #20394c;
+}
+.plan-table-section .md\:hidden details[open] summary {
+    border-bottom: 1px solid #dce4ea;
+}
+.plan-table-section .md\:hidden details > div > div {
+    padding: .75rem;
+    border-left: 3px solid #a9cadd;
+    border-radius: 2px;
+    background: #f8fafb;
+    color: #425665;
+    line-height: 1.5;
+}
+@media (max-width: 900px) {
+    #plan-page .professor-card-grid {
+        grid-template-columns: 1fr;
+    }
+    #plan-page .professor-card {
+        min-height: 205px;
+    }
+}
+@media (max-width: 767px) {
+    .plan-page-title,
+    .plan-direction-wrap,
+    .plan-table-section {
+        width: calc(100% - 1.5rem);
+    }
+    #plan-page {
+        padding: 1.5rem .75rem 2.5rem;
+    }
+    #plan-page > .flex.flex-col.md\:flex-row {
+        gap: .85rem;
+    }
+    #plan-page .plan-semester-panel,
+    #plan-page .plan-course-panel {
+        padding: .9rem;
+    }
+    #plan-page .plan-semester-panel ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .45rem;
+    }
+    #plan-page .semester-btn {
+        min-height: 46px;
+        justify-content: center;
+        margin: 0;
+        padding: .65rem .5rem;
+        font-size: .86rem;
+        text-align: center;
+    }
+    #plan-page .course-item {
+        min-height: 50px;
+        padding: .75rem .8rem;
+        font-size: .9rem;
+    }
+    #plan-page .professor-card {
+        min-height: 190px;
+        gap: .85rem;
+        padding: .85rem;
+    }
+    #plan-page .professor-card-photo {
+        flex-basis: 116px;
+        width: 116px;
+        height: 148px;
+    }
+    #plan-page .professor-modal-backdrop {
+        padding: .5rem;
+    }
+    #plan-page .professor-modal {
+        max-height: calc(100dvh - 1rem);
+    }
+    #plan-page .professor-modal-header {
+        align-items: flex-start;
+        padding: 1.1rem;
+    }
+    #plan-page .professor-modal-header > img {
+        width: 100px;
+        height: 120px;
+        flex-basis: 100px;
+    }
+    #plan-page .professor-modal-body {
+        padding: 1.1rem;
+    }
+    #plan-page .professor-modal-footer {
+        gap: .75rem;
+        align-items: flex-start;
+        padding: .8rem 1.1rem;
+    }
+    .plan-table-section table {
+        min-width: 700px;
+    }
+}
+@media (max-width: 420px) {
+    #plan-page .professor-card {
+        align-items: flex-start;
+    }
+    #plan-page .professor-card-photo {
+        flex-basis: 94px;
+        width: 94px;
+        height: 126px;
+    }
+    #plan-page .professor-card-meta {
+        flex-wrap: wrap;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #plan-page .professor-card:hover {
+        transform: none;
+    }
+}
