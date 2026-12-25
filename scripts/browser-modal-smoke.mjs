@@ -732,6 +732,11 @@ async function testHomepageResponsiveBreakpoints() {
             && Boolean(document.querySelector("#location-block")),
         );
 
+        await page.locator(".homepage-hero-visual img").waitFor({ state: "visible" });
+        await page.waitForFunction(() => {
+            const image = document.querySelector(".homepage-hero-visual img");
+            return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+        }, null, { timeout: 10000 });
         const hero = await page.locator(".homepage-hero").evaluate(element => ({
             text: element.innerText,
             image: element.querySelector(".homepage-hero-visual img"),
