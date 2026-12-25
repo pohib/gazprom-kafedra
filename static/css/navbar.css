@@ -226,3 +226,10 @@ nav.site-header .nav-item:hover {
     nav.site-header .brand-logo-surface img { max-width: 76px; max-height: 44px; }
     nav.site-header .flex.items-center.space-x-4 { gap: .35rem; }
 }\n
+
+@media (max-width: 768px) {
+    nav.site-header .nav-menu {
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+}
