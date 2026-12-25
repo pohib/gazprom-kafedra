@@ -236,14 +236,13 @@ nav.site-header .nav-item:hover {
 }
 
 /* Gazprom × TIU lockup: compact enough to leave the full navigation its own space. */
-.brand-collaboration{display:inline-flex;flex:0 0 auto;align-items:center;gap:clamp(.38rem,.65vw,.62rem);min-width:0;margin-right:clamp(1rem,2.2vw,2rem);text-decoration:none}
+.brand-collaboration{display:inline-flex;flex:0 0 auto;align-items:center;gap:clamp(.32rem,.55vw,.5rem);min-width:0;margin-right:clamp(1rem,2.2vw,2rem);text-decoration:none}
 .brand-collaboration .brand-logo-surface{display:inline-flex;width:clamp(78px,6.7vw,96px);height:54px;flex:0 0 auto;align-items:center;justify-content:center;padding:.3rem .4rem;border:1px solid #dce7ef;border-radius:9px;background:#fff;box-shadow:0 4px 13px rgba(0,45,85,.08),inset 0 1px 0 #fff}
-.brand-collaboration .brand-logo-surface-gazprom{width:clamp(92px,7.6vw,112px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.brand-collaboration .brand-logo-surface-gazprom{width:clamp(78px,6.7vw,96px);padding:.3rem .4rem;border:1px solid #dce7ef;border-radius:9px;background:#fff;box-shadow:0 4px 13px rgba(0,45,85,.08),inset 0 1px 0 #fff}
 .brand-collaboration-logo{display:block;width:100%;max-width:100px;max-height:46px;object-fit:contain}
-.brand-collaboration .brand-logo-surface-gazprom .brand-collaboration-logo{max-width:112px;max-height:54px}
-.brand-collaboration-x{position:relative;display:inline-grid;width:25px;height:42px;flex:0 0 25px;place-items:center;border:0;border-radius:0;background:transparent;color:#006da9;font-family:Georgia,"Times New Roman",serif;font-size:29px;font-weight:400;line-height:1;text-shadow:0 2px 7px rgba(0,63,125,.13);box-shadow:none}
-.brand-collaboration-x:before,.brand-collaboration-x:after{position:absolute;left:50%;width:17px;height:1px;content:"";background:linear-gradient(90deg,transparent,#80b7d8,transparent);transform:translateX(-50%)}
-.brand-collaboration-x:before{top:2px}.brand-collaboration-x:after{bottom:2px}
+.brand-collaboration .brand-logo-surface-gazprom .brand-collaboration-logo{max-width:100px;max-height:46px}
+.brand-collaboration-x{display:inline-grid;width:17px;height:28px;flex:0 0 17px;place-items:center;border:0;border-radius:0;background:transparent;color:#64839a;font-family:Arial,sans-serif;font-size:18px;font-weight:500;line-height:1;text-shadow:none;box-shadow:none}
+.brand-collaboration-x::before,.brand-collaboration-x::after{display:none!important;content:none!important}
 @media(min-width:769px){nav.site-header>.max-w-7xl>.flex{gap:clamp(.65rem,1.2vw,1.1rem)}nav.site-header .nav-menu{flex:1 1 auto;gap:clamp(.05rem,.22vw,.22rem)}nav.site-header .nav-item{padding-inline:clamp(.35rem,.55vw,.62rem);font-size:clamp(.78rem,.82vw,.92rem)}}
-@media(max-width:1023px) and (min-width:769px){.brand-collaboration{margin-right:.25rem;gap:.28rem}.brand-collaboration .brand-logo-surface{width:70px;height:46px}.brand-collaboration .brand-logo-surface-gazprom{width:82px}.brand-collaboration-x{width:19px;flex-basis:19px;font-size:23px}nav.site-header .nav-item{padding-inline:.28rem;font-size:.73rem}}
-@media(max-width:768px){.brand-collaboration{gap:.32rem;margin-right:0}.brand-collaboration .brand-logo-surface{width:68px;height:46px;padding:.25rem}.brand-collaboration .brand-logo-surface-gazprom{width:78px;padding:0}.brand-collaboration-logo{max-height:38px}.brand-collaboration-x{width:19px;height:36px;flex-basis:19px;font-size:22px}}
+@media(max-width:1023px) and (min-width:769px){.brand-collaboration{margin-right:.25rem;gap:.28rem}.brand-collaboration .brand-logo-surface{width:70px;height:46px} .brand-collaboration .brand-logo-surface-gazprom{width:70px;padding:.25rem;border:1px solid #dce7ef;border-radius:8px;background:#fff;box-shadow:0 3px 9px rgba(0,45,85,.08)}.brand-collaboration-x{width:19px;flex-basis:19px;font-size:23px}nav.site-header .nav-item{padding-inline:.28rem;font-size:.73rem}}
+@media(max-width:768px){.brand-collaboration{gap:.32rem;margin-right:0}.brand-collaboration .brand-logo-surface{width:68px;height:46px;padding:.25rem}.brand-collaboration .brand-logo-surface-gazprom{width:68px;padding:.25rem;border:1px solid #dce7ef;border-radius:8px;background:#fff;box-shadow:0 3px 9px rgba(0,45,85,.08)}.brand-collaboration-logo{max-height:38px}.brand-collaboration-x{width:19px;height:36px;flex-basis:19px;font-size:22px}}
