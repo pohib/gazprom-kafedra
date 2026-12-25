@@ -1256,11 +1256,12 @@
 @media(max-width:680px){.partners-map-section{width:calc(100% - 1rem)}.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}.partners-map-frame{height:clamp(350px,110vw,500px)!important;border-radius:13px!important}.partners-map-count{font-size:.7rem}.partners-map-controls{right:10px;bottom:10px;width:min(230px,calc(100% - 20px))}.partners-map-attribution{left:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){.partner-map-marker,.partners-map-status{transition:none!important}}
 
-/* Gazprom SVG embeds its own white field; do not wrap it in a second white tile. */
-.brand-logo-surface-gazprom,.site-footer-logo-surface-gazprom{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-.brand-logo-surface-gazprom img{display:block;max-width:112px;max-height:58px;object-fit:contain}
-.site-footer-logo-surface-gazprom .site-footer-logo{display:block;width:132px;max-width:100%;height:auto;padding:0;object-fit:contain}
-.homepage-gazprom-watermark{z-index:0;width:clamp(88px,12vw,150px);height:auto;max-height:150px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;opacity:.82;filter:none}
+/* Transparent Gazprom artwork always sits on a deliberate white brand surface. */
+.brand-logo-surface-gazprom,.site-footer-logo-surface-gazprom{display:inline-flex;align-items:center;justify-content:center;padding:.35rem .5rem!important;border:1px solid #dce7ef!important;border-radius:10px!important;background:#fff!important;box-shadow:0 5px 16px rgba(0,45,85,.12),inset 0 1px 0 #fff!important}
+.brand-logo-surface-gazprom img{display:block;width:100%;max-width:100px;max-height:46px;object-fit:contain}
+.site-footer-logo-surface-gazprom{width:148px;min-height:82px;padding:.55rem .65rem!important;border-radius:12px!important;box-shadow:0 9px 24px rgba(0,35,75,.2),inset 0 1px 0 #fff!important}
+.site-footer-logo-surface-gazprom .site-footer-logo{display:block;width:100%;max-width:132px;height:auto;max-height:72px;padding:0;object-fit:contain}
+.homepage-gazprom-watermark{z-index:0;width:clamp(88px,12vw,150px);height:auto;max-height:150px;padding:.5rem .65rem;border:1px solid #dce7ef;border-radius:11px;background:#fff;box-shadow:0 8px 22px rgba(0,45,85,.12);object-fit:contain;opacity:.94;filter:none}
 /* Fit the news heading on one line without letting its sibling action squeeze it. */
 .news-page-title.event-title {
     display: block;
@@ -1282,17 +1283,17 @@
 .homepage-hero-copy .homepage-hero-kicker{margin:0 0 1.15rem;vertical-align:top}
 .homepage-hero-copy .homepage-hero-title{margin-top:0}
 
-/* The SVG carries its own white rectangular field: no second card behind it. */
+/* Transparent Gazprom artwork uses a dedicated white brand tile for contrast. */
 .contact-brandmark-gazprom {
     display:flex;
     flex:0 0 132px;
     min-height:0;
     align-self:center;
-    padding:0;
-    border:0;
-    border-radius:0;
-    background:transparent;
-    box-shadow:none;
+    padding:.5rem;
+    border:1px solid #dce7ef;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 8px 22px rgba(0,45,85,.12),inset 0 1px 0 #fff;
 }
 .contact-brandmark-gazprom img {
     display:block;
@@ -1305,3 +1306,28 @@
 .news-card-placeholder-blue {
     background:linear-gradient(145deg,#edf5fa,#f7fbfe)!important;
 }
+
+
+/* Map controls: a compact blue instrument panel with tactile controls and clear hierarchy. */
+.partners-map-frame{border-color:#b9d1e1!important;background:#dfeaf1!important;box-shadow:0 22px 48px rgba(0,48,84,.18),0 3px 10px rgba(0,48,84,.08)!important}
+.partners-map-canvas{background:#e2ebf0}
+.partners-map-controls{display:grid;gap:.7rem;right:18px;bottom:18px;width:min(318px,calc(100% - 36px));padding:1rem 1.05rem .85rem;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:linear-gradient(145deg,rgba(8,76,119,.97),rgba(4,48,83,.97));color:#fff;box-shadow:0 16px 36px rgba(0,35,68,.32),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.partners-map-controls-heading{display:flex;align-items:center;gap:.7rem;padding-bottom:.65rem;border-bottom:1px solid rgba(255,255,255,.18)}
+.partners-map-controls-icon{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:1.35rem}
+.partners-map-controls-heading strong{display:block;color:#fff;font-size:.84rem;font-weight:800;letter-spacing:.01em}
+.partners-map-controls-heading small{display:block;margin-top:.12rem;color:rgba(235,246,255,.76);font-size:.65rem;line-height:1.35}
+.partners-map-zoom-row{display:flex;align-items:center;gap:.55rem}
+.partners-map-zoom-button{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:1.25rem;font-weight:600;line-height:1;cursor:pointer;transition:background .18s ease,transform .18s ease,border-color .18s ease}
+.partners-map-zoom-button:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.62);background:rgba(255,255,255,.23)}
+.partners-map-zoom-button:focus-visible,.partners-map-reset:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.partners-map-zoom-label{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.6rem;margin:0;color:rgba(238,247,255,.78);font-size:.7rem;font-weight:700}
+.partners-map-zoom-label output{padding:.3rem .52rem;border:1px solid rgba(255,255,255,.22);border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font-size:.75rem;font-weight:850;font-variant-numeric:tabular-nums}
+.partners-map-controls input[type=range]{display:block;width:100%;height:7px;margin:0;accent-color:#fff;cursor:pointer}
+.partners-map-reset{justify-self:start;padding:.25rem 0;border:0;background:transparent;color:#d9efff;font-size:.68rem;font-weight:750;text-decoration:underline;text-decoration-color:rgba(217,239,255,.45);text-underline-offset:3px;cursor:pointer}
+.partners-map-reset:hover{color:#fff;text-decoration-color:#fff}
+.partners-map-status{top:14px;right:14px;padding:.48rem .72rem;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(5,55,91,.9);color:#fff;font-size:.7rem;font-weight:700;box-shadow:0 5px 16px rgba(0,35,68,.2);backdrop-filter:blur(8px)}
+.partners-map-attribution{padding:.3rem .48rem;border:1px solid rgba(255,255,255,.7);border-radius:6px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,35,68,.1)}
+.partner-map-popup{border-top:3px solid #0079c2;box-shadow:0 18px 42px rgba(0,35,68,.26)}
+.partner-map-marker{background:linear-gradient(145deg,#168ed0,#00558e);box-shadow:0 6px 18px rgba(0,55,105,.34),0 0 0 5px rgba(0,121,194,.16)}
+@media(max-width:680px){.partners-map-controls{right:10px;bottom:10px;width:min(288px,calc(100% - 20px));padding:.8rem .85rem .7rem}.partners-map-controls-heading small{font-size:.61rem}.partners-map-controls-icon{width:32px;height:32px;flex-basis:32px}.partners-map-zoom-button{width:32px;height:32px;flex-basis:32px}.partners-map-status{top:9px;right:9px;max-width:calc(100% - 18px)}}
+@media(prefers-reduced-motion:reduce){.partners-map-zoom-button{transition:none!important}}
