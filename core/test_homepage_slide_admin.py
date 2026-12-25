@@ -49,7 +49,7 @@ class HomepageSlideAdminTests(TestCase):
         self.assertContains(response, "/static/admin/js/homepage_slide_crop.")
         self.assertContains(response, "homepage-slide-preview")
         self.assertContains(response, "object-position:center 50%")
-        self.assertContains(response, "img/carousel/image-1.jpg")
+        self.assertContains(response, "/static/img/carousel/image-1.")
 
     def test_crop_position_is_saved_per_slide(self):
         slide = HomepageSlide.objects.order_by("sort_order").first()

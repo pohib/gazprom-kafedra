@@ -4,6 +4,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import migrations, models
 
+import core.validators
+
 SLIDES = (
     ("image-1.jpg", "Выступление на форуме «Россия»", "Студентка базовой кафедры ВНИИГАЗа ТИУ на выставке-форуме «Россия»."),
     ("image-2.jpg", "Уникальные проекты магистрантов", "Магистранты создают проекты и вносят вклад в научно-исследовательскую деятельность Института."),
@@ -65,7 +67,7 @@ class Migration(migrations.Migration):
             field=models.ImageField(
                 blank=True,
                 upload_to="homepage/carousel/",
-                validators=[__import__("core.validators", fromlist=["validate_uploaded_image"]).validate_uploaded_image],
+                validators=[core.validators.validate_uploaded_image],
                 verbose_name="Фотография",
             ),
         ),
