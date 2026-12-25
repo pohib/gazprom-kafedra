@@ -1133,6 +1133,33 @@ async function testHomepageResponsiveBreakpoints() {
             && Boolean(brand.tiu?.includes("logo-tiu")) && brand.separator === "×",
         "navbar collaboration marks must use the SVG Gazprom logo, TIU logo and styled separator: "
             + JSON.stringify(brand));
+        const collaborationGeometry = await page.locator(".brand-collaboration").evaluate(element => {
+            const brandRect = element.getBoundingClientRect();
+            const navRect = document.querySelector("#site-navigation").getBoundingClientRect();
+            const separator = element.querySelector(".brand-collaboration-x");
+            const gazpromSurface = element.querySelector(".brand-logo-surface-gazprom");
+            return {
+                gap: navRect.left - brandRect.right,
+                separatorBackground: getComputedStyle(separator).backgroundColor,
+                separatorRadius: getComputedStyle(separator).borderRadius,
+                gazpromBackground: getComputedStyle(gazpromSurface).backgroundColor,
+                gazpromBorder: getComputedStyle(gazpromSurface).borderTopWidth,
+            };
+        });
+        await check(collaborationGeometry.gap >= 4
+            && collaborationGeometry.separatorBackground === "rgba(0, 0, 0, 0)"
+            && collaborationGeometry.separatorRadius === "0px"
+            && collaborationGeometry.gazpromBackground === "rgba(0, 0, 0, 0)"
+            && collaborationGeometry.gazpromBorder === "0px",
+        "navbar collaboration lockup overlaps or adds a duplicate backing to the SVG: "
+            + JSON.stringify(collaborationGeometry));
+        const heroKickerSpacing = await page.locator(".homepage-hero-kicker").evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            const title = element.parentElement.querySelector(".homepage-hero-title").getBoundingClientRect();
+            return { gap: title.top - rect.bottom, marginBottom: getComputedStyle(element).marginBottom };
+        });
+        await check(heroKickerSpacing.gap >= 12,
+            "homepage hero: programme kicker is too close to the degree title: " + JSON.stringify(heroKickerSpacing));
 
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
