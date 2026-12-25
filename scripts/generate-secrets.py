@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Create a private env file and generate missing or placeholder secrets safely."""
 import argparse
 import os
