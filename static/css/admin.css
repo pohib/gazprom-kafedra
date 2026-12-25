@@ -603,3 +603,12 @@ fieldset.module.aligned > .description {
 .admin-dashboard-action {
     color: #fff !important;
 }
+
+
+/* The global #content heading rule must not darken text on the blue login panel. */
+.admin-login-page #content .admin-login-aside h1 {
+    color: #fff !important;
+}
+.admin-login-page #content .admin-login-aside-caption {
+    color: rgba(239, 248, 253, .84);
+}
