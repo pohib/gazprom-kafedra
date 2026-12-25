@@ -1658,3 +1658,14 @@
     .achievements-page .achievement-gallery .grid img { transition: none !important; }
     .achievements-page .achievement-gallery .grid > div:hover img { transform: none !important; }
 }
+
+
+/* Final interaction and narrow-screen refinements for graduates and contacts. */
+.graduate-filter-status{width:fit-content;max-width:100%;margin:-.75rem auto 1.5rem;padding:.55rem .9rem;border:1px solid #DCE8F1;border-radius:999px;background:#F5FAFD;color:#45677F;font-size:.84rem;font-weight:650;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
+.graduates-section .read-more-link:focus-visible{outline:3px solid rgba(0,121,194,.35);outline-offset:3px}
+.contact-page .contact-method:focus-visible,.contact-page .contact-qr-link:focus-visible{outline:3px solid rgba(0,121,194,.38);outline-offset:4px;border-radius:8px}
+.contact-card-copy,.contact-method span,.contact-qr-link span{min-width:0}
+.contact-method span,.contact-qr-link strong,.contact-qr-link small{overflow-wrap:anywhere}
+.contact-qr-link{min-width:0}
+@media(max-width:560px){.graduate-filter-status{margin:-.5rem auto 1.25rem;border-radius:12px}.contact-card{width:100%}}
+@media(prefers-reduced-motion:reduce){.graduates-section .graduate-card,.graduates-section .read-more-link,.contact-page .contact-card,.contact-page .contact-qr-link,.contact-page .contact-method{transition:none!important;transform:none!important}}

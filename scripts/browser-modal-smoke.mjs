@@ -773,11 +773,20 @@ async function testGraduateModal(viewport, suffix) {
         await filterButtons.nth(1).evaluate(element => element.classList.contains("active")),
         suffix + " graduates filter did not activate",
     );
+    const filterStatus = page.locator("#graduateFilterStatus");
+    await check((await filterStatus.innerText()).includes("Выпускники"),
+        suffix + " graduates: live filter status was not updated");
     await filterButtons.first().click();
+    await check((await filterStatus.innerText()).includes("Показаны"),
+        suffix + " graduates: all-years status was not restored");
     const trigger = page.locator(".read-more-link").first();
     await trigger.click();
     const modal = page.locator("#graduateModal");
     await check(await modal.evaluate(element => element.classList.contains("active")), suffix + " graduate modal did not open");
+    await check(await modal.getAttribute("aria-describedby") === "modalDesc",
+        suffix + " graduates: dialog description is not connected");
+    await check(await page.locator(".modal-close").evaluate(element => document.activeElement === element),
+        suffix + " graduates: opening the dialog did not move focus to close");
     const graduateName = (await page.locator("#modalName").innerText()).trim();
     const modalPhoto = page.locator("#modalPhoto");
     if (await modalPhoto.isVisible()) {
@@ -820,11 +829,58 @@ async function testGraduateModal(viewport, suffix) {
     await page.locator(".modal-close").click();
     await check(!(await modal.evaluate(element => element.classList.contains("active"))), suffix + " graduates modal did not close");
     await check(await trigger.evaluate(element => element === document.activeElement), suffix + " graduates: focus was not restored");
+    await trigger.click();
+    await page.keyboard.press("Escape");
+    await check(!(await modal.evaluate(element => element.classList.contains("active"))),
+        suffix + " graduates: Escape did not close the dialog");
+    await check(await trigger.evaluate(element => element === document.activeElement),
+        suffix + " graduates: Escape did not restore focus");
     await context.close();
     return { label: "graduates-" + suffix, metrics };
 }
 
 
+
+async function testContactResponsive() {
+    for (const width of [320, 390, 768, 1440]) {
+        const context = await browserInstance.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        const response = await page.goto(baseURL + "/contact/", { waitUntil: "networkidle" });
+        await check(Boolean(response) && response.status() === 200,
+            "contacts: page did not load at " + width + "px");
+        const metrics = await page.evaluate(() => {
+            const root = document.querySelector(".contact-page");
+            const layout = document.querySelector(".contact-layout");
+            const bounds = root.getBoundingClientRect();
+            const links = Array.from(root.querySelectorAll("a"));
+            return {
+                viewport: document.documentElement.clientWidth,
+                scrollWidth: document.documentElement.scrollWidth,
+                pageWidth: bounds.width,
+                layoutColumns: getComputedStyle(layout).gridTemplateColumns.split(" ").length,
+                links: links.length,
+                unnamedLinks: links.filter(link => !(link.innerText || "").trim()).length,
+                qrImages: Array.from(root.querySelectorAll(".contact-qr-link img")).map(image => ({
+                    alt: image.alt, loading: image.loading, decoding: image.decoding,
+                })),
+            };
+        });
+        await check(metrics.scrollWidth <= metrics.viewport,
+            "contacts: horizontal page overflow at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.pageWidth > 0 && metrics.links >= 4 && metrics.unnamedLinks === 0,
+            "contacts: primary layout or contact links are incomplete: " + JSON.stringify(metrics));
+        await check(metrics.qrImages.length === 2
+            && metrics.qrImages.every(image => image.alt && image.loading === "lazy" && image.decoding === "async"),
+            "contacts: QR images need descriptive alternatives and deferred decoding: " + JSON.stringify(metrics));
+        await check(pageErrors.length === 0,
+            "contacts: browser errors at " + width + "px: " + pageErrors.join(" | "));
+        await page.screenshot({ path: outputDir + "/contact-" + width + ".png", fullPage: true });
+        await context.close();
+    }
+    return { label: "contact-responsive", status: "passed", widths: [320, 390, 768, 1440] };
+}
 
 async function testPartnerMapInteractions(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
@@ -1588,6 +1644,7 @@ try {
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testNewsModal({ width: 390, height: 844 }, "mobile"));
     results.push(await testGraduateModal({ width: 390, height: 844 }, "mobile"));
+    results.push(await testContactResponsive());
     if (failures.length) throw new Error(failures.join("\n"));
     console.log(JSON.stringify({ status: "passed", results }, null, 2));
 } catch (error) {

@@ -13,9 +13,19 @@ function setVisible(element, visible) {
             trigger.classList.add('active');
             trigger.setAttribute('aria-pressed', 'true');
         }
+        let visibleCount = 0;
         cards.forEach(card => {
-            setVisible(card, year === 'all' || card.dataset.year === year);
+            const visible = year === 'all' || card.dataset.year === year;
+            setVisible(card, visible);
+            if (visible) visibleCount += 1;
         });
+        const status = document.getElementById('graduateFilterStatus');
+        if (status) {
+            const total = cards.length;
+            status.textContent = year === 'all'
+                ? `Показаны ${visibleCount} из ${total} выпускников`
+                : `Выпускники ${year}: ${visibleCount} из ${total}`;
+        }
     }
     document.querySelectorAll('.filter-btn-1[data-filter-year]').forEach(button => {
         button.addEventListener('click', () => filterGraduates(button.dataset.filterYear, button));

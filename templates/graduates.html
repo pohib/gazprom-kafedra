@@ -44,6 +44,9 @@
             </div>
             {% endif %}
             {% if graduates %}
+            <p class="graduate-filter-status" id="graduateFilterStatus" role="status" aria-live="polite" aria-atomic="true">
+                Показаны {{ graduates|length }} из {{ graduates|length }} выпускников
+            </p>
             <div class="graduates-grid" id="graduatesGrid">
                 {% for graduate in graduates %}
                     <div class="graduate-card" data-year="{{ graduate.graduation_year }}">
@@ -105,7 +108,7 @@
             {% endif %}
         </div>
     </div>
-    <div id="graduateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <div id="graduateModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName" aria-describedby="modalDesc">
         <div class="modal-content-2 wider-modal">
             <button type="button" class="modal-close" aria-label="Закрыть карточку выпускника" data-graduate-action="close">&times;</button>
             
