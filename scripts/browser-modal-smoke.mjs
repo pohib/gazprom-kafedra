@@ -840,7 +840,7 @@ async function testMobileNavigation() {
     await page.locator(".mobile-menu-backdrop").click({ position: { x: 8, y: 8 } });
     await check(await menu.isHidden(), "mobile navigation: backdrop click did not close the menu");
     await toggle.click();
-    await menu.getByRole("link", { name: "Учебный план" }).click();
+    await menu.getByRole("link", { name: "Образование" }).click();
     await page.waitForURL("**/plan/");
     await check(await menu.isHidden(), "mobile navigation: selecting a link did not close the menu");
     await check(pageErrors.length === 0, "mobile navigation: browser errors: " + pageErrors.join(" | "));
