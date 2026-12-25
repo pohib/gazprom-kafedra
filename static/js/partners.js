@@ -1,4 +1,5 @@
 (() => {
+    const initializePartnerMap = () => {
     const mapElement = document.getElementById("partners-map");
     const dataElement = document.getElementById("partners-map-data");
     const status = document.getElementById("partners-map-status");
@@ -78,4 +79,12 @@
         status.classList.add("is-visible");
     });
     window.addEventListener("resize", () => map.invalidateSize(), { passive: true });
+    window.setTimeout(() => map.invalidateSize(), 120);
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializePartnerMap, { once: true });
+    } else {
+        initializePartnerMap();
+    }
 })();
