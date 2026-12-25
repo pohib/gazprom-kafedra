@@ -1190,41 +1190,7 @@ html body #modal {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-.glow-card {
-    position: relative;
-    background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.103);
-    box-shadow: 
-        0 30px 70px rgba(0,0,0,0.45),
-        0 0 30px rgba(0,94,184,0.25),
-        inset 0 1px 0 rgba(255,255,255,0.5);
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
-.glow-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    background: linear-gradient(135deg, rgba(0,94,184,0.4), rgba(0,160,255,0.45), rgba(212,160,23,0.4));
-    opacity: 0;
-    transition: opacity 0.4s ease-out;
-    z-index: -1;
-    filter: blur(8px);
-}
-
-.glow-card:hover::before {
-    opacity: 1;
-}
-
-.glow-card:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 
-        0 50px 100px rgba(0,0,0,0.6),
-        0 0 60px rgba(0,94,184,0.5),
-        inset 0 1px 0 rgba(255,255,255,0.6);
-}
 
 @keyframes floatSoft {
     0%,100% { transform: translateY(0); }
@@ -1240,20 +1206,7 @@ html body #modal {
     box-shadow: 0 25px 50px rgba(0,0,0,0.35);
 }
 
-.btn-glow::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle at 10% 0%, rgba(255,255,255,0.4), transparent 60%),
-                radial-gradient(circle at 90% 100%, rgba(0,160,255,0.35), transparent 60%);
-    mix-blend-mode: screen;
-    opacity: 0;
-    transition: opacity 0.4s ease-out;
-}
-.btn-glow:hover::before {
-    opacity: 1;
-}
+
 
 .tag-chip-base {
     background: linear-gradient(135deg, #f9fafb, #e5e7eb);
@@ -1286,9 +1239,7 @@ html body #modal {
     background-color: var(--gazprom-blue);
 }
 
-.bg-gazprom-gradient2 {
-    background: linear-gradient(135deg, var(--gazprom-blue), var(--gazprom-blue-dark));
-}
+
 
 .bg-date-soft {
     background: linear-gradient(135deg, #eff6ff, #e0f2ff);
