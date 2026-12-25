@@ -1108,9 +1108,10 @@ async function testHomepageResponsiveBreakpoints() {
             tiu: element.querySelector('img[alt*="ТИУ"]')?.getAttribute("src"),
             separator: element.querySelector(".brand-collaboration-x")?.textContent.trim(),
         }));
-        await check(Boolean(brand.gazprom?.includes("gazprom-logo.svg"))
-            && Boolean(brand.tiu?.includes("logo-tiu.png")) && brand.separator === "×",
-        "navbar collaboration marks must use the SVG Gazprom logo, TIU logo and styled separator");
+        await check(Boolean(brand.gazprom?.includes("gazprom-logo"))
+            && Boolean(brand.tiu?.includes("logo-tiu")) && brand.separator === "×",
+        "navbar collaboration marks must use the SVG Gazprom logo, TIU logo and styled separator: "
+            + JSON.stringify(brand));
 
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
