@@ -778,6 +778,14 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await popup.waitFor({ state: "visible", timeout: 5000 });
     await check((await popup.innerText()).trim().length > 0, suffix + " partners: marker popup is empty");
     const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
+    await check(await page.locator("#partners-map-zoom-in").isVisible()
+        && await page.locator("#partners-map-zoom-out").isVisible()
+        && await page.locator("#partners-map-reset").isVisible(),
+    suffix + " partners: styled zoom and reset controls are not visible");
+    await page.locator("#partners-map-zoom-in").click();
+    await page.waitForFunction(() => window.partnerMap.getZoom() > 3);
+    await page.locator("#partners-map-zoom-out").click();
+    await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 3) < 0.001);
     await page.locator("#partners-map-zoom").evaluate(input => {
         input.value = "600";
         input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -791,6 +799,10 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(attribution.includes("OpenStreetMap"),
         suffix + " partners: map attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
+    await page.locator("#partners-map-reset").click();
+    await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 3) < 0.001);
+    await check(await page.locator("#partners-map-zoom-value").textContent() === "100%",
+        suffix + " partners: reset control did not restore the default zoom label");
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
     const markerCount = await markers.count();
     await context.close();
@@ -1168,16 +1180,24 @@ async function testHomepageResponsiveBreakpoints() {
                     && getComputedStyle(nav).visibility !== "hidden",
                 separatorBackground: getComputedStyle(separator).backgroundColor,
                 separatorRadius: getComputedStyle(separator).borderRadius,
+                separatorBefore: getComputedStyle(separator, "::before").content,
+                separatorAfter: getComputedStyle(separator, "::after").content,
                 gazpromBackground: getComputedStyle(gazpromSurface).backgroundColor,
                 gazpromBorder: getComputedStyle(gazpromSurface).borderTopWidth,
+                tiuBackground: getComputedStyle(element.querySelector(".brand-logo-surface-tiu")).backgroundColor,
+                tiuBorder: getComputedStyle(element.querySelector(".brand-logo-surface-tiu")).borderTopWidth,
             };
         });
         const lockupSurfaceIsClean = collaborationGeometry.separatorBackground === "rgba(0, 0, 0, 0)"
             && collaborationGeometry.separatorRadius === "0px"
-            && collaborationGeometry.gazpromBackground === "rgba(0, 0, 0, 0)"
-            && collaborationGeometry.gazpromBorder === "0px";
+            && collaborationGeometry.separatorBefore === "none"
+            && collaborationGeometry.separatorAfter === "none"
+            && collaborationGeometry.gazpromBackground === "rgb(255, 255, 255)"
+            && collaborationGeometry.gazpromBorder === "1px"
+            && collaborationGeometry.tiuBackground === "rgb(255, 255, 255)"
+            && collaborationGeometry.tiuBorder === "1px";
         await check(lockupSurfaceIsClean,
-            "navbar collaboration lockup adds a duplicate backing to the SVG or X: "
+            "navbar collaboration lockup must have matching white logo tiles and a clean separator: "
                 + JSON.stringify(collaborationGeometry));
         if (width >= 769) {
             await check(collaborationGeometry.gap >= 4 && collaborationGeometry.menuVisible,
