@@ -1221,219 +1221,43 @@
     .news-page .news-page-title { font-size: clamp(1.45rem, 6vw, 2.45rem); }
 }
 
-/* Real geographic partner map with accessible, responsive markers and popups. */
-.partners-map-section {
-    width: min(calc(100% - 2rem), 1200px);
-    margin: clamp(1.8rem, 4vw, 3rem) auto 0;
-}
-.partners-map-toolbar {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1rem;
-}
-.partners-map-kicker {
-    margin: 0 0 .35rem;
-    color: #64839a;
-    font-size: .7rem;
-    font-weight: 850;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-}
-.partners-map-toolbar h2 {
-    margin: 0;
-    color: #173b59;
-    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-    font-weight: 850;
-}
-.partners-map-count {
-    flex: 0 0 auto;
-    padding: .5rem .8rem;
-    border: 1px solid #d8e7f1;
-    border-radius: 999px;
-    background: #fff;
-    color: #496b83;
-    font-size: .76rem;
-    font-weight: 750;
-}
-.partners-map-frame {
-    position: relative;
-    width: 100% !important;
-    height: clamp(390px, 54vw, 650px) !important;
-    overflow: hidden;
-    border: 1px solid #cbdde9 !important;
-    border-radius: 18px !important;
-    background: #eaf1f5 !important;
-    box-shadow: 0 18px 42px rgba(0, 55, 96, .14) !important;
-}
-.partners-map-canvas {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    background: #e7eef2;
-}
-.partners-map-frame .leaflet-container {
-    width: 100%;
-    height: 100%;
-    background: #e7eef2;
-    color: #24465f;
-    font-family: Montserrat, Arial, sans-serif;
-}
-.partners-map-frame .leaflet-control-zoom a {
-    color: #075b91;
-}
-.partners-map-frame .leaflet-control-attribution {
-    font-size: 10px;
-}
-.partner-map-marker-shell {
-    border: 0;
-    background: transparent;
-}
-.partner-map-marker {
-    display: grid;
-    width: 42px;
-    height: 42px;
-    place-items: center;
-    border: 3px solid #fff;
-    border-radius: 50%;
-    background: linear-gradient(145deg, #0788d0, #00518f);
-    color: #fff;
-    font-size: .9rem;
-    font-weight: 850;
-    box-shadow: 0 5px 16px rgba(0, 55, 105, .3), 0 0 0 5px rgba(0, 121, 194, .13);
-    transition: transform .18s ease, box-shadow .18s ease;
-}
-.leaflet-marker-icon:focus-visible .partner-map-marker {
-    outline: 3px solid #f2b84b;
-    outline-offset: 4px;
-    transform: scale(1.1);
-}
-.partner-map-tooltip {
-    padding: .32rem .55rem !important;
-    border: 1px solid #d5e4ee !important;
-    border-radius: 7px !important;
-    background: #fff !important;
-    color: #17456d !important;
-    font-family: Montserrat, Arial, sans-serif;
-    font-size: .7rem !important;
-    font-weight: 800;
-    box-shadow: 0 4px 12px rgba(0, 45, 85, .14) !important;
-}
-.partner-map-tooltip:before { display: none; }
-.partner-map-popup h3 {
-    margin: 0 0 .5rem;
-    color: #17456d;
-    font-size: 1rem;
-    font-weight: 850;
-}
-.partner-map-popup ul {
-    display: grid;
-    gap: .35rem;
-    margin: 0;
-    padding-left: 1.1rem;
-    color: #526d83;
-    font-size: .78rem;
-    line-height: 1.5;
-}
-.partner-map-popup li { overflow-wrap: anywhere; }
-.partners-map-status {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 500;
-    margin: 0;
-    padding: .4rem .65rem;
-    border: 1px solid #d6e5ef;
-    border-radius: 8px;
-    background: rgba(255,255,255,.94);
-    color: #42637a;
-    font-size: .68rem;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease;
-}
-.partners-map-status.is-visible { opacity: 1; }
-.partners-map-attribution {
-    margin: .55rem 0 0;
-    color: #71879a;
-    font-size: .72rem;
-    text-align: right;
-}
-@media (max-width: 680px) {
-    .partners-map-section { width: calc(100% - 1rem); }
-    .partners-map-toolbar { align-items: flex-start; flex-direction: column; gap: .55rem; }
-    .partners-map-frame { height: clamp(350px, 110vw, 500px) !important; border-radius: 13px !important; }
-    .partners-map-count { font-size: .7rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .partner-map-marker, .partners-map-status { transition: none !important; }
-}
+/* Native slippy map: CARTO Voyager raster tiles, no Leaflet/jQuery dependency. */
+.partners-map-section{width:min(calc(100% - 2rem),1200px);margin:clamp(1.8rem,4vw,3rem) auto 0}
+.partners-map-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.partners-map-kicker{margin:0 0 .35rem;color:#64839a;font-size:.7rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.partners-map-toolbar h2{margin:0;color:#173b59;font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:850}
+.partners-map-count{flex:0 0 auto;padding:.5rem .8rem;border:1px solid #d8e7f1;border-radius:999px;background:#fff;color:#496b83;font-size:.76rem;font-weight:750}
+.partners-map-frame{position:relative;width:100%!important;height:clamp(390px,54vw,650px)!important;overflow:hidden;border:1px solid #cbdde9!important;border-radius:18px!important;background:#eaf1f5!important;box-shadow:0 18px 42px rgba(0,55,96,.14)!important}
+.partners-map-canvas{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;background:#e7eef2;cursor:grab;touch-action:pan-y}
+.partners-map-canvas.is-dragging{cursor:grabbing}
+.partners-map-tiles,.partners-map-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.partners-map-tile{position:absolute;max-width:none;border:0;pointer-events:none;user-select:none}
+.partners-map-markers{z-index:3;overflow:visible}
+.partner-map-marker{position:absolute;display:grid;width:42px;height:42px;padding:0;place-items:center;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#0788d0,#00518f);color:#fff;font-size:.9rem;font-weight:850;box-shadow:0 5px 16px rgba(0,55,105,.3),0 0 0 5px rgba(0,121,194,.13);cursor:pointer;pointer-events:auto;transition:transform .18s ease,box-shadow .18s ease}
+.partner-map-marker:hover,.partner-map-marker:focus-visible{z-index:5;transform:translate(-50%,-50%) scale(1.12);box-shadow:0 8px 20px rgba(0,55,105,.34),0 0 0 7px rgba(0,121,194,.18);outline:3px solid #f2b84b;outline-offset:3px}
+.partner-map-popup{position:absolute;z-index:8;top:16px;left:16px;width:min(360px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;padding:1.1rem 1.2rem;border:1px solid #d5e4ee;border-radius:13px;background:rgba(255,255,255,.97);color:#526d83;box-shadow:0 15px 35px rgba(0,45,85,.2)}
+.partner-map-popup h3{margin:0 2rem .55rem 0;color:#17456d;font-size:1rem;font-weight:850}
+.partner-map-popup ul{display:grid;gap:.35rem;margin:0;padding-left:1.1rem;font-size:.78rem;line-height:1.5}
+.partner-map-popup li{overflow-wrap:anywhere}
+.partner-map-popup-close{position:absolute;top:.5rem;right:.55rem;width:30px;height:30px;border:0;border-radius:8px;background:#edf5fa;color:#075b91;font-size:1.25rem;cursor:pointer}
+.partners-map-controls{position:absolute;z-index:6;right:16px;bottom:16px;width:min(290px,calc(100% - 32px));padding:.75rem .9rem .65rem;border:1px solid rgba(255,255,255,.85);border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(0,45,85,.17);backdrop-filter:blur(8px)}
+.partners-map-controls label{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.45rem;color:#365a73;font-size:.72rem;font-weight:800}
+.partners-map-controls output{color:#006da9;font-variant-numeric:tabular-nums}
+.partners-map-controls input{display:block;width:100%;height:7px;margin:0;accent-color:#0079c2;cursor:pointer}
+.partners-map-status{position:absolute;z-index:7;top:12px;right:12px;margin:0;padding:.4rem .65rem;border:1px solid #d6e5ef;border-radius:8px;background:rgba(255,255,255,.94);color:#42637a;font-size:.68rem;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.partners-map-status.is-visible{opacity:1}
+.partners-map-attribution{position:absolute;z-index:5;left:10px;bottom:10px;margin:0;padding:.25rem .4rem;border-radius:5px;background:rgba(255,255,255,.86);color:#526d83;font-size:10px}
+.partners-map-attribution a{color:#315d7a;text-decoration:underline}
+@media(max-width:680px){.partners-map-section{width:calc(100% - 1rem)}.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}.partners-map-frame{height:clamp(350px,110vw,500px)!important;border-radius:13px!important}.partners-map-count{font-size:.7rem}.partners-map-controls{right:10px;bottom:10px;width:min(230px,calc(100% - 20px))}.partners-map-attribution{left:8px;bottom:8px}}
+@media(prefers-reduced-motion:reduce){.partner-map-marker,.partners-map-status{transition:none!important}}
 
-/* Consistent white backing keeps the Gazprom mark legible on every surface. */
-.brand-logo-surface,
-.site-footer-logo-surface {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    padding: .3rem .55rem;
-    border: 1px solid #e1eaf1;
-    border-radius: 10px;
-    background: #fff;
-    box-shadow: 0 3px 12px rgba(0, 45, 85, .09);
-}
-.brand-logo-surface img { display: block; max-width: 110px; max-height: 54px; object-fit: contain; }
-.site-footer-logo-surface { padding: .65rem .85rem; border-radius: 11px; }
-.site-footer-logo-surface .site-footer-logo { display: block; width: 116px; max-width: 100%; height: auto; object-fit: contain; }
-.contact-brandmark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid #e1eaf1;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 8px 20px rgba(0, 45, 85, .08);
-}
-.contact-brandmark img { display: block; width: min(100%, 190px); max-height: 88px; object-fit: contain; }
-.news-card-placeholder,
-.news-card-placeholder-blue {
-    display: grid;
-    place-items: center;
-    background: #fff !important;
-}
-.news-card-placeholder-logo { width: min(72%, 240px); max-height: 120px; padding: .75rem; object-fit: contain; }
-.homepage-gazprom-watermark {
-    z-index: 0;
-    width: clamp(88px, 12vw, 150px);
-    height: auto;
-    max-height: 150px;
-    padding: .8rem;
-    border: 1px solid #e1eaf1;
-    border-radius: 15px;
-    background: #fff;
-    box-shadow: 0 8px 22px rgba(0, 45, 85, .1);
-    object-fit: contain;
-    opacity: .3;
-    filter: none;
-}
-@media (max-width: 640px) {
-    .homepage-gazprom-watermark { width: 76px; padding: .45rem; opacity: .18; }
-    .partners-map-attribution { text-align: left; }
-}
-
-
-.partners-map-status {
-    top: 12px;
-    right: 12px;
-    bottom: auto;
-    left: auto;
-}
-
+/* Gazprom SVG embeds its own white field; do not wrap it in a second white tile. */
+.brand-logo-surface-gazprom,.site-footer-logo-surface-gazprom{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.brand-logo-surface-gazprom img{display:block;max-width:112px;max-height:58px;object-fit:contain}
+.site-footer-logo-surface-gazprom .site-footer-logo{display:block;width:132px;max-width:100%;height:auto;padding:0;object-fit:contain}
+.contact-brandmark:has(img[src*="gazprom-logo.svg"]){background:transparent;border:0;box-shadow:none;padding:0}
+.contact-brandmark img[src*="gazprom-logo.svg"]{max-width:150px}
+.homepage-gazprom-watermark{z-index:0;width:clamp(88px,12vw,150px);height:auto;max-height:150px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;opacity:.82;filter:none}
 /* Fit the news heading on one line without letting its sibling action squeeze it. */
 .news-page-title.event-title {
     display: block;
@@ -1460,3 +1284,7 @@
     opacity: .76;
     filter: none;
 }
+
+/* Keep the programme label visually separate from the degree title. */
+.homepage-hero-copy .homepage-hero-kicker{margin:0 0 1.15rem;vertical-align:top}
+.homepage-hero-copy .homepage-hero-title{margin-top:0}
