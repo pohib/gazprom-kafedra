@@ -795,7 +795,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: zoom slider did not update map scale");
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
-    const attribution = await page.locator("#partners-map .partners-map-attribution").innerText();
+    const attribution = await page.locator(".partners-map-frame .partners-map-attribution").innerText();
     await check(attribution.includes("OpenStreetMap"),
         suffix + " partners: map attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
