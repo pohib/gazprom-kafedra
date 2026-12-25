@@ -1259,7 +1259,7 @@
 }
 .partners-map-frame {
     position: relative;
-    width: 100%;
+    width: 100% !important;
     height: clamp(390px, 54vw, 650px) !important;
     overflow: hidden;
     border: 1px solid #cbdde9 !important;
