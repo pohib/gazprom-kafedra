@@ -972,10 +972,30 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: OpenStreetMap tiles were not requested");
     await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
-    await markers.nth(4).click();
+    const popupTrigger = markers.nth(4);
+    await popupTrigger.click();
     const popup = page.locator("#partners-map .partner-map-popup");
     await popup.waitFor({ state: "visible", timeout: 5000 });
     await check((await popup.innerText()).trim().length > 0, suffix + " partners: marker popup is empty");
+    await check(await popup.getAttribute("role") === "dialog"
+        && await popup.getAttribute("aria-modal") === "false"
+        && await popup.getAttribute("aria-labelledby") === "partner-map-popup-title",
+    suffix + " partners: popup dialog semantics are incomplete");
+    await check(await popupTrigger.getAttribute("aria-expanded") === "true",
+        suffix + " partners: active marker did not expose its expanded state");
+    await check(await page.locator(".partner-map-popup-close").evaluate(element => element === document.activeElement),
+        suffix + " partners: opening the popup did not move focus to its close control");
+    await page.keyboard.press("Escape");
+    await check(await popup.count() === 0, suffix + " partners: Escape did not close the marker popup");
+    await check(await popupTrigger.getAttribute("aria-expanded") === "false",
+        suffix + " partners: Escape did not reset the marker expanded state");
+    await check(await popupTrigger.evaluate(element => element === document.activeElement),
+        suffix + " partners: Escape did not restore focus to the marker");
+    await popupTrigger.click();
+    await page.locator(".partner-map-popup-close").click();
+    await check(await popup.count() === 0, suffix + " partners: close control did not dismiss the marker popup");
+    await check(await popupTrigger.evaluate(element => element === document.activeElement),
+        suffix + " partners: close control did not restore focus to the marker");
     const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
     await check(await page.locator("#partners-map-zoom-in").isVisible()
         && await page.locator("#partners-map-zoom-out").isVisible()
@@ -999,6 +1019,22 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: slider did not update its accessible value text");
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: zoom slider did not update map scale");
+    await markers.nth(4).click();
+    await page.locator("#partners-map-zoom-in").click();
+    await page.waitForFunction(() => window.partnerMap.getZoom() > 6);
+    await check(await popup.isVisible(),
+        suffix + " partners: zooming removed the active city popup");
+    const expandedMarkers = page.locator("#partners-map .partner-map-marker[aria-expanded='true']");
+    await check(await expandedMarkers.count() === 1,
+        suffix + " partners: active popup was not rebound to its marker after map redraw");
+    await page.keyboard.press("Escape");
+    await check(await popup.count() === 0,
+        suffix + " partners: Escape did not close the popup after map redraw");
+    await check(await expandedMarkers.count() === 0,
+        suffix + " partners: closing after map redraw did not reset the marker expanded state");
+    await check(await page.locator("#partners-map .partner-map-marker").nth(4)
+        .evaluate(element => element === document.activeElement),
+        suffix + " partners: focus was not restored to the redrawn marker");
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
     const attribution = await page.locator(".partners-map-frame .partners-map-attribution").innerText();
     await check(attribution.includes("OpenStreetMap"),

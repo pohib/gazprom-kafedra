@@ -46,6 +46,20 @@
             };
         };
 
+        let popupTrigger = null;
+        const closePopup = (restoreFocus = true) => {
+            mapElement.querySelector(".partner-map-popup")?.remove();
+            const trigger = popupTrigger;
+            popupTrigger = null;
+            const cityName = trigger?.dataset.city;
+            const focusTarget = trigger?.isConnected
+                ? trigger
+                : [...markersLayer.querySelectorAll(".partner-map-marker")]
+                    .find(marker => marker.dataset.city === cityName);
+            focusTarget?.setAttribute("aria-expanded", "false");
+            if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+        };
+
         const render = () => {
             const rect = mapElement.getBoundingClientRect();
             const width = Math.max(1, rect.width);
@@ -118,36 +132,60 @@
                 const marker = document.createElement("button");
                 marker.type = "button";
                 marker.className = "partner-map-marker";
+                marker.dataset.city = city.city;
                 marker.style.left = (width / 2 + dx * scale) + "px";
                 marker.style.top = (height / 2 + (point.y - centerPoint.y) * scale) + "px";
                 marker.textContent = String(city.companies.length);
                 marker.title = city.city;
                 marker.setAttribute("aria-label", city.city + ": " + city.companies.length + " организаций");
+                marker.dataset.city = city.city;
+                marker.setAttribute("aria-haspopup", "dialog");
+                marker.setAttribute("aria-expanded", "false");
                 marker.addEventListener("click", () => {
-                    mapElement.querySelector(".partner-map-popup")?.remove();
+                    closePopup(false);
+                    popupTrigger = marker;
+                    marker.setAttribute("aria-expanded", "true");
                     const popup = document.createElement("section");
                     popup.className = "partner-map-popup";
                     popup.setAttribute("role", "dialog");
-                    popup.setAttribute("aria-label", "Партнёры: " + city.city);
+                    popup.setAttribute("aria-modal", "false");
+                    popup.setAttribute("aria-labelledby", "partner-map-popup-title");
                     const close = document.createElement("button");
                     close.type = "button";
                     close.className = "partner-map-popup-close";
-                    close.setAttribute("aria-label", "Закрыть список");
+                    close.setAttribute("aria-label", "Закрыть список партнёров");
                     close.textContent = "×";
-                    close.addEventListener("click", () => popup.remove());
+                    close.addEventListener("click", () => closePopup());
                     const heading = document.createElement("h3");
+                    heading.id = "partner-map-popup-title";
                     heading.textContent = city.city;
                     const list = document.createElement("ul");
+                    list.setAttribute("aria-label", "Организации города " + city.city);
                     city.companies.forEach(company => {
                         const item = document.createElement("li");
                         item.textContent = company;
                         list.appendChild(item);
                     });
+                    popup.addEventListener("keydown", event => {
+                        if (event.key !== "Escape") return;
+                        event.preventDefault();
+                        closePopup();
+                    });
                     popup.append(close, heading, list);
                     mapElement.appendChild(popup);
+                    close.focus({ preventScroll: true });
                 });
                 markersLayer.appendChild(marker);
             });
+            if (popupTrigger) {
+                const activeCity = popupTrigger.dataset.city;
+                const currentTrigger = [...markersLayer.querySelectorAll(".partner-map-marker")]
+                    .find(marker => marker.dataset.city === activeCity);
+                if (currentTrigger) {
+                    popupTrigger = currentTrigger;
+                    popupTrigger.setAttribute("aria-expanded", "true");
+                }
+            }
         };
 
         const updateZoom = () => {
@@ -167,7 +205,7 @@
         resetView?.addEventListener("click", () => {
             center = { lat: 57, lng: 90 };
             zoomInput.value = "300";
-            mapElement.querySelector(".partner-map-popup")?.remove();
+            closePopup(false);
             updateZoom();
         });
         mapElement.addEventListener("wheel", event => {
