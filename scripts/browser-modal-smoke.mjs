@@ -311,7 +311,9 @@ async function testPinnedAssets() {
     }
 
     await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => typeof window.jQuery === "function", null, { timeout: 10000 });
+    await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
+    const partnerStylesheets = await page.evaluate(() => Array.from(document.styleSheets, sheet => sheet.href).filter(Boolean));
+    await check(partnerStylesheets.includes("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"), "Leaflet stylesheet was not applied on the partners page");
     for (const url of pinnedAssetUrls) {
         await check(statuses.get(url) === 200, "Pinned asset did not return HTTP 200: " + url);
     }
