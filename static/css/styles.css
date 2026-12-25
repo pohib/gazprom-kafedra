@@ -754,70 +754,12 @@ html body #modal {
     background-color: var(--accent-color);
     color: white;
 }
-.map-marker {
-    position: absolute;
-    cursor: pointer;
-    color: white;
-    text-align: center;
-    font-weight: bold;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    font-size: 1rem;
-    user-select: none;
-    box-shadow: 0 6px 22px 0 rgba(0,30,90,0.25); /* Мягкая тень */
-    background: linear-gradient(135deg, rgba(55,135,255,0.8), rgba(16,67,175,0.82));
-    border: 3px solid #fff;
-    transition: box-shadow 0.2s, background 0.2s;
-    opacity: 0.94;
-}
-.map-marker:hover, .map-marker:focus {
-    box-shadow: 0 10px 32px 0 rgba(36,72,186,0.32);
-    background: linear-gradient(135deg, rgba(90,160,250,0.93), rgba(30,80,205,0.92));
-    opacity: 1;
-}
 
 
-.map-marker::after {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    border-radius: 50%;
-    background: inherit;
-    animation: pulse 4s infinite;
-    z-index: -1;
-    opacity: 0.27;
-}
-
-@keyframes pulse {
-    0%   { transform: scale(1); opacity: 0.45; }
-    50%  { transform: scale(1.2); opacity: 0.25;}
-    100% { transform: scale(1.45); opacity: 0; }
-}
 
 
-.city-label {
-    color: #f4f8ff;
-    background: rgb(24 36 68 / 68%);
-    backdrop-filter: blur(12px);
-    border-radius: 12px;
-    position: absolute;
-    font-size: 0.65rem;
-    font-weight: 600;
-    text-align: center;
-    min-width: 4.2rem;
-    max-width: 11rem;
-    padding: 4px 8px;
-    transform: translateX(-50%);
-    white-space: nowrap;
-    top: 95%;
-    margin-top: var(--label-offset, 8px);
-    box-shadow: 0 4px 24px rgba(32, 56, 90, 0.4);
-    opacity: 0.98;
-    border: 1px solid rgba(120, 161, 255, 0.171);
-    transition: all 0.2s ease;
-}
+
+
 
 
 .card {
@@ -839,31 +781,10 @@ html body #modal {
     padding: 8%;
 }
 @media (max-width: 768px) {
-    .city-label {
-        font-size: 0.7rem;
-        min-width: 3.5rem;
-        max-width: 85vw;
-        padding: 4px 10px;
-        margin-top: 6px;
-        border-radius: 10px;
-    }
 
-    .map-marker {
-        width: 26px !important;
-        height: 26px !important;
-    }
 
-    .map-marker .absolute.inset-0 {
-        font-size: 0.75rem !important;
-    }
 
-    .map-marker:hover .popover {
-        transform: translateX(-50%) scale(1) translateY(0) !important;
-    }
 
-    .map-marker::after {
-        border-radius: 50%;
-    }
 
     zoom-control-container {
         padding: 8px 12px !important;
@@ -871,125 +792,23 @@ html body #modal {
         width: 88vw !important;
     }
 
-    .popover {
-        width: 92vw !important;
-        max-width: 320px;
-        padding: 12px;
-        font-size: 0.9rem;
-        left: 50% !important;
-        transform: translateX(-50%) scale(0.95) translateY(10px);
-        top: calc(100% + 8px) !important;
-        border-radius: 14px;
-        box-shadow: 0 16px 32px rgba(0,0,0,0.2);
-    }
 
-    #map-zoom::-webkit-slider-thumb {
-        width: 24px;
-        height: 24px;
-        margin-top: -6px;
-        border-width: 2px;
-    }
 
     #map-zoom::-webkit-slider-thumb:hover,
-    #map-zoom::-webkit-slider-thumb:active {
-        transform: scale(1.1) !important;
-    }
 
-    #map-zoom::-moz-range-thumb {
-        width: 24px !important;
-        height: 24px !important;
-    }
 
-    #zoom-value {
-        font-size: 0.9rem !important;
-        padding: 6px 12px !important;
-        top: -48px !important;
-    }
 
-    #map-zoom-wrapper.draggable {
-        touch-action: pan-x pan-y !important;
-    }
 }
 
 @media (max-width: 480px) {
-    .popover {
-        width: 95vw !important;
-        padding: 10px;
-        font-size: 0.85rem;
-    }
     
-    .zoom-control-container {
-        padding: 6px 10px !important;
-        max-width: 180px !important;
-        width: 85vw !important;
-    }
 
-    .city-label {
-        font-size: 0.5rem;
-        padding: 3px 8px;
-    }
 
-    #map-zoom::-webkit-slider-thumb {
-        width: 20px !important;
-        height: 20px !important;
-    }
 
-    #map-zoom::-webkit-slider-runnable-track {
-        height: 6px !important;
-    }
 }
 
-#zoom-value {
-    background: linear-gradient(135deg, rgb(119 180 255 / 61%) 0%, rgb(231 238 255 / 89%) 50%, rgb(209 255 251 / 69%) 100%) !important;
-    backdrop-filter: blur(20px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow: 0 12px 32px rgb(255 255 255 / 43%), 0 4px 12px rgb(0 0 0 / 46%), inset 0 1px 0 rgb(219 206 206 / 78%);
-    width: 54px !important;
-    height: 34px !important;
-    border-radius: 9999px;
-    padding: 0 !important;
-    min-width: unset !important;
 
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    
-    position: absolute !important;
-    left: 0;
-    top: -50px;
-    transform: translateX(-50%) scale(0);
-    pointer-events: none;
-    z-index: 60;
-    font-weight: 600;
-    font-size: 1rem;
-    color: #1e40af;
-    text-align: center;
-    letter-spacing: 0.3px;
-    opacity: 0;
-    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    overflow: visible;
-}
 
-#zoom-value::after {
-    content: '';
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 20px;
-    height: 10px;
-    background: inherit !important;
-    backdrop-filter: inherit;
-    border: inherit;
-    border-radius: inherit;
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15));
-    z-index: -1;
-}
-
-#zoom-value[style*="scale(1)"] {
-    opacity: 1 !important;
-}
 /*end of partners.html*/
 
 /*contacts.html*/
@@ -3271,9 +3090,6 @@ body.graduate-modal-open::-webkit-scrollbar {
     max-width: 100%;
 }
 /* Preserve the former inline popover offsets with selector specificity. */
-.map-container .popover.map-popover.popover-position-high { top: -170px; }
-.map-container .popover.map-popover.popover-position-sakhalinsk { left: -160px; top: -70px; }
-.map-container .popover.map-popover.popover-position-innopolis { top: -60px; left: 170px; }
 
 
 @media (prefers-reduced-motion: reduce) {
