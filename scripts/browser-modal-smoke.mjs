@@ -732,6 +732,18 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
     const markers = page.locator("#partners-map .leaflet-marker-icon");
     await check(await markers.count() === 8, suffix + " partners: expected eight geographic city markers");
+    const visibleMarkerCount = await markers.evaluateAll(elements => {
+        const mapBounds = document.querySelector("#partners-map").getBoundingClientRect();
+        return elements.filter(element => {
+            const bounds = element.getBoundingClientRect();
+            return bounds.width > 0 && bounds.height > 0
+                && bounds.right > mapBounds.left && bounds.left < mapBounds.right
+                && bounds.bottom > mapBounds.top && bounds.top < mapBounds.bottom;
+        }).length;
+    });
+    await check(visibleMarkerCount === 8,
+        suffix + " partners: all city markers must fit in the initial map viewport; visible "
+            + visibleMarkerCount + " of 8");
     await check(await page.locator("#partners-map .leaflet-tile").count() > 0,
         suffix + " partners: geographic map tiles were not rendered");
     const tileSources = await page.locator("#partners-map .leaflet-tile")
