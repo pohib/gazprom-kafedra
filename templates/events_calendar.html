@@ -26,9 +26,9 @@
             <div class="calendar-visual mx-auto mb-20">
                 <nav class="calendar-nav" aria-label="Навигация по годам">
                     {% if current_year > years.0 %}
-                    <button class="calendar-nav-btn" data-calendar-action="change-year" data-direction="-1">‹ {{ current_year|add:"-1" }}</button>
+                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"-1" }} году" data-calendar-action="change-year" data-direction="-1">‹ {{ current_year|add:"-1" }}</button>
                     {% else %}
-                    <button class="calendar-nav-btn opacity-0 cursor-default" disabled>‹</button>
+                    <span class="calendar-nav-spacer" aria-hidden="true"></span>
                     {% endif %}
 
                     <div class="calendar-nav-title">
@@ -36,9 +36,9 @@
                     </div>
 
                     {% if current_year < years|last %}
-                    <button class="calendar-nav-btn" data-calendar-action="change-year" data-direction="1">{{ current_year|add:"1" }} ›</button>
+                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"1" }} году" data-calendar-action="change-year" data-direction="1">{{ current_year|add:"1" }} ›</button>
                     {% else %}
-                    <button class="calendar-nav-btn opacity-0 cursor-default" disabled>›</button>
+                    <span class="calendar-nav-spacer" aria-hidden="true"></span>
                     {% endif %}
                 </nav>
 
@@ -53,11 +53,10 @@
                         data-calendar-action="select-month" data-month="{{ month_num }}">
                         {{ month_num|get_month_name }}
                         {% if month_num in months_with_events %}
-                        <span class="event-indicator" aria-hidden="true"></span>
                         {% endif %}
                     </button>
                     {% endfor %}
-                </div>
+                </nav>
 
                 <div class="calendar-grid mb-6" role="group" aria-label="Дни недели">
                     <div class="calendar-day-header">Пн</div>
@@ -208,7 +207,7 @@
                     
                     {% if events.has_next %}
                         <a href="?page={{ events.next_page_number }}{% if year %}&year={{ year }}{% endif %}{% if month %}&month={{ month }}{% endif %}{% if day %}&day={{ day }}{% endif %}" 
-                            class="px-8 py-4 bg-white/70 hover:bg-white text-gray-800 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
+                            class="calendar-pagination-link">
                             Следующая ›
                         </a>
                     {% endif %}
