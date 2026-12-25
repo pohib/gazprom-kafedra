@@ -223,7 +223,7 @@ try {
     await page.waitForLoadState("domcontentloaded");
     await check(await page.locator("#id_crop_y").getAttribute("type") === "range", "Per-slide vertical crop slider is missing.");
     await check(await page.locator("[data-homepage-slide-preview-image]").count() === 1, "Live carousel image preview is missing.");
-    await page.locator("#id_crop_y").fill("72");
+    await page.locator("#id_crop_y").evaluate(node => { node.value = "72"; node.dispatchEvent(new Event("input", { bubbles: true })); node.dispatchEvent(new Event("change", { bubbles: true })); });
     const cropPreview = await page.locator("[data-homepage-slide-preview-image]").evaluate(node => ({
         position: getComputedStyle(node).objectPosition,
         label: document.querySelector("[data-homepage-slide-crop-value]")?.textContent,
