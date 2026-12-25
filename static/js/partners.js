@@ -161,8 +161,8 @@
             zoomInput.value = String(clamp(Number(zoomInput.value) + delta, 250, 650));
             updateZoom();
         };
-        zoomIn?.addEventListener("click", () => changeZoom(25));
-        zoomOut?.addEventListener("click", () => changeZoom(-25));
+        zoomIn?.addEventListener("click", () => changeZoom(20));
+        zoomOut?.addEventListener("click", () => changeZoom(-20));
         resetView?.addEventListener("click", () => {
             center = { lat: 57, lng: 90 };
             zoomInput.value = "300";
