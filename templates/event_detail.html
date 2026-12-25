@@ -4,7 +4,7 @@
 {% block title %}{{ event.title }} | Календарь событий{% endblock %}
 
 {% block content %}
-<div class="event-detail-page min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-blue-100 py-10 relative overflow-hidden">
+<div class="event-detail-page min-h-screen py-10 relative overflow-hidden">
     <div class="event-detail-backdrop pointer-events-none absolute inset-0 opacity-30 blur-3xl">
     </div>
 
@@ -12,7 +12,7 @@
         <div class="container mx-auto px-4 max-w-5xl">
             <article class="event-detail-article animate-[fadeIn1_0.6s_ease-out]">
                 <a href="{% url 'news:events_calendar' %}"
-                    class="event-detail-back-link inline-flex items-center mb-10 px-7 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-black text-base md:text-lg rounded-2xl shadow-[0_20px_40px_rgba(0,94,184,0.4)] hover:shadow-[0_28px_60px_rgba(0,94,184,0.6)] transition-all duration-500 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
+                    class="event-detail-back-link inline-flex items-center mb-8 px-6 py-3 font-bold text-base md:text-lg transition-all">
                     <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                     </svg>
@@ -20,7 +20,7 @@
                 </a>
 
                 {% if event.image %}
-                <figure class="event-detail-image mb-6 rounded-3xl overflow-hidden shadow-2xl shadow-black/30 border border-white/50 glow-card group relative z-10">
+                <figure class="event-detail-image mb-6 rounded-3xl overflow-hidden group relative z-10">
                     <img src="{{ event.image.url }}" alt="{{ event.title }}"
                         class="w-full md:h-[420px] lg:h-[500px] object-cover group-hover:scale-105 transition-transform duration-700" loading="eager" fetchpriority="high" decoding="async">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"></div>
@@ -34,12 +34,12 @@
                     </h1>
                 </header>
 
-                <div class="event-detail-meta bg-white/70 backdrop-blur-xl rounded-3xl p-8 md:p-10 mb-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/60">
+                <div class="event-detail-meta rounded-3xl p-8 md:p-10 mb-10">
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
                         {% if event.event_date_start %}
-                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
-                            <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">
-                                📅
+                        <div class="flex items-center p-5 rounded-2xl meta-card event-meta-card">
+                            <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl">
+                                <i class="far fa-calendar-alt" aria-hidden="true"></i>
                             </div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">
@@ -49,14 +49,14 @@
                                         {{ event.event_date_start|date:"d.m.Y" }}
                                     {% endif %}
                                 </div>
-                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Дата проведения</div>
+                                <div class="event-meta-label text-sm font-medium uppercase tracking-wide">Дата проведения</div>
                             </div>
                         </div>
                         {% endif %}
 
                         {% if event.registration_deadline %}
                         <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
-                            <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">⏰</div>
+                            <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-hourglass-half" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.registration_deadline|date:"d.m.Y" }}</div>
                                 <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Заявки до</div>
@@ -66,7 +66,7 @@
 
                         {% if event.location %}
                         <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
-                            <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">📍</div>
+                            <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.location }}</div>
                                 <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Место проведения</div>
@@ -76,7 +76,7 @@
 
                         {% if event.venue %}
                         <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card lg:col-span-1 md:col-span-2">
-                            <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mr-5 text-2xl">🏛️</div>
+                            <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-building" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.venue }}</div>
                                 <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Площадка</div>
@@ -89,7 +89,7 @@
                 {% if event.tags %}
                 <div class="mb-10">
                     <h3 class="text-xl md:text-2xl font-bold text-slate-900 mb-4 flex items-center">
-                        🏷️ <span class="ml-2">Теги</span>
+                        <i class="fas fa-tags text-blue-600" aria-hidden="true"></i><span class="ml-3">Теги</span>
                     </h3>
                     <div class="flex flex-wrap gap-2">
                         {% for tag in event.get_tags_list %}
@@ -101,13 +101,13 @@
                 </div>
                 {% endif %}
 
-                <div class="event-detail-description bg-white/90 backdrop-blur-xl rounded-3xl p-8 md:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.18)] border border-white/70 mb-12 prose prose-lg max-w-none">
+                <div class="event-detail-description rounded-3xl p-8 md:p-10 mb-12 prose prose-lg max-w-none">
                     {{ event.description|linebreaks }}
                 </div>
                 <nav class="event-detail-pager flex justify-between items-stretch gap-4 mb-4" aria-label="Навигация по мероприятиям">
                     {% if prev_event %}
                         <a href="{% url 'news:event_detail' prev_event.pk %}"
-                        class="inline-flex items-center justify-center px-6 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-semibold text-sm md:text-base rounded-2xl shadow-[0_16px_36px_rgba(0,94,184,0.4)] hover:shadow-[0_24px_48px_rgba(0,94,184,0.6)] transition-all duration-400 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
+                        class="event-detail-nav-link inline-flex items-center justify-center px-6 py-3 font-semibold text-sm md:text-base transition-all">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                             </svg>
@@ -117,7 +117,7 @@
 
                     {% if next_event %}
                         <a href="{% url 'news:event_detail' next_event.pk %}"
-                        class="ml-auto inline-flex items-center justify-center px-6 py-3 bg-gazprom-gradient2 hover:bg-gazprom-gradient text-white font-semibold text-sm md:text-base rounded-2xl shadow-[0_16px_36px_rgba(0,94,184,0.4)] hover:shadow-[0_24px_48px_rgba(0,94,184,0.6)] transition-all duration-400 transform hover:-translate-y-1 relative overflow-hidden btn-glow backdrop-blur">
+                        class="event-detail-nav-link ml-auto inline-flex items-center justify-center px-6 py-3 font-semibold text-sm md:text-base transition-all">
                             Следующее мероприятие
                             <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
