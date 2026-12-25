@@ -161,7 +161,6 @@ def generate(mode: str, target: Path) -> None:
         defaults = {
             "DJANGO_DEBUG": "true",
             "DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1,web",
-            "DJANGO_CSRF_TRUSTED_ORIGINS": "http://localhost:8080,http://127.0.0.1:8080",
             "SECURE_SSL_REDIRECT": "false",
             "SESSION_COOKIE_SECURE": "false",
             "CSRF_COOKIE_SECURE": "false",
