@@ -1135,24 +1135,38 @@ async function testHomepageResponsiveBreakpoints() {
             + JSON.stringify(brand));
         const collaborationGeometry = await page.locator(".brand-collaboration").evaluate(element => {
             const brandRect = element.getBoundingClientRect();
-            const navRect = document.querySelector("#site-navigation").getBoundingClientRect();
             const separator = element.querySelector(".brand-collaboration-x");
             const gazpromSurface = element.querySelector(".brand-logo-surface-gazprom");
+            const burger = document.querySelector(".burger-menu")?.getBoundingClientRect();
+            const nav = document.querySelector("#site-navigation");
+            const navRect = nav.getBoundingClientRect();
             return {
                 gap: navRect.left - brandRect.right,
+                mobileGap: burger ? burger.left - brandRect.right : null,
+                menuVisible: getComputedStyle(nav).display !== "none"
+                    && getComputedStyle(nav).visibility !== "hidden",
                 separatorBackground: getComputedStyle(separator).backgroundColor,
                 separatorRadius: getComputedStyle(separator).borderRadius,
                 gazpromBackground: getComputedStyle(gazpromSurface).backgroundColor,
                 gazpromBorder: getComputedStyle(gazpromSurface).borderTopWidth,
             };
         });
-        await check(collaborationGeometry.gap >= 4
-            && collaborationGeometry.separatorBackground === "rgba(0, 0, 0, 0)"
+        const lockupSurfaceIsClean = collaborationGeometry.separatorBackground === "rgba(0, 0, 0, 0)"
             && collaborationGeometry.separatorRadius === "0px"
             && collaborationGeometry.gazpromBackground === "rgba(0, 0, 0, 0)"
-            && collaborationGeometry.gazpromBorder === "0px",
-        "navbar collaboration lockup overlaps or adds a duplicate backing to the SVG: "
-            + JSON.stringify(collaborationGeometry));
+            && collaborationGeometry.gazpromBorder === "0px";
+        await check(lockupSurfaceIsClean,
+            "navbar collaboration lockup adds a duplicate backing to the SVG or X: "
+                + JSON.stringify(collaborationGeometry));
+        if (width >= 769) {
+            await check(collaborationGeometry.gap >= 4 && collaborationGeometry.menuVisible,
+                "desktop navbar collaboration lockup overlaps the visible navigation: "
+                    + JSON.stringify(collaborationGeometry));
+        } else {
+            await check(collaborationGeometry.mobileGap >= 4 && !collaborationGeometry.menuVisible,
+                "mobile navbar collaboration lockup overlaps the burger or opens the hidden menu: "
+                    + JSON.stringify(collaborationGeometry));
+        }
         const heroKickerSpacing = await page.locator(".homepage-hero-kicker").evaluate(element => {
             const rect = element.getBoundingClientRect();
             const title = element.parentElement.querySelector(".homepage-hero-title").getBoundingClientRect();
