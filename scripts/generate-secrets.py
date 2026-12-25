@@ -86,6 +86,31 @@ def generate(mode: str, target: Path) -> None:
         if key not in parsed or not current or current == PLACEHOLDERS[key]:
             replacements[key] = generated[key]
 
+    if mode == "dev":
+        # The main checkout keeps the production-like default address plan.
+        # The separate dev worktree gets isolated bridge ranges and a distinct HTTP port.
+        dev_defaults = {
+            "FRONTEND_SUBNET": ("", "10.250.30.0/24"),
+            "BACKEND_SUBNET": ("", "10.250.31.0/24"),
+            "NGINX_FRONTEND_IP": ("", "10.250.30.10"),
+            "HTTP_PORT": ("8080", "8081"),
+            "DJANGO_CSRF_TRUSTED_ORIGINS": (
+                "http://localhost:8080,http://127.0.0.1:8080",
+                "http://localhost:8081,http://127.0.0.1:8081",
+            ),
+            "TRUSTED_PROXY_IPS": (
+                "127.0.0.1,::1,172.30.0.10",
+                "127.0.0.1,::1,10.250.30.10",
+            ),
+        }
+        for key, (template_default, dev_value) in dev_defaults.items():
+            current = parsed.get(key)
+            if current is None or current == template_default:
+                if key in occurrences:
+                    lines[occurrences[key][0]] = f"{key}={dev_value}"
+                else:
+                    lines.append(f"{key}={dev_value}")
+
     if mode == "production":
         for key, value in {
             "DJANGO_DEBUG": "false",

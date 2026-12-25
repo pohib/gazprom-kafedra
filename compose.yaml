@@ -265,7 +265,7 @@ services:
       - ALL
     networks:
       frontend:
-        ipv4_address: 172.30.0.10
+        ipv4_address: ${NGINX_FRONTEND_IP:-172.30.0.10}
       ingress:
         gw_priority: 1
 
@@ -280,13 +280,13 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: 172.30.0.0/24
+        - subnet: ${FRONTEND_SUBNET:-172.30.0.0/24}
   backend:
     driver: bridge
     internal: true
     ipam:
       config:
-        - subnet: 172.31.0.0/24
+        - subnet: ${BACKEND_SUBNET:-172.31.0.0/24}
   ingress:
     driver: bridge
     driver_opts:

@@ -34,6 +34,11 @@ class GenerateSecretsTests(unittest.TestCase):
             first = env_path.read_text(encoding="utf-8")
             values = self.values(env_path)
             self.assertEqual(values["DJANGO_DEBUG"], "true")
+            self.assertEqual(values["FRONTEND_SUBNET"], "10.250.30.0/24")
+            self.assertEqual(values["BACKEND_SUBNET"], "10.250.31.0/24")
+            self.assertEqual(values["NGINX_FRONTEND_IP"], "10.250.30.10")
+            self.assertEqual(values["HTTP_PORT"], "8081")
+            self.assertEqual(values["TRUSTED_PROXY_IPS"], "127.0.0.1,::1,10.250.30.10")
             self.assertGreaterEqual(len(values["DJANGO_SECRET_KEY"]), 50)
             self.assertRegex(values["POSTGRES_PASSWORD"], r"^[0-9a-f]{64}$")
             self.assertRegex(values["POSTGRES_APP_PASSWORD"], r"^[0-9a-f]{64}$")
@@ -44,6 +49,19 @@ class GenerateSecretsTests(unittest.TestCase):
             self.assertEqual(env_path.read_text(encoding="utf-8"), first)
             if os.name == "posix":
                 self.assertEqual(env_path.stat().st_mode & 0o777, 0o600)
+
+    def test_preserves_custom_dev_network_and_port_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env_path = Path(directory) / ".env.dev"
+            self.run_generator(env_path)
+            custom = env_path.read_text(encoding="utf-8").replace(
+                "FRONTEND_SUBNET=10.250.30.0/24", "FRONTEND_SUBNET=10.245.1.0/24"
+            ).replace("HTTP_PORT=8081", "HTTP_PORT=8099")
+            env_path.write_text(custom, encoding="utf-8")
+            self.run_generator(env_path)
+            values = self.values(env_path)
+            self.assertEqual(values["FRONTEND_SUBNET"], "10.245.1.0/24")
+            self.assertEqual(values["HTTP_PORT"], "8099")
 
     def test_preserves_existing_secrets(self):
         with tempfile.TemporaryDirectory() as directory:

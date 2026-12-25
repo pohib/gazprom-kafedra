@@ -12,6 +12,19 @@ class ComposeSecurityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
 
+    def test_network_address_pools_are_configurable_per_compose_environment(self):
+        networks = self.compose["networks"]
+        self.assertEqual(
+            networks["frontend"]["ipam"]["config"][0]["subnet"],
+            "${FRONTEND_SUBNET:-172.30.0.0/24}",
+        )
+        self.assertEqual(
+            networks["backend"]["ipam"]["config"][0]["subnet"],
+            "${BACKEND_SUBNET:-172.31.0.0/24}",
+        )
+        nginx_frontend = self.compose["services"]["nginx"]["networks"]["frontend"]
+        self.assertEqual(nginx_frontend["ipv4_address"], "${NGINX_FRONTEND_IP:-172.30.0.10}")
+
     def test_admin_login_is_rate_limited_by_the_real_client_ip(self):
         nginx = (ROOT / "nginx/default.conf").read_text(encoding="utf-8")
         self.assertIn(

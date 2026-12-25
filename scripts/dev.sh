@@ -17,7 +17,7 @@ Usage: ./scripts/dev.sh [command]
   makemigrations  Create migrations
   createsuperuser Create an admin user
   config          Validate Compose configuration
-Default: up. URL: http://127.0.0.1:8080
+Default: up. URL: http://127.0.0.1:8081
 EOF
 }
 COMMAND="${1:-up}"
@@ -27,11 +27,9 @@ if [[ "$COMMAND" == "-h" || "$COMMAND" == "--help" || "$COMMAND" == "help" ]]; t
 fi
 command -v docker >/dev/null 2>&1 || { echo "Docker not found." >&2; exit 1; }
 docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 required." >&2; exit 1; }
-if [[ ! -f "$ENV_FILE" ]]; then
-  python3 scripts/generate-secrets.py --mode dev --env-file "$ENV_FILE"
-fi
+python3 scripts/generate-secrets.py --mode dev --env-file "$ENV_FILE"
 export APP_ENV_FILE="$ENV_FILE"
-COMPOSE=(docker compose --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
+COMPOSE=(docker compose --project-name gazprom-kafedra-dev --env-file "$ENV_FILE" -f compose.yaml -f compose.dev.yaml)
 case "$COMMAND" in
   up)
     "${COMPOSE[@]}" --profile migration build web migrate collectstatic vk-sync
@@ -42,7 +40,7 @@ case "$COMMAND" in
     "${COMPOSE[@]}" --profile migration run --rm --no-deps collectstatic
     "${COMPOSE[@]}" up -d --wait --wait-timeout 180
     "${COMPOSE[@]}" ps
-    echo "Application: http://127.0.0.1:8080"
+    echo "Application: http://127.0.0.1:8081"
     ;;
   down) "${COMPOSE[@]}" down ;;
   restart) "${COMPOSE[@]}" restart web nginx ;;
