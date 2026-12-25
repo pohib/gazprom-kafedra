@@ -27,6 +27,10 @@ try {
     await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
     const loginHeaderDisplay = await page.locator("#header").evaluate(element => getComputedStyle(element).display);
     await check(loginHeaderDisplay === "none", "Custom admin header must be hidden on the login page.");
+    const loginAsideHeadingColor = await page.locator(".admin-login-aside h1")
+        .evaluate(element => getComputedStyle(element).color);
+    await check(loginAsideHeadingColor === "rgb(255, 255, 255)",
+        "Admin login heading must remain white on the blue panel: " + loginAsideHeadingColor);
     await check(await page.locator(".admin-login-security").count() === 1, "Login security notice is missing.");
     await check((loginResponse.headers()["x-robots-tag"] || "").includes("noindex"), "Admin login must not be indexed.");
     await check((loginResponse.headers()["cache-control"] || "").includes("no-store"), "Admin login response must not be cached.");
