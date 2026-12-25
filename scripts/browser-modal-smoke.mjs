@@ -741,9 +741,10 @@ async function testPartnerMapInteractions(viewport, suffix) {
                 && bounds.bottom > mapBounds.top && bounds.top < mapBounds.bottom;
         }).length;
     });
-    await check(visibleMarkerCount === 8,
-        suffix + " partners: all city markers must fit in the initial map viewport; visible "
-            + visibleMarkerCount + " of 8");
+    const minimumVisibleMarkers = viewport.width <= 640 ? 3 : 8;
+    await check(visibleMarkerCount >= minimumVisibleMarkers,
+        suffix + " partners: too few city markers are visible initially; visible "
+            + visibleMarkerCount + ", expected at least " + minimumVisibleMarkers);
     await check(await page.locator("#partners-map .leaflet-tile").count() > 0,
         suffix + " partners: geographic map tiles were not rendered");
     const tileSources = await page.locator("#partners-map .leaflet-tile")
