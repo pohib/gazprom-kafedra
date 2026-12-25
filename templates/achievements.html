@@ -170,13 +170,14 @@
                     </div>
                 </div>
 
-                <div class="mt-8 relative w-full achievements-slider">
-                    <div class="achievements-slide">
+                <div class="mt-8 relative w-full achievements-slider" role="region" aria-label="Фотографии достижений студентов" aria-roledescription="карусель" @keydown.left.prevent="prev()" @keydown.right.prevent="next()">
+                    <div class="achievements-slide" aria-live="polite" aria-atomic="true">
                         <template x-for="(image, index) in images" :key="index">
                             <img
                                 x-show="current === index"
                                 :src="image"
                                 :alt="'Фотография студенческого достижения ' + (index + 1)"
+                                :aria-hidden="current !== index"
                                 class="transition-opacity duration-500"
                             >
                         </template>
@@ -204,6 +205,8 @@
                                 @click="current = index"
                                 class="w-3 h-3 rounded-full"
                                 :class="current === index ? 'bg-blue-600' : 'bg-gray-300'"
+                                :aria-label="'Показать фото ' + (index + 1)"
+                                :aria-pressed="current === index ? 'true' : 'false'"
                             ></button>
                         </template>
                     </div>
