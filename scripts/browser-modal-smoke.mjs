@@ -489,7 +489,7 @@ async function testAdmissionAndEventDetail() {
         "Admission page: original document list is incomplete");
     await check(await page.locator(".admission-hero-title").isVisible(),
         "Admission page: editorial hero title is missing");
-    const backToTop = page.locator(".admission-page .scroll-to-top");
+    const backToTop = page.locator(".scroll-to-top");
     await check(await backToTop.evaluate(element => element.tagName === "BUTTON"
         && element.type === "button" && element.getAttribute("aria-label")
         && element.getAttribute("aria-hidden") === "true" && element.tabIndex === -1),
@@ -615,6 +615,7 @@ async function testPlanCourseModal() {
     await modal.waitFor({ state: "visible" });
     await check(await modal.getAttribute("aria-hidden") === "false", "Plan modal did not expose its open state");
     await page.waitForFunction(() => document.activeElement?.id === "course-modal-close");
+    await check(await modal.getAttribute("aria-describedby") === "course-modal-description", "Plan modal description is not connected to its dialog");
     await check(await closeButton.evaluate(element => document.activeElement === element), "Plan modal did not move focus to its close button");
     await page.keyboard.press("Tab");
     await check(await page.locator("#course-material-link").evaluate(element => document.activeElement === element), "Plan modal tab order did not advance to the material link");
@@ -640,6 +641,8 @@ async function testPlanCourseModal() {
     await professorCard.click();
     const professorDialog = page.getByRole("dialog", { name: /Вотчель Виталий Андреевич/ });
     await professorDialog.waitFor({ state: "visible" });
+    await check(await professorDialog.getAttribute("aria-hidden") === "false", "Professor dialog did not expose its open state");
+    await check(await professorDialog.getAttribute("aria-describedby") === "professor-modal-description", "Professor dialog description is not connected");
     const disciplineTabs = professorDialog.locator(".professor-discipline-tabs button");
     await check(await disciplineTabs.count() >= 2, "Professor dialog should expose all disciplines as switchable tabs");
     const initialDiscipline = await professorDialog.locator(".professor-modal-body h4").textContent();
@@ -723,6 +726,8 @@ async function testNewsModal(viewport, suffix) {
     await page.keyboard.press("Enter");
     await modal.waitFor({ state: "visible" });
     const closeButton = page.locator(".news-modal-close");
+    await check(await modal.getAttribute("aria-describedby") === "modal-body",
+        suffix + " news: dialog description is not connected");
     await check(await closeButton.evaluate(element => document.activeElement === element),
         suffix + " news: focus was not moved to the close button");
     await page.keyboard.press("Shift+Tab");
@@ -756,6 +761,8 @@ async function testNewsModal(viewport, suffix) {
     const fullImageClose = page.locator(".news-full-image-close");
     await check(await fullImageClose.evaluate(element => document.activeElement === element),
         suffix + " news image viewer: focus was not moved to its close button");
+    await check((await page.locator("#modal-image-full-img").getAttribute("alt"))?.includes("фотография 1"),
+        suffix + " news image viewer: active image has no contextual alternative text");
     await page.keyboard.press("Tab");
     await check(await page.locator(".news-full-image-prev")
         .evaluate(element => document.activeElement === element),

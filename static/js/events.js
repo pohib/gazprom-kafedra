@@ -52,7 +52,11 @@ function closeModal() {
     document.getElementById('modal').classList.add('hidden');
     document.documentElement.classList.remove('news-modal-open', 'news-image-viewer-open');
     document.body.classList.remove('no-scroll', 'news-modal-open', 'news-image-viewer-open');
-    if (modalReturnFocus && typeof modalReturnFocus.focus === 'function') modalReturnFocus.focus();
+    const returnFocus = modalReturnFocus;
+    modalReturnFocus = null;
+    if (returnFocus?.isConnected && typeof returnFocus.focus === 'function') {
+        returnFocus.focus({ preventScroll: true });
+    }
 }
 
 
@@ -121,7 +125,10 @@ function openFullImage(src, index = 0) {
     if (!images.length) return;
     currentFullImageIndex = index;
     imageReturnFocus = document.activeElement;
-    document.getElementById('modal-image-full-img').src = src;
+    const fullImage = document.getElementById('modal-image-full-img');
+    fullImage.src = src;
+    fullImage.alt = (postsData[currentPostIndex]?.title || 'Публикация')
+        + ' — фотография ' + (index + 1);
     document.getElementById('modal-image-full').classList.remove('hidden');
     document.documentElement.classList.add('news-image-viewer-open');
     document.body.classList.add('news-image-viewer-open');
@@ -132,12 +139,19 @@ function closeFullImage() {
     document.getElementById('modal-image-full').classList.add('hidden');
     document.documentElement.classList.remove('news-image-viewer-open');
     document.body.classList.remove('news-image-viewer-open');
-    if (imageReturnFocus && typeof imageReturnFocus.focus === 'function') imageReturnFocus.focus();
+    const returnFocus = imageReturnFocus;
+    imageReturnFocus = null;
+    if (returnFocus?.isConnected && typeof returnFocus.focus === 'function') {
+        returnFocus.focus({ preventScroll: true });
+    }
 }
 
 function changeImage(direction) {
     const images = postsData[currentPostIndex]?.images.filter(image => image && image.trim()) || [];
     if (!images.length) return;
     currentFullImageIndex = (currentFullImageIndex + direction + images.length) % images.length;
-    document.getElementById('modal-image-full-img').src = images[currentFullImageIndex];
+    const fullImage = document.getElementById('modal-image-full-img');
+    fullImage.src = images[currentFullImageIndex];
+    fullImage.alt = (postsData[currentPostIndex]?.title || 'Публикация')
+        + ' — фотография ' + (currentFullImageIndex + 1);
 }

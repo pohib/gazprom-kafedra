@@ -77,14 +77,14 @@
   </div>
 </div>
 
-<div id="modal" class="news-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div id="modal" class="news-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body">
   <section class="news-modal-panel">
     <button type="button" data-news-action="close-modal" aria-label="Закрыть новость" class="news-modal-close">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
       </svg>
     </button>
-    <div id="modal-images" class="news-modal-gallery" aria-label="Фотографии публикации"></div>
+    <div id="modal-images" class="news-modal-gallery" role="group" aria-label="Фотографии публикации"></div>
     <div class="news-modal-content">
       <h2 id="modal-title" class="news-modal-title"></h2>
       <div class="news-modal-meta">
