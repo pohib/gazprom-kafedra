@@ -716,15 +716,16 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(await markers.count() === 8, suffix + " partners: expected eight geographic city markers");
     await check(await page.locator("#partners-map .leaflet-tile").count() > 0,
         suffix + " partners: geographic map tiles were not rendered");
-    await page.waitForTimeout(150);
-    const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
-    await page.evaluate(() => window.partnerMap.setZoom(6));
-    await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
-        suffix + " partners: Leaflet zoom controls did not update the map");
+    await page.waitForTimeout(300);
     await markers.first().click();
     await page.locator("#partners-map .leaflet-popup").waitFor({ state: "visible", timeout: 5000 });
     const popupText = await page.locator("#partners-map .leaflet-popup-content").innerText();
     await check(popupText.trim().length > 0, suffix + " partners: marker popup is empty");
+    const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
+    await page.evaluate(() => window.partnerMap.setZoom(6));
+    await page.waitForFunction(() => window.partnerMap.getZoom() === 6);
+    await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
+        suffix + " partners: Leaflet zoom controls did not update the map");
     await check(await page.locator("#partners-map .leaflet-control-attribution").innerText()
         .then(value => value.includes("OpenStreetMap")),
         suffix + " partners: map attribution is missing");
