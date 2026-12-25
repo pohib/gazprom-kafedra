@@ -29,9 +29,10 @@
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex flex-nowrap justify-between items-center h-20">
                 <div class="flex items-center space-x-4 flex-shrink-0 min-w-0">
-                    <a href="{% url 'index' %}" class="flex items-center space-x-2">
-                        <span class="brand-logo-surface"><img alt="Логотип Газпром ВНИИГАЗ" class="h-14 w-auto max-w-[110px]" src="{% static 'img/gazprom-logo.svg' %}"></span>
-                        <img alt="Логотип ТИУ" class="h-14 w-auto max-w-[110px]" src="{% static 'img/logo-tiu.png' %}">
+                    <a href="{% url 'index' %}" class="brand-collaboration" aria-label="Газпром ВНИИГАЗ и Тюменский индустриальный университет">
+                        <span class="brand-logo-surface"><img alt="Логотип Газпром ВНИИГАЗ" class="brand-collaboration-logo" src="{% static 'img/gazprom-logo.svg' %}"></span>
+                        <span class="brand-collaboration-x" aria-hidden="true">×</span>
+                        <span class="brand-logo-surface brand-logo-surface-tiu"><img alt="Логотип ТИУ" class="brand-collaboration-logo" src="{% static 'img/logo-tiu.png' %}"></span>
                     </a>
                 </div>
                 <button type="button" class="burger-menu md:hidden ml-4 cursor-pointer" aria-label="Открыть меню" aria-controls="site-navigation" aria-expanded="false">
