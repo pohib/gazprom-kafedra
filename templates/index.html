@@ -51,14 +51,14 @@
             </div>
         </div>
     </section>
-    <section class="container mt-16 mx-auto">
+    <section class="container mt-16 mx-auto homepage-about-section" aria-labelledby="homepage-about-title">
         <div class="text-center mb-8">
-            <h2 class="home-section-heading">
+            <h2 class="home-section-heading" id="homepage-about-title">
                 О базовой кафедре
             </h2>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="feature-card p-6 wow animate__slideInUp">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 homepage-about-grid">
+            <div class="feature-card homepage-about-card p-6 wow animate__slideInUp">
                 <img alt="Feature Image" class="feature-image" src="{% static 'img/header/header-plan.png' %}">
                 <div class="feature-icon">
                     <i class="fas fa-bullseye"></i>
@@ -72,7 +72,7 @@
                     </p>
                 </div>
             </div>
-            <div class="feature-card p-6 wow animate__slideInUp">
+            <div class="feature-card homepage-about-card p-6 wow animate__slideInUp">
                 <img alt="Feature Image" class="feature-image" src="{% static 'img/header/header-1.png' %}">
                 <div class="feature-icon">
                     <i class="fas fa-user-graduate"></i>
@@ -89,44 +89,44 @@
         </div>
     </section>
     <hr class="w-48 h-1 mx-auto my-4 bg-gray-100 border-0 rounded md:my-10 dark:bg-gray-700">
-    <section class="container mt-16 mx-auto relative">
+    <section class="container mt-16 mx-auto relative homepage-tasks-section" aria-labelledby="homepage-tasks-title">
         <img alt="Logo" class="blur-img absolute top-0 translate-y-2/4 right-0 h-full opacity-50"
             src="{% static 'img/header/3d-gazprom-logo.png' %}">
-        <div class="task-container bg-white shadow-md p-6 rounded-lg wow animate__fadeIn">
-            <div class="task-title flex items-center mb-6">
+        <div class="task-container homepage-task-panel bg-white shadow-md p-6 rounded-lg wow animate__fadeIn">
+            <div class="task-title homepage-task-heading flex items-center mb-6">
                 <div class="feature-icon text-3xl mr-4">
                     <i class="fas fa-tasks"></i>
                 </div>
-                <h3 class="home-section-title">Задачи</h3>
+                <div class="homepage-task-heading-copy"><span>Основные направления</span><h3 class="home-section-title" id="homepage-tasks-title">Задачи</h3></div>
             </div>
-            <div class="task-list mt-4 space-y-6">
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+            <div class="task-list homepage-task-list mt-4 space-y-6">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-user-tie icon text-2xl text-blue-500 mr-4"></i>
                     <p>Назначение руководителя НИР из числа ведущих исследователей компании (главные специалисты,
                         ведущие научные сотрудники, руководители, начальники отдела)</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-handshake icon text-2xl text-blue-500 mr-4"></i>
                     <p>Содействие в выполнении научно-исследовательских работ</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-cloud icon text-2xl text-blue-500 mr-4"></i>
                     <p>Применение облачных технологий в образовании и организации учебного процесса</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-laptop-code icon text-2xl text-blue-500 mr-4"></i>
                     <p>Внедрение в рабочий процесс необходимого программного обеспечения для исследований</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-chalkboard-teacher icon text-2xl text-blue-500 mr-4"></i>
                     <p>Проведение лекций по основным направлениям Центров ВНИИГАЗ, участвующих в подготовке
                         обучающихся</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-industry icon text-2xl text-blue-500 mr-4"></i>
                     <p>Внедрение производственных практик в процесс обучения</p>
                 </div>
-                <div class="task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
+                <div class="task-item homepage-task-item p-6 rounded-lg shadow-md bg-gray-100 flex items-center">
                     <i class="fas fa-briefcase icon text-2xl text-blue-500 mr-4"></i>
                     <p>Трудоустройство в компанию уже с первого семестра магистратуры, в случае успешного прохождения
                         вступительных испытаний и при соответствии кадровым требованиям компании</p>
@@ -134,28 +134,35 @@
             </div>
         </div>
     </section>
-    <hr class="w-48 h-1 mx-auto my-4 bg-gray-100 border-0 rounded md:my-10 dark:bg-gray-700">
-    <section class="hero-wrapper">
-        <div class="hero">
-            <div class="shadow-xl hero-title wow animate__slideInDown">О формате обучения по Учебному плану 2025</div>
-            <div class="shadow-xl hero-subtitle wow animate__slideInDown">Концептуальный инжиниринг — базовый элемент обучения
-            </div>
+    <section class="homepage-format-band" aria-labelledby="homepage-format-title">
+        <div class="homepage-format-band-copy">
+            <span class="homepage-format-band-kicker">Учебная модель</span>
+            <h2 id="homepage-format-title">О формате обучения по Учебному плану 2025</h2>
+            <p>Концептуальный инжиниринг — базовый элемент обучения</p>
+        </div>
+        <div class="homepage-format-band-mark" aria-hidden="true">
+            <span>Базовая кафедра</span>
+            <strong>ВНИИГАЗ</strong>
+            <small>ТИУ</small>
         </div>
     </section>
-    <section class="mobile-gallery homepage-schemas">
-        <div class="homepage-section-intro"><span class="homepage-section-kicker">Формат обучения</span><h2 class="home-section-heading">Как устроена программа</h2><p>Схемы учебного процесса и концептуального инжиниринга.</p></div>
+    <section class="mobile-gallery homepage-schemas" aria-labelledby="homepage-schemas-title">
+        <div class="homepage-section-intro"><span class="homepage-section-kicker">Формат обучения</span><h2 class="home-section-heading" id="homepage-schemas-title">Как устроена программа</h2><p>Схемы учебного процесса и концептуального инжиниринга.</p></div>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="wow fadeInDown">
                 <img alt="Schema 1" role="button" tabindex="0" aria-label="Открыть схему 1" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
-                    src="{% static 'img/schemas/schema_1.png' %}">
+                    src="{% static 'img/schemas/schema_1.png' %}" loading="lazy" decoding="async">
+                <span class="homepage-schema-caption">Схема 1</span>
             </div>
             <div class="wow animate__fadeInDown">
                 <img alt="Schema 2" role="button" tabindex="0" aria-label="Открыть схему 2" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
-                    src="{% static 'img/schemas/schema_2.png' %}">
+                    src="{% static 'img/schemas/schema_2.png' %}" loading="lazy" decoding="async">
+                <span class="homepage-schema-caption">Схема 2</span>
             </div>
             <div class="wow animate__fadeInDown">
                 <img alt="Schema 3" role="button" tabindex="0" aria-label="Открыть схему 3" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
-                    src="{% static 'img/schemas/schema_3.png' %}">
+                    src="{% static 'img/schemas/schema_3.png' %}" loading="lazy" decoding="async">
+                <span class="homepage-schema-caption">Схема 3</span>
             </div>
         </div>
     </section>
@@ -168,26 +175,26 @@
                 aria-label="Закрыть предпросмотр">&times;</button>
         </div>
     </div>
-    <section class="container mx-auto mt-16 p-4" id="places-block">
-        <div class="bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
-            <h2 class="home-section-title">Количество мест БК ООО Газпром ВНИИГАЗ</h2>
-            <div class="flex flex-col lg:flex-row justify-center gap-8">
-                <div class="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-96 w-full">
-                    <div class="flex flex-col items-center">
-                        <div class="shadow-xl w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-r from-blue-200 to-blue-400 text-4-circles sm:text-3xl lg:text-4xl font-bold text-gray-700 flex items-center justify-center rounded-full mb-3">
+    <section class="container mx-auto mt-16 p-4 homepage-places-section" id="places-block" aria-labelledby="homepage-places-title">
+        <div class="homepage-places-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
+            <h2 class="home-section-title" id="homepage-places-title">Количество мест БК ООО Газпром ВНИИГАЗ</h2>
+            <div class="flex flex-col lg:flex-row justify-center gap-8 homepage-seat-layout">
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-96 w-full homepage-seat-grid">
+                    <div class="flex flex-col items-center homepage-seat-item">
+                        <div class="homepage-seat-value shadow-xl w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-r from-blue-200 to-blue-400 text-4-circles sm:text-3xl lg:text-4xl font-bold text-gray-700 flex items-center justify-center rounded-full mb-3">
                             14
                         </div>
                         <p class="text-base sm:text-lg font-medium text-gray-700 text-center">Бюджетных мест</p>
                     </div>
-                    <div class="flex flex-col items-center">
-                        <div class="shadow-xl w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-r from-blue-200 to-blue-400 text-4-circles sm:text-3xl lg:text-4xl font-bold text-gray-700 flex items-center justify-center rounded-full mb-3">
+                    <div class="flex flex-col items-center homepage-seat-item">
+                        <div class="homepage-seat-value shadow-xl w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-r from-blue-200 to-blue-400 text-4-circles sm:text-3xl lg:text-4xl font-bold text-gray-700 flex items-center justify-center rounded-full mb-3">
                             6
                         </div>
                         <p class="text-base sm:text-lg font-medium text-gray-700 text-center">Договорных мест<span class="text-blue-500">*</span></p>
                     </div>
                 </div>
             </div>
-            <div class="text-left text-sm text-blue-500 mt-6 sm:mt-4">
+            <div class="text-left text-sm text-blue-500 mt-6 sm:mt-4 homepage-tuition-note">
                 <div class="text-sm text-gray-600 text-center sm:text-right">
                     <p>Стоимость обучения – 298,9 тыс. руб.</p>
                     <p>при наличии более 61 балла – 276,4 тыс. руб.</p>
@@ -195,27 +202,27 @@
             </div>
         </div>
     </section>
-    <section class="container mx-auto mt-16 p-4" id="location-block">
-        <div class="bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
-            <h2 class="home-section-title">Где будет проходить обучение</h2>
-            <div class="flex flex-col md:flex-row items-center justify-around mb-8">
-                <div class="flex flex-col items-center mb-4 md:mb-0">
-                    <div class="text-xl font-semibold text-blue-600 mb-2 bg-gradient-to-r from-blue-200 to-transparent bg-opacity-50 p-2 rounded-md">
+    <section class="container mx-auto mt-16 p-4 homepage-location-section" id="location-block" aria-labelledby="homepage-location-title">
+        <div class="homepage-location-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
+            <h2 class="home-section-title" id="homepage-location-title">Где будет проходить обучение</h2>
+            <div class="flex flex-col md:flex-row items-center justify-around mb-8 homepage-location-grid">
+                <div class="flex flex-col items-center mb-4 md:mb-0 homepage-location-card">
+                    <div class="homepage-location-label text-xl font-semibold text-blue-600 mb-2 bg-gradient-to-r from-blue-200 to-transparent bg-opacity-50 p-2 rounded-md">
                         ВНИИГАЗ
                     </div>
                     <p class="text-lg font-medium text-gray-700">г. Тюмень, ул. Перекопская, 19</p>
-                    <img alt="Фото ВНИИГАЗ" class="w-full h-64 object-cover rounded-lg shadow-lg mt-4" src="{% static 'img/atrium.jpg' %}">
+                    <img alt="Фото ВНИИГАЗ" class="homepage-location-image w-full h-64 object-cover rounded-lg shadow-lg mt-4" loading="lazy" decoding="async" src="{% static 'img/atrium.jpg' %}">
                 </div>
-                <div class="flex flex-col items-center">
-                    <div class="text-xl font-semibold text-blue-600 mb-2 bg-gradient-to-r from-blue-200 to-transparent bg-opacity-50 p-2 rounded-md">
+                <div class="flex flex-col items-center homepage-location-card">
+                    <div class="homepage-location-label text-xl font-semibold text-blue-600 mb-2 bg-gradient-to-r from-blue-200 to-transparent bg-opacity-50 p-2 rounded-md">
                         ТИУ, корпус 7
                     </div>
                     <p class="text-lg font-medium text-gray-700">г. Тюмень, ул. Мельникайте, 70</p>
-                    <img alt="Фото ТИУ корпус 7" class="w-full h-64 object-cover rounded-lg shadow-lg mt-4" src="{% static 'img/main.png' %}">
+                    <img alt="Фото ТИУ корпус 7" class="homepage-location-image w-full h-64 object-cover rounded-lg shadow-lg mt-4" loading="lazy" decoding="async" src="{% static 'img/main.png' %}">
                 </div>
             </div>
             <div class="mt-8">
-                <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A8f688cdeca421c4a13199b7dd54c0304e041bd952b1210ea4a40fd22fc68923d&amp;source=constructor" width="100%" height="400" frameborder="0"></iframe>
+                <iframe title="Карта расположения учебных площадок" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://yandex.ru/map-widget/v1/?um=constructor%3A8f688cdeca421c4a13199b7dd54c0304e041bd952b1210ea4a40fd22fc68923d&amp;source=constructor" width="100%" height="400" frameborder="0"></iframe>
             </div>
         </div>
     </section>

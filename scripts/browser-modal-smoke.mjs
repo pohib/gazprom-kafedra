@@ -1003,7 +1003,7 @@ async function testHomepageResponsiveBreakpoints() {
         page.on("pageerror", error => pageErrors.push(error.message));
         await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
         await page.waitForFunction(() =>
-            Boolean(document.querySelector(".hero-wrapper"))
+            Boolean(document.querySelector(".homepage-format-band"))
             && Boolean(document.querySelector("#places-block"))
             && Boolean(document.querySelector("#location-block")),
         );
@@ -1011,12 +1011,12 @@ async function testHomepageResponsiveBreakpoints() {
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
             const selectors = [
-                ".hero-wrapper",
+                ".homepage-format-band",
                 "#targetSection",
-                ".task-container",
-                ".mobile-gallery",
-                "#places-block",
-                "#location-block",
+                ".homepage-task-panel",
+                ".homepage-schemas",
+                ".homepage-seat-grid",
+                ".homepage-location-grid",
             ];
             const sections = selectors.map(selector => {
                 const element = document.querySelector(selector);
@@ -1056,6 +1056,9 @@ async function testHomepageResponsiveBreakpoints() {
             };
         });
 
+        await check(await page.locator(".homepage-schema-caption").count() === 3, "homepage schemas: all three diagrams must have captions");
+        await check(await page.locator(".homepage-location-card").count() === 2, "homepage locations: both learning venues must be rendered");
+        await check(await page.locator("#location-block iframe[title]").count() === 1, "homepage locations: map iframe needs an accessible title");
         await check(!metrics.pageOverflow,
             "homepage responsive layout: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
         await check(metrics.sections.every(section => section.width > 0
