@@ -762,7 +762,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
         input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 6) < 0.001);
-    await page.waitForFunction(() => document.querySelector("#partners-map-zoom-value").textContent === "88%");
+    await page.waitForFunction(() => document.querySelector("#partners-map-zoom-value").textContent === "800%");
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: zoom slider did not update map scale");
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
