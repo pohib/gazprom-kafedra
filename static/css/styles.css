@@ -298,10 +298,7 @@ body.modal-open {
 .modal.modal-open {
     display: flex;
 }
-.blur-img {
-    filter: blur(25px);
 
-}
 
 /*end of index.html*/
 
