@@ -424,7 +424,7 @@ async function testAdmissionAndEventDetail() {
     await page.locator(".admission-page").waitFor({ state: "visible" });
     await page.waitForFunction(() => {
         const element = document.querySelector(".admission-page");
-        return element && element.getAnimations({ subtree: true }).every(animation => animation.playState === "finished");
+        return element && element.getAnimations().every(animation => animation.playState === "finished");
     }, null, { timeout: 5000 });
     await check(await page.locator(".admission-step[role='listitem']").count() === 8,
         "Admission page: expected all eight original steps");

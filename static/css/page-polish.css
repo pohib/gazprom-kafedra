@@ -1409,6 +1409,8 @@
 .calendar-page .calendar-nav-btn:hover{transform:translateY(-2px);background:#00558D;box-shadow:0 9px 18px rgba(0,75,135,.2)}
 .calendar-page .calendar-nav-btn:focus-visible,.calendar-page .month-btn:focus-visible,.calendar-page .calendar-day:focus-visible,.calendar-page .filter-btn:focus-visible{outline:3px solid rgba(0,121,194,.35);outline-offset:3px}
 .calendar-page .calendar-nav-title{font-size:clamp(1.35rem,3vw,1.85rem);font-weight:850}
+.calendar-page .calendar-nav-spacer{display:block;width:118px;flex:0 0 118px}
+.calendar-page .calendar-event-meta-row> :last-child{min-width:0;overflow-wrap:anywhere}
 .calendar-page .calendar-month-switch{grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
 .calendar-page .month-btn{position:relative;min-height:42px;padding:.65rem .5rem;border:1px solid #D6E5EF;border-radius:10px;background:#fff;color:#31536F;font-size:.88rem;font-weight:750;box-shadow:0 3px 8px rgba(0,63,125,.04);transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .calendar-page .month-btn:hover{transform:translateY(-2px);border-color:#91BEDA;background:#F4F9FC}
@@ -1460,6 +1462,7 @@
  .calendar-page .calendar-page-heading{margin-bottom:1.5rem!important}
  .calendar-page .calendar-month-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
  .calendar-page .calendar-nav-btn{padding:.5rem .65rem;font-size:.76rem}
+ .calendar-page .calendar-nav-spacer{width:82px;flex-basis:82px}
  .calendar-page .calendar-day{border-radius:9px;font-size:.82rem}
  .calendar-page .calendar-event-list{grid-template-columns:1fr;gap:1rem}
  .calendar-page .calendar-event-card{padding:1rem!important}
