@@ -428,6 +428,15 @@ async function testAdmissionAndEventDetail() {
         "Admission page: places and tuition figures are missing");
     await check(await page.locator("#documents li").count() === 5,
         "Admission page: original document list is incomplete");
+    await check(await page.locator(".admission-hero-title").isVisible(),
+        "Admission page: editorial hero title is missing");
+    const admissionVisual = await page.locator(".admission-hero-title").evaluate(element => ({
+        background: getComputedStyle(element).backgroundImage,
+        radius: getComputedStyle(element).borderRadius,
+        transform: getComputedStyle(element).transform,
+    }));
+    await check(admissionVisual.background !== "none" && admissionVisual.radius !== "0px",
+        "Admission page: hero title lost its branded surface: " + JSON.stringify(admissionVisual));
     const admissionWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -459,6 +468,19 @@ async function testAdmissionAndEventDetail() {
         "Event detail: title is empty");
     await check(await page.locator(".event-detail-description").isVisible(),
         "Event detail: description is missing");
+    await check(await page.locator(".event-detail-meta .meta-card").count() > 0,
+        "Event detail: event metadata cards are missing");
+    const eventMetaVisual = await page.locator(".event-detail-meta .meta-card").first().evaluate(element => ({
+        backgroundImage: getComputedStyle(element).backgroundImage,
+        color: getComputedStyle(element).color,
+        icon: Boolean(element.querySelector(".event-meta-icon i")),
+    }));
+    await check(eventMetaVisual.backgroundImage === "none"
+        && eventMetaVisual.color !== "rgb(255, 255, 255)" && eventMetaVisual.icon,
+        "Event detail: metadata should use readable light surfaces and proper icons: "
+            + JSON.stringify(eventMetaVisual));
+    await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "left",
+        "Event detail: editorial title should be left aligned");
     const eventWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
