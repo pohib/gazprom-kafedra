@@ -1232,19 +1232,10 @@ html body #modal {
     transform: translateX(260%);
 }
 
-.bg-gazprom-solid {
-    background-color: var(--gazprom-blue);
-}
 
 
 
-.bg-date-soft {
-    background: linear-gradient(135deg, #eff6ff, #e0f2ff);
-}
 
-.bg-deadline-soft {
-    background: linear-gradient(135deg, #fff7ed, #fee2e2);
-}
 
 .bg-tag {
     background: linear-gradient(135deg, rgba(74,144,226,0.16), rgba(0,121,194,0.18));
