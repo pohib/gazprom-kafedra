@@ -727,19 +727,19 @@ async function testHomepageResponsiveBreakpoints() {
         page.on("pageerror", error => pageErrors.push(error.message));
         await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
         await page.waitForFunction(() =>
-            Boolean(document.querySelector(".hero-wrapper"))
-            && Boolean(document.querySelector("#places-block"))
+            Boolean(document.querySelector(".homepage-hero"))
+            && Boolean(document.querySelector("#targetSection"))
             && Boolean(document.querySelector("#location-block")),
         );
 
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
             const selectors = [
+                ".homepage-hero",
                 ".hero-wrapper",
                 "#targetSection",
                 ".task-container",
                 ".mobile-gallery",
-                "#places-block",
                 "#location-block",
             ];
             const sections = selectors.map(selector => {
