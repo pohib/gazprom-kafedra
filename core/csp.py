@@ -23,7 +23,7 @@ CSP_REPORT_ONLY_POLICY = (
     "style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://maps.yastatic.net; "
     "style-src-attr 'none'; "
     "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; "
-    "img-src 'self' data: blob: https://core-renderer-tiles.maps.yandex.ru https://mc.yandex.com https://*.tile.openstreetmap.org https://*.tile.openstreetmap.fr; "
+    "img-src 'self' data: blob: https://core-renderer-tiles.maps.yandex.ru https://mc.yandex.com https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; "
     "connect-src 'self' https://maps.yastatic.net https://static-mon.yandex.net "
     "https://core-renderer-tiles.maps.yandex.ru https://mc.yandex.com; "
     "frame-src 'self' https://yandex.ru https://*.yandex.ru; "
