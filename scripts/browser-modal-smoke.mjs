@@ -759,6 +759,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
     );
     await check(loadedTileCount > 0,
         suffix + " partners: no HOT map tile finished loading successfully");
+    await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
     await markers.first().evaluate(node => {
         node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
