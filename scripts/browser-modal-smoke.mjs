@@ -730,6 +730,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
     const response = await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
     await check(Boolean(response) && response.status() === 200, suffix + " partners: page did not load");
     await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
     const markers = page.locator("#partners-map .leaflet-marker-icon");
     await check(await markers.count() === 8, suffix + " partners: expected eight geographic city markers");
     const visibleMarkerCount = await markers.evaluateAll(elements => {
@@ -770,6 +771,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
     const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
     await page.evaluate(() => window.partnerMap.setZoom(6));
     await page.waitForFunction(() => window.partnerMap.getZoom() === 6);
+    await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: Leaflet zoom controls did not update the map");
     await page.waitForFunction(() => Array.from(
