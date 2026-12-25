@@ -44,7 +44,7 @@ const pinnedAssetUrls = [
     "https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css",
     "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",\n    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
 ];
 
 
