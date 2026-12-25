@@ -732,6 +732,24 @@ async function testHomepageResponsiveBreakpoints() {
             && Boolean(document.querySelector("#location-block")),
         );
 
+        const hero = await page.locator(".homepage-hero").evaluate(element => ({
+            text: element.innerText,
+            image: element.querySelector(".homepage-hero-visual img"),
+        }));
+        await check(hero.text.includes("Программа магистратуры по направлению 21.04.01 Нефтегазовое дело")
+            && hero.text.includes("Инжиниринг геологоразведки и разработки газовых месторождений")
+            && hero.text.includes("На базе ФГБОУ ВО «Тюменский индустриальный университет»")
+            && hero.text.includes("2 года") && hero.text.includes("очная"),
+        "homepage hero: programme details do not match the approved copy");
+        const heroImageFit = await hero.image.evaluate(image => ({
+            objectFit: getComputedStyle(image).objectFit,
+            naturalWidth: image.naturalWidth,
+            renderedHeight: image.getBoundingClientRect().height,
+        }));
+        await check(heroImageFit.objectFit === "contain" && heroImageFit.naturalWidth > 0
+            && heroImageFit.renderedHeight > 0,
+        "homepage hero: full image must load and fit without cropping: " + JSON.stringify(heroImageFit));
+
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
             const selectors = [
