@@ -579,8 +579,10 @@ async function testNewsModal(viewport, suffix) {
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " news page error: " + error.message));
     await page.goto(baseURL + "/events/", { waitUntil: "networkidle" });
-    const newsHeading = page.locator(".news-page-title.event-title");
-    if (await newsHeading.count()) {
+    const newsHeading = page.locator(".news-page-title");
+    await check(await newsHeading.count() === 1, suffix + " news: page title is missing");
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
         const headingMetrics = await newsHeading.evaluate(element => {
             const style = getComputedStyle(element);
             const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
@@ -595,8 +597,9 @@ async function testNewsModal(viewport, suffix) {
         await check(headingMetrics.whiteSpace === "nowrap"
             && headingMetrics.contentHeight <= headingMetrics.lineHeight * 1.35
             && headingMetrics.scrollWidth <= headingMetrics.clientWidth + 1,
-        suffix + " news: heading wrapped or overflowed: " + JSON.stringify(headingMetrics));
+        suffix + " news: heading wrapped or overflowed at " + width + "px: " + JSON.stringify(headingMetrics));
     }
+    await page.setViewportSize({ width: 1440, height: 1000 });
     const trigger = page.locator(".news-card").first();
     const modal = page.getByRole("dialog", { name: /.+/ });
     await trigger.focus();
