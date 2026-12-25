@@ -1221,7 +1221,7 @@
     .news-page .news-page-title { font-size: clamp(1.45rem, 6vw, 2.45rem); }
 }
 
-/* Native slippy map: CARTO Voyager raster tiles, no Leaflet/jQuery dependency. */
+/* Native slippy map: OpenStreetMap raster tiles, no Leaflet/jQuery dependency. */
 .partners-map-section{width:min(calc(100% - 2rem),1200px);margin:clamp(1.8rem,4vw,3rem) auto 0}
 .partners-map-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
 .partners-map-kicker{margin:0 0 .35rem;color:#64839a;font-size:.7rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
