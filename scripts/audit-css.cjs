@@ -35,6 +35,7 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
 
     const reviewedSelectors = new Set([
         ".arrow-down",
+        ".from-blue-custom",
         ".text-4-circles",
         /* Responsive utility combinations are present in the corresponding Django templates.
            PurgeCSS does not resolve the escaped Tailwind breakpoint colon in these selectors. */
