@@ -771,6 +771,10 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await page.waitForFunction(() => window.partnerMap.getZoom() === 6);
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: Leaflet zoom controls did not update the map");
+    await page.waitForFunction(() => Array.from(
+        document.querySelectorAll("#partners-map .leaflet-tile"),
+    ).some(tile => tile.complete && tile.naturalWidth > 0
+        && (tile.currentSrc || tile.src).includes("/6/")), null, { timeout: 15000 });
     const mapAttribution = await page.locator("#partners-map .leaflet-control-attribution").innerText();
     await check(mapAttribution.includes("OpenStreetMap")
         && mapAttribution.includes("Humanitarian OpenStreetMap Team"),
