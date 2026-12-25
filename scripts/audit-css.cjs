@@ -35,6 +35,7 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
 
     const reviewedSelectors = new Set([
         ".arrow-down",
+        ".text-4-circles",
         ".from-blue-custom",
         /* Legacy compatibility hooks retained for previously rendered content. */
         ".snap > div:nth-child(2) > img",
