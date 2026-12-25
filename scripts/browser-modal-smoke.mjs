@@ -100,6 +100,20 @@ async function testRuntimeOriginInventory() {
         }));
         await check(visualFoundation.stylesheet, item.name + ": shared visual foundation stylesheet was not loaded");
         await check(visualFoundation.fontFamily.includes("Montserrat"), item.name + ": shared typography is not applied");
+        if (item.name === "home") {
+            const heroImage = page.locator(".homepage-hero-visual img");
+            await check((await heroImage.getAttribute("alt"))?.trim().length > 8, "home: hero image has no useful alternative text");
+            await check(await page.locator(".homepage-about-card img[alt]").count() === 2, "home: feature imagery is missing alternative text");
+            await check(await page.locator(".homepage-schemas img[alt]").count() === 3, "home: schema images are missing alternative text");
+        }
+        if (item.name === "achievements") {
+            const galleryImages = page.locator(".achievements-page .achievements-year-panel img");
+            const count = await galleryImages.count();
+            for (let imageIndex = 0; imageIndex < count; imageIndex++) {
+                const alt = await galleryImages.nth(imageIndex).getAttribute("alt");
+                await check(Boolean(alt?.trim()), "achievements: gallery image " + imageIndex + " has empty alternative text");
+            }
+        }
         const responsiveWidths = [];
         for (const width of [320, 390, 768, 1024, 1440]) {
             await page.setViewportSize({ width, height: 900 });

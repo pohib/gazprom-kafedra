@@ -74,6 +74,8 @@ function setVisible(element, visible) {
         if (img && placeholder) {
             if (isValid(photo)) {
                 img.src = photo;
+                img.alt = "Фотография выпускника: " + name;
+                img.decoding = "async";
                 setVisible(img, true);
                 setVisible(placeholder, false);
             } else {
