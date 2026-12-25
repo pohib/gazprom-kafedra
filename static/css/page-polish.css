@@ -1255,8 +1255,6 @@
 .brand-logo-surface-gazprom,.site-footer-logo-surface-gazprom{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .brand-logo-surface-gazprom img{display:block;max-width:112px;max-height:58px;object-fit:contain}
 .site-footer-logo-surface-gazprom .site-footer-logo{display:block;width:132px;max-width:100%;height:auto;padding:0;object-fit:contain}
-.contact-brandmark:has(img[src*="gazprom-logo.svg"]){background:transparent;border:0;box-shadow:none;padding:0}
-.contact-brandmark img[src*="gazprom-logo.svg"]{max-width:150px}
 .homepage-gazprom-watermark{z-index:0;width:clamp(88px,12vw,150px);height:auto;max-height:150px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;opacity:.82;filter:none}
 /* Fit the news heading on one line without letting its sibling action squeeze it. */
 .news-page-title.event-title {
@@ -1288,3 +1286,27 @@
 /* Keep the programme label visually separate from the degree title. */
 .homepage-hero-copy .homepage-hero-kicker{margin:0 0 1.15rem;vertical-align:top}
 .homepage-hero-copy .homepage-hero-title{margin-top:0}
+
+/* The SVG carries its own white rectangular field: no second card behind it. */
+.contact-brandmark-gazprom {
+    display:flex;
+    flex:0 0 132px;
+    min-height:0;
+    align-self:center;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+}
+.contact-brandmark-gazprom img {
+    display:block;
+    width:100%;
+    max-width:132px;
+    max-height:96px;
+    object-fit:contain;
+}
+.news-card-placeholder,
+.news-card-placeholder-blue {
+    background:linear-gradient(145deg,#edf5fa,#f7fbfe)!important;
+}
