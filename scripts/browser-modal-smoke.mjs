@@ -749,7 +749,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
     ).some(tile => tile.complete && tile.naturalWidth > 0), null, { timeout: 20000 });
     const tileSources = await tiles.evaluateAll(images => images.map(image => image.currentSrc || image.src));
     await check(tileSources.some(source => source.includes("tile.openstreetmap.org/")),
-        suffix + " partners: CARTO Voyager tiles were not requested");
+        suffix + " partners: OpenStreetMap tiles were not requested");
     await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
     await markers.nth(4).click();
