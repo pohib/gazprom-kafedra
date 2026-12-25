@@ -150,7 +150,7 @@
 
         const updateZoom = () => {
             zoom = clamp(Number(zoomInput.value) / 100, MIN_ZOOM, MAX_ZOOM);
-            zoomValue.value = Math.round((zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 100) + "%";
+            zoomValue.value = Math.round(Math.pow(2, zoom - 3) * 100) + "%";
             zoomValue.textContent = zoomValue.value;
             render();
         };
