@@ -27,7 +27,7 @@
                                  role="group"
                                  :aria-label="'Слайд ' + (index + 1) + ' из ' + items.length"
                                  :aria-hidden="active !== index">
-                            <img :src="item.src" :alt="item.title" :loading="index === 0 ? 'eager' : 'lazy'">
+                            <img :src="item.src" :alt="item.title" :style="'object-position: center ' + (item.crop_y ?? 50) + '%'" :loading="index === 0 ? 'eager' : 'lazy'">
                             <div class="homepage-carousel-shade"></div>
                             <div class="homepage-carousel-caption">
                                 <small x-text="String(index + 1).padStart(2, '0')"></small>

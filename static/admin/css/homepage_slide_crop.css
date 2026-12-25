@@ -1,0 +1,5 @@
+.homepage-slide-preview{display:grid;width:min(100%,620px);gap:9px;margin:10px 0 4px;padding:12px;border:1px solid #dce6ed;border-radius:10px;background:#f6f9fb}
+.homepage-slide-preview img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center var(--slide-crop-y,50%);border-radius:7px;background:#e8eef2}
+.homepage-slide-preview img[hidden]{display:none}
+.homepage-slide-preview output{justify-self:end;color:#365a73;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+#id_crop_y.homepage-slide-crop-range{width:min(100%,620px);max-width:620px;accent-color:#0079c2;cursor:ew-resize}
