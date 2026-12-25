@@ -136,6 +136,24 @@ async function testRuntimeOriginInventory() {
             }));
             await check(geometry.document <= width + 1,
                 item.name + ": document overflows at " + width + "px: " + JSON.stringify(geometry));
+            if (item.name === "achievements") {
+                const heading = await page.locator(".achievements-page-header .achievements-page-title").evaluate(element => {
+                    const style = getComputedStyle(element);
+                    const rect = element.getBoundingClientRect();
+                    return {
+                        width: rect.width,
+                        height: rect.height,
+                        background: style.backgroundImage,
+                        color: style.color,
+                        text: element.textContent.trim(),
+                    };
+                });
+                await check(heading.width > 0 && heading.height > 0
+                    && heading.background !== "none" && heading.color === "rgb(255, 255, 255)"
+                    && heading.text === "Достижения",
+                item.name + ": editorial title banner is not styled or visible at " + width + "px: "
+                    + JSON.stringify(heading));
+            }
             responsiveWidths.push({ width, document: geometry.document, body: geometry.body });
         }
         console.log("RESPONSIVE_PAGE_SMOKE=" + JSON.stringify({ page: item.name, widths: responsiveWidths }));
