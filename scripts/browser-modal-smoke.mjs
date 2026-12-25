@@ -655,41 +655,28 @@ async function testPartnerMapInteractions(viewport, suffix) {
     page.on("pageerror", error => pageErrors.push(error.message));
     const response = await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
     await check(Boolean(response) && response.status() === 200, suffix + " partners: page did not load");
-    await page.waitForFunction(() => typeof window.jQuery === "function", null, { timeout: 10000 });
-    const markers = page.locator("#map-zoom-wrapper .map-marker");
-    await check(await markers.count() === 8, suffix + " partners: expected eight map markers");
-    const slider = page.locator("#map-zoom");
-    await slider.evaluate(element => {
-        element.value = "400";
-        element.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    await page.waitForTimeout(100);
-    const zoomState = await page.locator("#map-zoom-wrapper").evaluate(element => ({
-        transform: element.style.transform,
-        scale: getComputedStyle(element).getPropertyValue("--marker-scale").trim(),
-    }));
-    await check(zoomState.transform.includes("scale(4)"), suffix + " partners: zoom slider did not scale the map");
-    await check(Boolean(zoomState.scale), suffix + " partners: marker scale was not updated");
-    const firstMarker = markers.first();
-    await firstMarker.hover();
-    const popover = firstMarker.locator(".map-popover");
-    await page.waitForFunction(element => {
-        const style = getComputedStyle(element);
-        return style.visibility === "visible" && Number(style.opacity) > 0.9;
-    }, await popover.elementHandle(), { timeout: 5000 });
-    const beforeDrag = await page.locator("#map-zoom-wrapper").evaluate(element => element.style.transform);
-    const bounds = await page.locator(".map-container").boundingBox();
-    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(bounds.x + bounds.width / 2 + 35, bounds.y + bounds.height / 2 + 20, { steps: 4 });
-    await page.mouse.up();
-    const afterDrag = await page.locator("#map-zoom-wrapper").evaluate(element => element.style.transform);
-    await check(beforeDrag !== afterDrag, suffix + " partners: map drag did not update its transform");
+    await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
+    const markers = page.locator("#partners-map .leaflet-marker-icon");
+    await check(await markers.count() === 8, suffix + " partners: expected eight geographic city markers");
+    await check(await page.locator("#partners-map .leaflet-tile").count() > 0,
+        suffix + " partners: geographic map tiles were not rendered");
+    await page.waitForTimeout(150);
+    const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
+    await page.evaluate(() => window.partnerMap.setZoom(6));
+    await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
+        suffix + " partners: Leaflet zoom controls did not update the map");
+    await markers.first().click();
+    await page.locator("#partners-map .leaflet-popup").waitFor({ state: "visible", timeout: 5000 });
+    const popupText = await page.locator("#partners-map .leaflet-popup-content").innerText();
+    await check(popupText.trim().length > 0, suffix + " partners: marker popup is empty");
+    await check(await page.locator("#partners-map .leaflet-control-attribution").innerText()
+        .then(value => value.includes("OpenStreetMap")),
+        suffix + " partners: map attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
     const markerCount = await markers.count();
     await context.close();
-    return { label: "partners-map-" + suffix, status: "passed", markers: markerCount, zoom: zoomState.transform };
+    return { label: "partners-map-" + suffix, status: "passed", markers: markerCount, initialZoom, zoom: 6 };
 }
 
 async function testAdminBrandingAndStyles() {
