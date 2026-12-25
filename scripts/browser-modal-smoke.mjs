@@ -656,7 +656,10 @@ async function testPlanCourseModal() {
     await check(await professorDialog.getAttribute("aria-hidden") === "false", "Professor dialog did not expose its open state");
     await check(await professorDialog.getAttribute("aria-describedby") === "professor-modal-description", "Professor dialog description is not connected");
     await check(await professorCard.getAttribute("aria-expanded") === "true", "Open professor card must expose aria-expanded=true");
-    await page.waitForFunction(() => document.activeElement?.classList.contains("professor-modal-close"));
+    await page.waitForFunction(() => {
+        const close = document.querySelector(".professor-modal-close");
+        return close && close.getClientRects().length > 0 && document.activeElement === close;
+    });
     const disciplineTabs = professorDialog.locator(".professor-discipline-tabs button");
     await check(await disciplineTabs.count() >= 2, "Professor dialog should expose all disciplines as switchable tabs");
     const initialDiscipline = await professorDialog.locator(".professor-modal-body h4").textContent();
