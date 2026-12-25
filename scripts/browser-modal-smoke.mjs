@@ -605,17 +605,23 @@ async function testPlanCourseModal() {
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
     const trigger = page.locator(".course-item").first();
-    const modal = page.getByRole("dialog", { name: /Философские проблемы в науке и технике/ });
+    const modal = page.locator("#modal");
     const closeButton = page.getByRole("button", { name: "Закрыть окно курса" });
-    await check(await page.locator("#modal").isHidden(), "Plan course dialog must be hidden on initial page load");
+    await check(await modal.isHidden(), "Plan course dialog must be hidden on initial page load");
     await check(await page.locator(".professor-modal-backdrop").isHidden(), "Professor dialog must be hidden on initial page load");
     await check(await trigger.getAttribute("tabindex") === "0", "Plan modal trigger is not keyboard focusable");
+    await check(await trigger.getAttribute("aria-controls") === "modal", "Plan modal trigger is not associated with its dialog");
+    await check(await trigger.getAttribute("aria-expanded") === "false", "Closed course trigger must expose aria-expanded=false");
     await trigger.focus();
     await page.keyboard.press("Enter");
     await modal.waitFor({ state: "visible" });
+    await check(await modal.getAttribute("role") === "dialog", "Plan course surface is missing dialog semantics");
+    await check(await modal.getAttribute("aria-modal") === "true", "Plan course dialog is not modal");
+    await check(await modal.getAttribute("aria-labelledby") === "course-modal-title", "Plan course dialog has no accessible title");
     await check(await modal.getAttribute("aria-hidden") === "false", "Plan modal did not expose its open state");
-    await page.waitForFunction(() => document.activeElement?.id === "course-modal-close");
+    await check(await trigger.getAttribute("aria-expanded") === "true", "Open course trigger must expose aria-expanded=true");
     await check(await modal.getAttribute("aria-describedby") === "course-modal-description", "Plan modal description is not connected to its dialog");
+    await page.waitForFunction(() => document.activeElement?.id === "course-modal-close");
     await check(await closeButton.evaluate(element => document.activeElement === element), "Plan modal did not move focus to its close button");
     await page.keyboard.press("Tab");
     await check(await page.locator("#course-material-link").evaluate(element => document.activeElement === element), "Plan modal tab order did not advance to the material link");
@@ -631,22 +637,26 @@ async function testPlanCourseModal() {
     await page.screenshot({ path: outputDir + "/plan-course-modal.png", fullPage: false });
     await page.keyboard.press("Escape");
     await modal.waitFor({ state: "hidden" });
-    await check(await modal.getAttribute("aria-hidden") === "true",
-        suffix + " news modal: closed dialog remained exposed to assistive technology");
-    await check(await trigger.getAttribute("aria-expanded") === "false",
-        suffix + " news modal: closing did not reset the news card expanded state");
+    await check(await modal.getAttribute("aria-hidden") === "true", "Plan course dialog remained exposed after closing");
+    await check(await trigger.getAttribute("aria-expanded") === "false", "Closing the course dialog did not reset aria-expanded");
     await check(await trigger.evaluate(element => document.activeElement === element), "Plan modal did not restore focus to the course trigger after Escape");
     await check(!(await page.locator("body").evaluate(element => element.classList.contains("modal-open"))), "Plan modal left body scrolling locked after close");
     await trigger.click();
     await closeButton.click();
     await modal.waitFor({ state: "hidden" });
     await check(await trigger.evaluate(element => document.activeElement === element), "Plan modal close button did not restore focus");
+
     const professorCard = page.locator(".professor-card").first();
+    const professorDialog = page.locator("#professor-modal-dialog");
+    await check(await professorCard.getAttribute("aria-controls") === "professor-modal-dialog", "Professor card is not associated with its dialog");
+    await check(await professorCard.getAttribute("aria-expanded") === "false", "Closed professor card must expose aria-expanded=false");
     await professorCard.click();
-    const professorDialog = page.getByRole("dialog", { name: /Вотчель Виталий Андреевич/ });
     await professorDialog.waitFor({ state: "visible" });
+    await check(await professorDialog.getAttribute("role") === "dialog", "Professor surface is missing dialog semantics");
     await check(await professorDialog.getAttribute("aria-hidden") === "false", "Professor dialog did not expose its open state");
     await check(await professorDialog.getAttribute("aria-describedby") === "professor-modal-description", "Professor dialog description is not connected");
+    await check(await professorCard.getAttribute("aria-expanded") === "true", "Open professor card must expose aria-expanded=true");
+    await page.waitForFunction(() => document.activeElement?.classList.contains("professor-modal-close"));
     const disciplineTabs = professorDialog.locator(".professor-discipline-tabs button");
     await check(await disciplineTabs.count() >= 2, "Professor dialog should expose all disciplines as switchable tabs");
     const initialDiscipline = await professorDialog.locator(".professor-modal-body h4").textContent();
@@ -654,16 +664,13 @@ async function testPlanCourseModal() {
     const switchedDiscipline = await professorDialog.locator(".professor-modal-body h4").textContent();
     await check(initialDiscipline !== switchedDiscipline, "Professor discipline tab did not update the selected discipline");
     await check(await disciplineTabs.nth(1).getAttribute("aria-pressed") === "true", "Selected discipline tab did not expose aria-pressed");
-    await professorDialog.getByRole("button", { name: "Закрыть окно преподавателя" }).click();
+    await page.keyboard.press("Escape");
     await professorDialog.waitFor({ state: "hidden" });
-    await page.waitForFunction(() => {
-        const trigger = document.querySelector(".professor-card");
-        return trigger instanceof HTMLElement && document.activeElement === trigger;
-    }, null, { timeout: 2000 });
+    await check(await professorCard.getAttribute("aria-expanded") === "false", "Closing professor dialog did not reset aria-expanded");
     await check(await professorCard.evaluate(element => document.activeElement === element), "Professor dialog did not restore focus to its card");
     await check(pageErrors.length === 0, "Plan modal browser errors: " + pageErrors.join(" | "));
     await context.close();
-    return { label: "plan-course-modal", status: "passed" };
+    return { label: "plan-course-and-professor-modal-accessibility", status: "passed" };
 }
 
 async function testPlanSkillsRendering() {
