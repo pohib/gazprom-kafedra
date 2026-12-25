@@ -752,7 +752,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: CARTO Voyager tiles were not requested");
     await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
-    await markers.first().click();
+    await markers.nth(4).click();
     const popup = page.locator("#partners-map .partner-map-popup");
     await popup.waitFor({ state: "visible", timeout: 5000 });
     await check((await popup.innerText()).trim().length > 0, suffix + " partners: marker popup is empty");
