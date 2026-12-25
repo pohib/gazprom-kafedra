@@ -736,8 +736,8 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: geographic map tiles were not rendered");
     const tileSources = await page.locator("#partners-map .leaflet-tile")
         .evaluateAll(tiles => tiles.map(tile => tile.currentSrc || tile.src).filter(Boolean));
-    await check(tileSources.some(source => source.includes("basemaps.cartocdn.com")),
-        suffix + " partners: CARTO Voyager tiles were not requested");
+    await check(tileSources.some(source => source.includes("tile.openstreetmap.fr/hot")),
+        suffix + " partners: HOT OpenStreetMap tiles were not requested");
 
     await markers.first().evaluate(node => {
         node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
@@ -751,8 +751,9 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: Leaflet zoom controls did not update the map");
     const mapAttribution = await page.locator("#partners-map .leaflet-control-attribution").innerText();
-    await check(mapAttribution.includes("OpenStreetMap") && mapAttribution.includes("CARTO"),
-        suffix + " partners: OpenStreetMap/CARTO attribution is missing");
+    await check(mapAttribution.includes("OpenStreetMap")
+        && mapAttribution.includes("Humanitarian OpenStreetMap Team"),
+        suffix + " partners: OpenStreetMap/HOT attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
     const markerCount = await markers.count();
