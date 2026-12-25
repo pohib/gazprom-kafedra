@@ -805,13 +805,30 @@ async function testGraduateModal(viewport, suffix) {
     await check((await filterStatus.innerText()).includes("Показаны"),
         suffix + " graduates: all-years status was not restored");
     const trigger = page.locator(".read-more-link").first();
-    await trigger.click();
     const modal = page.locator("#graduateModal");
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " graduates: closed dialog is not hidden from assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "false",
+        suffix + " graduates: closed trigger has incorrect expanded state");
+    await trigger.click();
     await check(await modal.evaluate(element => element.classList.contains("active")), suffix + " graduate modal did not open");
+    await check(await modal.getAttribute("aria-hidden") === "false",
+        suffix + " graduates: open dialog is hidden from assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "true",
+        suffix + " graduates: open trigger has incorrect expanded state");
     await check(await modal.getAttribute("aria-describedby") === "modalDesc",
         suffix + " graduates: dialog description is not connected");
     await check(await page.locator(".modal-close").evaluate(element => document.activeElement === element),
         suffix + " graduates: opening the dialog did not move focus to close");
+    const focusableDialogItems = modal.locator('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    const focusableCount = await focusableDialogItems.count();
+    await check(focusableCount >= 1, suffix + " graduates: dialog has no focusable controls");
+    await page.keyboard.press("Shift+Tab");
+    await check(await focusableDialogItems.nth(focusableCount - 1).evaluate(element => element === document.activeElement),
+        suffix + " graduates: Shift+Tab did not wrap focus to the last dialog control");
+    await page.keyboard.press("Tab");
+    await check(await page.locator(".modal-close").evaluate(element => document.activeElement === element),
+        suffix + " graduates: Tab did not wrap focus to the first dialog control");
     const graduateName = (await page.locator("#modalName").innerText()).trim();
     const modalPhoto = page.locator("#modalPhoto");
     if (await modalPhoto.isVisible()) {
@@ -853,13 +870,27 @@ async function testGraduateModal(viewport, suffix) {
     await page.screenshot({ path: outputDir + "/graduates-" + suffix + ".png", fullPage: false });
     await page.locator(".modal-close").click();
     await check(!(await modal.evaluate(element => element.classList.contains("active"))), suffix + " graduates modal did not close");
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " graduates: closed dialog retained aria-hidden=false");
+    await check(await trigger.getAttribute("aria-expanded") === "false",
+        suffix + " graduates: close button did not reset trigger expanded state");
     await check(await trigger.evaluate(element => element === document.activeElement), suffix + " graduates: focus was not restored");
     await trigger.click();
     await page.keyboard.press("Escape");
     await check(!(await modal.evaluate(element => element.classList.contains("active"))),
         suffix + " graduates: Escape did not close the dialog");
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " graduates: Escape did not hide the dialog from assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "false",
+        suffix + " graduates: Escape did not reset trigger expanded state");
     await check(await trigger.evaluate(element => element === document.activeElement),
         suffix + " graduates: Escape did not restore focus");
+    await trigger.click();
+    await modal.evaluate(element => element.click());
+    await check(!(await modal.evaluate(element => element.classList.contains("active"))),
+        suffix + " graduates: backdrop click did not close the dialog");
+    await check(await trigger.evaluate(element => element === document.activeElement),
+        suffix + " graduates: backdrop close did not restore focus");
     await context.close();
     return { label: "graduates-" + suffix, metrics };
 }

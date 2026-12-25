@@ -51,6 +51,8 @@ function setVisible(element, visible) {
         const infoSide = document.querySelector('.modal-info-side');
         const isValid = (val) => val && val !== '' && val !== 'None' && val !== 'undefined';
         graduateModalReturnFocus = document.activeElement;
+        graduateModalReturnFocus?.setAttribute('aria-expanded', 'true');
+        modal.setAttribute('aria-hidden', 'false');
         document.getElementById('modalName').innerText = name;
         const meta = document.getElementById('modalMeta');
         const groupIcon = document.createElement('i');
@@ -195,10 +197,14 @@ function setVisible(element, visible) {
         const modal = document.getElementById('graduateModal');
         if (!modal.classList.contains('active')) return;
         modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
         document.documentElement.classList.remove('graduate-modal-open');
         document.body.classList.remove('graduate-modal-open');
-        if (graduateModalReturnFocus && typeof graduateModalReturnFocus.focus === 'function') {
-            graduateModalReturnFocus.focus();
+        const returnFocus = graduateModalReturnFocus;
+        graduateModalReturnFocus = null;
+        returnFocus?.setAttribute('aria-expanded', 'false');
+        if (returnFocus?.isConnected && typeof returnFocus.focus === 'function') {
+            returnFocus.focus({ preventScroll: true });
         }
     }
     document.addEventListener('keydown', function(e) {
@@ -211,7 +217,9 @@ function setVisible(element, visible) {
         }
         if (e.key !== 'Tab') return;
         const focusable = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-            .filter(element => element.getClientRects().length > 0);
+            .filter(element => element.getClientRects().length > 0
+                && getComputedStyle(element).visibility !== 'hidden'
+                && !element.closest('[aria-hidden="true"]'));
         if (!focusable.length) {
             e.preventDefault();
             return;
