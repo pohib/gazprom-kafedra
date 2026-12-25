@@ -1,5 +1,7 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.files.storage import default_storage
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -19,7 +21,7 @@ class HomepageSlideAdminTests(TestCase):
     def setUp(self):
         self.client.force_login(self.admin_user)
 
-    def test_legacy_carousel_items_are_imported_and_stored_as_media(self):
+    def test_legacy_carousel_items_are_imported_and_reference_static_assets(self):
         expected_titles = {
             "Выступление на форуме «Россия»",
             "Уникальные проекты магистрантов",
@@ -33,7 +35,9 @@ class HomepageSlideAdminTests(TestCase):
         self.assertEqual({slide.title for slide in slides}, expected_titles)
         self.assertEqual(len(slides), 7)
         for slide in slides:
-            self.assertTrue(default_storage.exists(slide.image.name))
+            self.assertFalse(slide.image)
+            self.assertTrue(slide.legacy_image_path.startswith("img/carousel/"))
+            self.assertTrue((Path(settings.BASE_DIR) / "static" / slide.legacy_image_path).is_file())
             self.assertEqual(slide.crop_y, 50)
 
     def test_crop_control_and_live_preview_are_available_in_admin(self):
@@ -45,6 +49,7 @@ class HomepageSlideAdminTests(TestCase):
         self.assertContains(response, "/static/admin/js/homepage_slide_crop.")
         self.assertContains(response, "homepage-slide-preview")
         self.assertContains(response, "object-position:center 50%")
+        self.assertContains(response, "/static/img/carousel/image-1.")
 
     def test_crop_position_is_saved_per_slide(self):
         slide = HomepageSlide.objects.order_by("sort_order").first()
@@ -63,3 +68,4 @@ class HomepageSlideAdminTests(TestCase):
         response = self.client.get(reverse("index"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '"crop_y": 50')
+        self.assertContains(response, "img/carousel/image-1.jpg")

@@ -5,6 +5,7 @@ from django.db import models
 from django import forms
 from django.utils import timezone
 from django.utils.html import format_html
+from django.templatetags.static import static
 
 @admin.register(Visit)
 class VisitAdmin(admin.ModelAdmin):
@@ -92,9 +93,15 @@ class HomepageSlideAdmin(admin.ModelAdmin):
     def image_preview(self, obj):
         crop_y = obj.crop_y if obj else 50
         if obj and obj.image:
+            image_url = obj.image.url
+        elif obj and obj.legacy_image_path:
+            image_url = static(obj.legacy_image_path)
+        else:
+            image_url = ""
+        if image_url:
             image = format_html(
                 '<img data-homepage-slide-preview-image src="{}" alt="" style="object-position:center {}%">',
-                obj.image.url, crop_y,
+                image_url, crop_y,
             )
         else:
             image = format_html('<img data-homepage-slide-preview-image src="" alt="" hidden>')
