@@ -22,7 +22,7 @@
         const MIN_ZOOM = 2.5;
         const MAX_ZOOM = 6.5;
         let zoom = Number(zoomInput.value) / 100;
-        let center = { lat: 57, lng: 78 };
+        let center = { lat: 57, lng: 90 };
         let drag = null;
         let generation = 0;
         const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
