@@ -489,6 +489,11 @@ async function testAdmissionAndEventDetail() {
         "Admission page: original document list is incomplete");
     await check(await page.locator(".admission-hero-title").isVisible(),
         "Admission page: editorial hero title is missing");
+    const backToTop = page.locator(".admission-page .scroll-to-top");
+    await check(await backToTop.evaluate(element => element.tagName === "BUTTON"
+        && element.type === "button" && element.getAttribute("aria-label")
+        && element.getAttribute("aria-hidden") === "true" && element.tabIndex === -1),
+        "Admission page: scroll-to-top control must be a labelled, initially hidden button");
     const admissionVisual = await page.locator(".admission-hero-title").evaluate(element => ({
         background: getComputedStyle(element).backgroundImage,
         radius: getComputedStyle(element).borderRadius,
@@ -510,7 +515,20 @@ async function testAdmissionAndEventDetail() {
         await check(metrics.heading.left >= -1 && metrics.heading.right <= width + 1
             && metrics.steps.left >= -1 && metrics.steps.right <= width + 1,
         "Admission page: primary content exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
-        admissionWidths.push({ width, ...metrics });
+        const topButtonState = await backToTop.evaluate(element => ({
+            hidden: element.getAttribute("aria-hidden"), tabIndex: element.tabIndex,
+        }));
+        if (width === 390) {
+            await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+            await page.waitForFunction(() => document.querySelector(".scroll-to-top")?.classList.contains("show"));
+            await check(await backToTop.getAttribute("aria-hidden") === "false" && await backToTop.evaluate(element => element.tabIndex === 0),
+                "Admission page: visible scroll-to-top control is not keyboard accessible");
+            await backToTop.click();
+            await page.waitForFunction(() => window.scrollY < 10);
+            await check(await backToTop.getAttribute("aria-hidden") === "true" && await backToTop.evaluate(element => element.tabIndex === -1),
+                "Admission page: hidden scroll-to-top control remains keyboard reachable");
+        }
+        admissionWidths.push({ width, ...metrics, topButtonState });
         if (width === 390) await page.screenshot({ path: outputDir + "/admission-mobile.png", fullPage: true });
         if (width === 1440) await page.screenshot({ path: outputDir + "/admission-desktop.png", fullPage: true });
     }
@@ -925,8 +943,12 @@ async function testPartnerMapInteractions(viewport, suffix) {
         && await page.locator("#partners-map-zoom-out").isVisible()
         && await page.locator("#partners-map-reset").isVisible(),
     suffix + " partners: styled zoom and reset controls are not visible");
+    await check(await page.locator("#partners-map-zoom").getAttribute("aria-valuetext") === "100%",
+        suffix + " partners: zoom range has no readable initial value");
     await page.locator("#partners-map-zoom-in").click();
     await page.waitForFunction(() => window.partnerMap.getZoom() > 3);
+    await check(await page.locator("#partners-map-zoom").getAttribute("aria-valuetext") === "115%",
+        suffix + " partners: zoom buttons did not update the accessible value");
     await page.locator("#partners-map-zoom-out").click();
     await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 3) < 0.001);
     await page.locator("#partners-map-zoom").evaluate(input => {
@@ -935,6 +957,8 @@ async function testPartnerMapInteractions(viewport, suffix) {
     });
     await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 6) < 0.001);
     await page.waitForFunction(() => document.querySelector("#partners-map-zoom-value").textContent === "800%");
+    await check(await page.locator("#partners-map-zoom").getAttribute("aria-valuetext") === "800%",
+        suffix + " partners: slider did not update its accessible value text");
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: zoom slider did not update map scale");
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });

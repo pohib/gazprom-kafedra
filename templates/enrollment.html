@@ -35,7 +35,7 @@
     <div class="mt-16 p-2 rounded-lg animate__animated animate__zoomIn">
         <div class="text-center mb-10">
             <div class="rounded-full border-4 border-blue-400 p-4 mx-auto w-28 h-28 flex items-center justify-center bg-blue-50 shadow-inner">
-                <img alt="profile" class="w-auto h-16" src="{% static 'img/icons/candidate.png' %}">
+                <img alt="" aria-hidden="true" class="w-auto h-16" src="{% static 'img/icons/candidate.png' %}">
             </div>
             <p class="text-xl font-bold text-blue-800 mt-4 uppercase tracking-widest">Шаги поступления</p>
             <i class="fas fa-arrow-down text-3xl text-blue-400 mt-4 animate-bounce"></i>
@@ -180,9 +180,9 @@
     </div>
 </section>
 
-<a class="scroll-to-top shadow-2xl">
-    <i class="fas fa-arrow-up "></i>
-</a>
+<button type="button" class="scroll-to-top shadow-2xl" aria-label="Вернуться к началу страницы" aria-hidden="true" tabindex="-1">
+    <i class="fas fa-arrow-up" aria-hidden="true"></i>
+</button>
 {% endblock %}
 
 {% block extra_scripts %}

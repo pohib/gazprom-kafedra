@@ -154,6 +154,7 @@
             zoom = clamp(Number(zoomInput.value) / 100, MIN_ZOOM, MAX_ZOOM);
             zoomValue.value = Math.round(Math.pow(2, zoom - 3) * 100) + "%";
             zoomValue.textContent = zoomValue.value;
+            zoomInput.setAttribute("aria-valuetext", zoomValue.value);
             render();
         };
         zoomInput.addEventListener("input", updateZoom);

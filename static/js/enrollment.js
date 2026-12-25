@@ -21,11 +21,14 @@ document.querySelectorAll('.scroll-to-top').forEach(btn => {
     });
 });
 
-window.addEventListener('scroll', () => {
+const updateScrollToTop = () => {
     const btn = document.querySelector('.scroll-to-top');
-    if (window.scrollY > 300) {
-        btn.classList.add('show');
-    } else {
-        btn.classList.remove('show');
-    }
-});
+    if (!btn) return;
+    const visible = window.scrollY > 300;
+    btn.classList.toggle('show', visible);
+    btn.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    btn.tabIndex = visible ? 0 : -1;
+};
+
+window.addEventListener('scroll', updateScrollToTop, { passive: true });
+updateScrollToTop();

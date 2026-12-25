@@ -1669,3 +1669,7 @@
 .contact-qr-link{min-width:0}
 @media(max-width:560px){.graduate-filter-status{margin:-.5rem auto 1.25rem;border-radius:12px}.contact-card{width:100%}}
 @media(prefers-reduced-motion:reduce){.graduates-section .graduate-card,.graduates-section .read-more-link,.contact-page .contact-card,.contact-page .contact-qr-link,.contact-page .contact-method{transition:none!important;transform:none!important}}
+
+
+.admission-page .scroll-to-top{border:0;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}
+.admission-page .scroll-to-top:focus-visible{outline:3px solid #F2B544;outline-offset:4px}
