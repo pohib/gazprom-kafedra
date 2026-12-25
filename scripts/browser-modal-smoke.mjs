@@ -583,6 +583,23 @@ async function testNewsModal(viewport, suffix) {
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " news page error: " + error.message));
     await page.goto(baseURL + "/events/", { waitUntil: "networkidle" });
+    const newsHeading = page.locator(".news-page-title.event-title");
+    if (await newsHeading.count()) {
+        const headingMetrics = await newsHeading.evaluate(element => {
+            const style = getComputedStyle(element);
+            return {
+                height: element.getBoundingClientRect().height,
+                lineHeight: Number.parseFloat(style.lineHeight),
+                whiteSpace: style.whiteSpace,
+                clientWidth: element.clientWidth,
+                scrollWidth: element.scrollWidth,
+            };
+        });
+        await check(headingMetrics.whiteSpace === "nowrap"
+            && headingMetrics.height <= headingMetrics.lineHeight * 1.35
+            && headingMetrics.scrollWidth <= headingMetrics.clientWidth + 1,
+        suffix + " news: heading wrapped or overflowed: " + JSON.stringify(headingMetrics));
+    }
     const trigger = page.locator(".news-card").first();
     const modal = page.getByRole("dialog", { name: /.+/ });
     await trigger.focus();
@@ -1070,6 +1087,14 @@ async function testHomepageResponsiveBreakpoints() {
         await check(heroImageFit.objectFit === "contain" && heroImageFit.naturalWidth > 0
             && heroImageFit.renderedHeight > 0,
         "homepage hero: full image must load and fit without cropping: " + JSON.stringify(heroImageFit));
+        const brand = await page.locator(".brand-collaboration").evaluate(element => ({
+            gazprom: element.querySelector('img[alt*="Газпром"]')?.getAttribute("src"),
+            tiu: element.querySelector('img[alt*="ТИУ"]')?.getAttribute("src"),
+            separator: element.querySelector(".brand-collaboration-x")?.textContent.trim(),
+        }));
+        await check(Boolean(brand.gazprom?.includes("gazprom-logo.svg"))
+            && Boolean(brand.tiu?.includes("logo-tiu.png")) && brand.separator === "×",
+        "navbar collaboration marks must use the SVG Gazprom logo, TIU logo and styled separator");
 
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
