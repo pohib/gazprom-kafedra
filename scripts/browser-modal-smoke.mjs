@@ -819,6 +819,15 @@ async function testHomepageCarousel() {
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
 
+    const browserErrors = [];
+    page.on("console", message => {
+        if (message.type() === "error") browserErrors.push(message.text());
+    });
+    await page.waitForFunction(
+        () => Boolean(window.Alpine) && typeof window.homepageCarousel === "function",
+        null,
+        { timeout: 10000 },
+    );
     const track = page.locator(".homepage-carousel-track");
     const expectedSlideCount = await page.locator("#homepage-carousel-data").evaluate(
         node => JSON.parse(node.textContent).length,
@@ -831,12 +840,29 @@ async function testHomepageCarousel() {
     const activeDot = () => page.locator(".homepage-carousel-dots button.is-active");
 
     await page.waitForFunction(expected => {
+        const shell = document.querySelector(".homepage-carousel-shell");
+        const component = shell?._x_dataStack?.[0];
         const renderedTrack = document.querySelector(".homepage-carousel-track");
         const renderedDots = document.querySelectorAll(".homepage-carousel-dots button");
-        return renderedTrack
+        return component
+            && component.items?.length === expected
+            && renderedTrack
             && renderedTrack.querySelectorAll("[data-carousel-slide]").length === expected
             && renderedDots.length === expected;
-    }, expectedSlideCount, { timeout: 10000 }).catch(() => {});
+    }, expectedSlideCount, { timeout: 15000 }).catch(async () => {
+        const diagnostics = await page.evaluate(() => {
+            const shell = document.querySelector(".homepage-carousel-shell");
+            return {
+                alpine: Boolean(window.Alpine),
+                componentFactory: typeof window.homepageCarousel,
+                componentInitialized: Boolean(shell?._x_dataStack?.length),
+                componentItems: shell?._x_dataStack?.[0]?.items?.length ?? null,
+                trackPresent: Boolean(document.querySelector(".homepage-carousel-track")),
+            };
+        });
+        throw new Error("homepage carousel did not initialize: " + JSON.stringify(diagnostics)
+            + "; browser errors: " + browserErrors.join(" | "));
+    });
     const renderedSlideCount = await slides.count();
     const renderedDotCount = await dots.count();
     const configuredSources = await page.locator("#homepage-carousel-data").evaluate(
