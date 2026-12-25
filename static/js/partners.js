@@ -24,8 +24,10 @@
             const map = L.map(mapElement, {
                 scrollWheelZoom: false,
                 zoomControl: true,
-                minZoom: 3,
+                minZoom: 2,
                 maxZoom: 12,
+                zoomSnap: 0.5,
+                zoomDelta: 0.5,
                 preferCanvas: true,
             });
             window.partnerMap = map;
@@ -72,7 +74,11 @@
                 bounds.push([city.lat, city.lng]);
             });
 
-            map.fitBounds(bounds, { padding: [42, 42], maxZoom: 5 });
+            const fitMapToPartners = () => {
+                map.invalidateSize({ pan: false });
+                map.fitBounds(bounds, { padding: [28, 28], maxZoom: 5 });
+            };
+            fitMapToPartners();
             L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
             map.whenReady(() => {
                 status.textContent = cities.length + " городов · "
@@ -88,8 +94,9 @@
                 status.textContent = "Часть картографических тайлов недоступна. Список организаций доступен ниже.";
                 status.classList.add("is-visible");
             });
-            window.addEventListener("resize", () => map.invalidateSize(), { passive: true });
-            window.setTimeout(() => map.invalidateSize(), 120);
+            window.addEventListener("resize", fitMapToPartners, { passive: true });
+            window.requestAnimationFrame(() => window.requestAnimationFrame(fitMapToPartners));
+            window.setTimeout(fitMapToPartners, 160);
         } catch (error) {
             status.textContent = "Не удалось инициализировать карту. Список организаций доступен ниже.";
             status.classList.add("is-visible");
