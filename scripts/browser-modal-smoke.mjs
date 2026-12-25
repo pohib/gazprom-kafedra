@@ -903,6 +903,14 @@ async function testHomepageImagePreview() {
         });
 
         const previewTrigger = page.locator(".mobile-gallery [data-preview-image]").first();
+        await page.locator(".mobile-gallery").scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => {
+            const image = document.querySelector(".mobile-gallery [data-preview-image]");
+            return image instanceof HTMLImageElement
+                && image.complete
+                && image.naturalWidth > 0
+                && image.getBoundingClientRect().width > 0;
+        }, null, { timeout: 15000 });
         const modal = page.getByRole("dialog", { name: "Предпросмотр изображения" });
         const closeButton = page.getByRole("button", { name: "Закрыть предпросмотр" });
         await previewTrigger.waitFor({ state: "visible" });
