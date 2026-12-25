@@ -119,7 +119,6 @@ async function testRuntimeOriginInventory() {
                 "achievements: award panel geometry is compressed or medal icon is missing: " + JSON.stringify(awardLayout));
             const researchRows = page.locator(".achievement-research > .flex");
             await check(await researchRows.count() >= 3, "achievements: research results rows are missing");
-            const galleryImages = page.locator(".achievements-page .achievements-year-panel img");
             const count = await galleryImages.count();
             for (let imageIndex = 0; imageIndex < count; imageIndex++) {
                 const alt = await galleryImages.nth(imageIndex).getAttribute("alt");
