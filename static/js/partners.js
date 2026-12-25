@@ -60,6 +60,7 @@
             const startY = Math.max(0, Math.floor(top / TILE) - 1);
             const endY = Math.min(worldTiles - 1, Math.floor(bottom / TILE) + 1);
             const currentGeneration = ++generation;
+            window.partnerMapTilesReady = false;
             let pending = 0;
             let loaded = 0;
             let failed = 0;
