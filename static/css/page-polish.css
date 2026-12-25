@@ -436,7 +436,7 @@
  .achievements-page .max-w-4xl.mx-auto:not(.py-6){padding-inline:.25rem}
  .achievements-page .text-6xl.font-bold.text-blue-500{min-width:66px;font-size:2.6rem}
  .map-container{width:calc(100% - 1rem)!important;height:58vh!important;min-height:360px;border-radius:15px!important}
- .map-container>#map-zoom-wrapper>img.map-image-contain{padding:.5rem}
+
  .contact-panel{width:calc(100% - 1rem);padding:.75rem!important;border-radius:15px!important}
  .contact-panel>div>div:not(:last-child){padding:1rem}
  .graduates-glass{border-radius:15px}
@@ -1195,7 +1195,7 @@
     overflow-wrap: anywhere;
     text-align: left;
 }
-#plan-page .professor-modal-footer { display: none !important; }
+
 @media (max-width: 650px) {
     #plan-page .professor-card { align-items: flex-start; }
     #plan-page .professor-card-photo { flex: 0 0 82px; }
