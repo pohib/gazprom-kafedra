@@ -42,7 +42,7 @@ class HomepageSlideAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'id="id_crop_y"')
         self.assertContains(response, 'type="range"')
-        self.assertContains(response, "homepage_slide_crop.js")
+        self.assertContains(response, "/static/admin/js/homepage_slide_crop.")
         self.assertContains(response, "homepage-slide-preview")
         self.assertContains(response, "object-position:center 50%")
 
