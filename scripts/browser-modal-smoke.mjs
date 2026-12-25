@@ -760,6 +760,12 @@ async function testGraduateModal(viewport, suffix) {
     await trigger.click();
     const modal = page.locator("#graduateModal");
     await check(await modal.evaluate(element => element.classList.contains("active")), suffix + " graduate modal did not open");
+    const graduateName = (await page.locator("#modalName").innerText()).trim();
+    const modalPhoto = page.locator("#modalPhoto");
+    if (await modalPhoto.isVisible()) {
+        await check(await modalPhoto.getAttribute("alt") === "Фотография выпускника: " + graduateName,
+            suffix + " graduates: modal portrait alt text does not identify the displayed graduate");
+    }
     const scrollTarget = viewport.width <= 850
         ? page.locator(".modal-scrollable-container")
         : page.locator(".modal-info-side");
@@ -1391,6 +1397,32 @@ async function testHomepageResponsiveBreakpoints() {
             };
         });
 
+        const homepageComposition = await page.evaluate(() => {
+            const task = document.querySelector(".homepage-task-list");
+            const aboutCards = Array.from(document.querySelectorAll(".homepage-about-card"));
+            const locationCards = Array.from(document.querySelectorAll(".homepage-location-card"));
+            const nav = document.querySelector(".homepage-carousel-nav")?.getBoundingClientRect();
+            return {
+                taskColumns: task ? getComputedStyle(task).gridTemplateColumns.split(" ").length : 0,
+                aboutCardCount: aboutCards.length,
+                aboutCardHeights: aboutCards.map(element => Math.round(element.getBoundingClientRect().height)),
+                locationCardCount: locationCards.length,
+                carouselNavSize: nav ? { width: Math.round(nav.width), height: Math.round(nav.height) } : null,
+            };
+        });
+        await check(homepageComposition.aboutCardCount === 2
+            && homepageComposition.aboutCardHeights.every(height => height > 0),
+        "homepage editorial cards: both programme information panels must render with measurable geometry: "
+            + JSON.stringify(homepageComposition));
+        await check(homepageComposition.locationCardCount === 2,
+            "homepage locations: both learning venue panels must remain present");
+        await check(homepageComposition.taskColumns === (width <= 760 ? 1 : 2),
+            "homepage task list: expected responsive editorial columns at " + width + "px: "
+                + JSON.stringify(homepageComposition));
+        await check(homepageComposition.carouselNavSize
+            && homepageComposition.carouselNavSize.width >= 43
+            && homepageComposition.carouselNavSize.height >= 43,
+        "homepage carousel: navigation targets are too small: " + JSON.stringify(homepageComposition));
         await check(await page.locator(".homepage-schema-caption").count() === 3, "homepage schemas: all three diagrams must have captions");
         await check(await page.locator(".homepage-location-card").count() === 2, "homepage locations: both learning venues must be rendered");
         await check(await page.locator("#location-block iframe[title]").count() === 1, "homepage locations: map iframe needs an accessible title");
@@ -1400,6 +1432,13 @@ async function testHomepageResponsiveBreakpoints() {
             && section.left >= -1 && section.right <= metrics.viewportWidth + 1),
         "homepage responsive layout: a primary section exceeds the viewport at "
             + width + "px: " + JSON.stringify(metrics));
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const reducedMotion = await page.locator(".homepage-about-card").first().evaluate(element =>
+            getComputedStyle(element).transitionDuration,
+        );
+        await check(reducedMotion.split(",").every(value => Number.parseFloat(value) === 0),
+            "homepage reduced-motion: editorial cards still animate: " + reducedMotion);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
         await check(pageErrors.length === 0,
             "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
         if (width === 390) {
