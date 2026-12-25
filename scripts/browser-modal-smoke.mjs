@@ -303,7 +303,7 @@ async function testPinnedAssets() {
     const stylesheets = await page.evaluate(() =>
         Array.from(document.styleSheets, sheet => sheet.href).filter(Boolean),
     );
-    const expectedStylesheets = pinnedAssetUrls.filter(url => url.endsWith(".css") && !url.includes("/leaflet@"));
+    const expectedStylesheets = pinnedAssetUrls.filter(url => url.endsWith(".css"));
     for (const url of expectedStylesheets) {
         await check(stylesheets.includes(url), "Pinned stylesheet was not applied: " + url);
     }
