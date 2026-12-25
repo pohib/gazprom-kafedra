@@ -1161,9 +1161,11 @@ async function testHomepageResponsiveBreakpoints() {
             gazprom: element.querySelector('img[alt*="Газпром"]')?.getAttribute("src"),
             tiu: element.querySelector('img[alt*="ТИУ"]')?.getAttribute("src"),
             separator: element.querySelector(".brand-collaboration-x")?.textContent.trim(),
+            gazpromLoaded: element.querySelector('img[alt*="Газпром"]')?.complete
+                && element.querySelector('img[alt*="Газпром"]')?.naturalWidth > 0,
         }));
         await check(Boolean(brand.gazprom?.includes("gazprom-logo"))
-            && Boolean(brand.tiu?.includes("logo-tiu")) && brand.separator === "×",
+            && Boolean(brand.tiu?.includes("logo-tiu")) && brand.separator === "×" && brand.gazpromLoaded,
         "navbar collaboration marks must use the SVG Gazprom logo, TIU logo and styled separator: "
             + JSON.stringify(brand));
         const collaborationGeometry = await page.locator(".brand-collaboration").evaluate(element => {
@@ -1215,6 +1217,15 @@ async function testHomepageResponsiveBreakpoints() {
         });
         await check(heroKickerSpacing.gap >= 12,
             "homepage hero: programme kicker is too close to the degree title: " + JSON.stringify(heroKickerSpacing));
+        const footerGazprom = await page.locator(".site-footer-logo-surface-gazprom").evaluate(element => ({
+            background: getComputedStyle(element).backgroundColor,
+            border: getComputedStyle(element).borderTopWidth,
+            loaded: element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0,
+        }));
+        await check(footerGazprom.background === "rgb(255, 255, 255)"
+            && footerGazprom.border === "1px" && footerGazprom.loaded,
+        "footer Gazprom mark must use the transparent SVG on a visible white brand surface: "
+            + JSON.stringify(footerGazprom));
 
         const metrics = await page.evaluate(() => {
             const viewportWidth = document.documentElement.clientWidth;
