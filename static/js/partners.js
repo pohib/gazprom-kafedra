@@ -32,11 +32,29 @@
             });
             window.partnerMap = map;
 
-            L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+            const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
                 maxZoom: 19,
                 subdomains: "abc",
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · Style by <a href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">Humanitarian OpenStreetMap Team</a> · Hosted by <a href="https://openstreetmap.fr/" target="_blank" rel="noopener noreferrer">OpenStreetMap France</a>',
-            }).addTo(map);
+            });
+            tileLayer.on("loading", () => {
+                window.partnerMapTilesReady = false;
+            });
+            tileLayer.on("load", () => {
+                window.partnerMapTilesReady = true;
+                status.textContent = cities.length + " городов · "
+                    + cities.reduce((sum, city) => sum + city.companies.length, 0)
+                    + " организаций";
+                status.classList.add("is-visible");
+                window.dispatchEvent(new CustomEvent("partners-map-tiles-ready", {
+                    detail: { zoom: map.getZoom() },
+                }));
+            });
+            tileLayer.on("tileerror", () => {
+                status.textContent = "Часть картографических тайлов недоступна. Список организаций доступен ниже.";
+                status.classList.add("is-visible");
+            });
+            tileLayer.addTo(map);
 
             const bounds = [];
             cities.forEach((city) => {
@@ -85,18 +103,10 @@
             fitMapToPartners();
             L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
             map.whenReady(() => {
-                status.textContent = cities.length + " городов · "
-                    + cities.reduce((sum, city) => sum + city.companies.length, 0)
-                    + " организаций";
-                status.classList.add("is-visible");
                 window.partnerMapReady = true;
                 window.dispatchEvent(new CustomEvent("partners-map-ready", {
                     detail: { cities: cities.length },
                 }));
-            });
-            map.on("tileerror", () => {
-                status.textContent = "Часть картографических тайлов недоступна. Список организаций доступен ниже.";
-                status.classList.add("is-visible");
             });
             window.addEventListener("resize", fitMapToPartners, { passive: true });
             window.requestAnimationFrame(() => window.requestAnimationFrame(fitMapToPartners));
