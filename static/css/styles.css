@@ -4327,17 +4327,8 @@ body.graduate-modal-open::-webkit-scrollbar {
     background: #edf5fa;
     color: #005b91;
 }
-#plan-page .professor-modal-footer {
-    padding: .9rem 1.75rem;
-    border-top: 1px solid #dce4ea;
-    background: #f7f9fa;
-}
-#plan-page .professor-modal-footer button {
-    min-height: 40px;
-    padding: .6rem 1rem;
-    border-radius: 3px;
-    background: #0079C2;
-}
+
+
 .plan-table-section {
     width: min(calc(100% - 3rem), 1440px);
     max-width: 1440px;
@@ -4459,11 +4450,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     #plan-page .professor-modal-body {
         padding: 1.1rem;
     }
-    #plan-page .professor-modal-footer {
-        gap: .75rem;
-        align-items: flex-start;
-        padding: .8rem 1.1rem;
-    }
+    
     .plan-table-section table {
         min-width: 700px;
     }
