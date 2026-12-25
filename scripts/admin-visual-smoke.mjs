@@ -214,6 +214,24 @@ try {
         results.push({ label: "admin-form-responsive", viewport, metrics });
         await page.screenshot({ path: outputDir + "/news-form-" + viewport.width + ".png", fullPage: true });
     }
+    await page.goto(baseURL + "/admin/core/homepageslide/", { waitUntil: "domcontentloaded" });
+    await check(await page.locator("#changelist").count() === 1, "Homepage carousel administration list is missing.");
+    const slideRows = page.locator("#result_list tbody tr");
+    const importedSlideCount = await slideRows.count();
+    await check(importedSlideCount >= 7, "Legacy homepage carousel slides were not imported into the database.");
+    await slideRows.first().locator("a").first().click();
+    await page.waitForLoadState("domcontentloaded");
+    await check(await page.locator("#id_crop_y").getAttribute("type") === "range", "Per-slide vertical crop slider is missing.");
+    await check(await page.locator("[data-homepage-slide-preview-image]").count() === 1, "Live carousel image preview is missing.");
+    await page.locator("#id_crop_y").fill("72");
+    const cropPreview = await page.locator("[data-homepage-slide-preview-image]").evaluate(node => ({
+        position: getComputedStyle(node).objectPosition,
+        label: document.querySelector("[data-homepage-slide-crop-value]")?.textContent,
+    }));
+    await check(cropPreview.position.includes("72%") && cropPreview.label === "72%", "Crop preview did not update: " + JSON.stringify(cropPreview));
+    results.push({ label: "homepage-carousel-admin-import-and-crop-preview", status: "passed", importedSlides: importedSlideCount, cropPreview });
+    await page.screenshot({ path: outputDir + "/homepage-slide-crop-editor.png", fullPage: true });
+
     await writeFile(outputDir + "/results.json", JSON.stringify(results, null, 2) + "\n", "utf8");
     console.log("ADMIN_VISUAL_SMOKE=" + JSON.stringify({ status: "passed", results }));
     await context.close();
