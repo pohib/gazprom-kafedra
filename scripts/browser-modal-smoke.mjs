@@ -204,6 +204,59 @@ async function testRuntimeOriginInventory() {
     };
 }
 
+async function testProfessorModal(viewport, suffix) {
+    const context = await browserInstance.newContext({ viewport });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    const response = await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
+    await check(Boolean(response) && response.status() === 200, suffix + " professors: plan page did not load");
+    const firstCard = page.locator("#plan-page .professor-card").first();
+    await firstCard.waitFor({ state: "visible" });
+    await firstCard.click();
+    const modal = page.locator("#plan-page .professor-modal");
+    await modal.waitFor({ state: "visible", timeout: 5000 });
+    const metrics = await page.evaluate(() => {
+        const card = document.querySelector("#plan-page .professor-card");
+        const cardDisciplines = card?.querySelector(".professor-card-disciplines");
+        const modal = document.querySelector("#plan-page .professor-modal");
+        const body = modal?.querySelector(".professor-modal-body");
+        const tabs = modal?.querySelector(".professor-discipline-tabs");
+        const measure = element => element ? {
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            overflowX: getComputedStyle(element).overflowX,
+        } : null;
+        return {
+            viewport: window.innerWidth,
+            document: document.documentElement.scrollWidth,
+            modalWidth: modal?.getBoundingClientRect().width,
+            cardDisciplines: measure(cardDisciplines),
+            body: measure(body),
+            tabs: measure(tabs),
+            footerCount: modal?.querySelectorAll(".professor-modal-footer").length ?? 0,
+        };
+    });
+    await check(metrics.document <= viewport.width + 1,
+        suffix + " professors: document horizontal overflow: " + JSON.stringify(metrics));
+    await check(metrics.modalWidth <= viewport.width - 8,
+        suffix + " professors: dialog exceeds viewport: " + JSON.stringify(metrics));
+    await check(!metrics.cardDisciplines || metrics.cardDisciplines.scrollWidth <= metrics.cardDisciplines.clientWidth + 1,
+        suffix + " professors: discipline chips overflow their card: " + JSON.stringify(metrics));
+    await check(!metrics.body || metrics.body.scrollWidth <= metrics.body.clientWidth + 1,
+        suffix + " professors: dialog body has horizontal overflow: " + JSON.stringify(metrics));
+    await check(!metrics.tabs || (metrics.tabs.scrollWidth <= metrics.tabs.clientWidth + 1
+        && !["auto", "scroll"].includes(metrics.tabs.overflowX)),
+        suffix + " professors: discipline tabs create horizontal scrolling: " + JSON.stringify(metrics));
+    await check(metrics.footerCount === 0, suffix + " professors: redundant modal footer is still rendered");
+    await page.screenshot({ path: outputDir + "/professor-modal-" + suffix + ".png", fullPage: false });
+    await page.locator("#plan-page .professor-modal-close").click();
+    await modal.waitFor({ state: "hidden" });
+    await check(pageErrors.length === 0, suffix + " professors: browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "professor-modal-" + suffix, status: "passed", metrics };
+}
+
 async function testPinnedAssets() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
