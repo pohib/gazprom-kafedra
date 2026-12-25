@@ -580,11 +580,16 @@ async function testHomepageCarousel() {
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
 
-    const track = page.locator(".homepage-carousel-track");
-    await page.waitForFunction(() => {
-        const node = document.querySelector(".homepage-carousel-track");
-        return node && node.querySelectorAll("[data-carousel-slide]").length > 0;
+    const browserErrors = [];
+    page.on("console", message => {
+        if (message.type() === "error") browserErrors.push(message.text());
     });
+    await page.waitForFunction(
+        () => Boolean(window.Alpine) && typeof window.homepageCarousel === "function",
+        null,
+        { timeout: 10000 },
+    );
+    const track = page.locator(".homepage-carousel-track");
     const expectedSlideCount = await page.locator("#homepage-carousel-data").evaluate(
         node => JSON.parse(node.textContent).length,
     );
@@ -595,8 +600,40 @@ async function testHomepageCarousel() {
     const dots = page.locator(".homepage-carousel-dots button");
     const activeDot = () => page.locator(".homepage-carousel-dots button.is-active");
 
-    await check(await slides.count() === expectedSlideCount, "homepage carousel: rendered slide count differs from configured data");
-    await check(await dots.count() === expectedSlideCount, "homepage carousel: indicator count differs from configured data");
+    await page.waitForFunction(expected => {
+        const shell = document.querySelector(".homepage-carousel-shell");
+        const component = shell?._x_dataStack?.[0];
+        const renderedTrack = document.querySelector(".homepage-carousel-track");
+        const renderedDots = document.querySelectorAll(".homepage-carousel-dots button");
+        return component
+            && component.items?.length === expected
+            && renderedTrack
+            && renderedTrack.querySelectorAll("[data-carousel-slide]").length === expected
+            && renderedDots.length === expected;
+    }, expectedSlideCount, { timeout: 15000 }).catch(async () => {
+        const diagnostics = await page.evaluate(() => {
+            const shell = document.querySelector(".homepage-carousel-shell");
+            return {
+                alpine: Boolean(window.Alpine),
+                componentFactory: typeof window.homepageCarousel,
+                componentInitialized: Boolean(shell?._x_dataStack?.length),
+                componentItems: shell?._x_dataStack?.[0]?.items?.length ?? null,
+                trackPresent: Boolean(document.querySelector(".homepage-carousel-track")),
+            };
+        });
+        throw new Error("homepage carousel did not initialize: " + JSON.stringify(diagnostics)
+            + "; browser errors: " + browserErrors.join(" | "));
+    });
+    const renderedSlideCount = await slides.count();
+    const renderedDotCount = await dots.count();
+    const configuredSources = await page.locator("#homepage-carousel-data").evaluate(
+        node => JSON.parse(node.textContent).map(item => item.src),
+    );
+    await check(renderedSlideCount === expectedSlideCount,
+        "homepage carousel: expected " + expectedSlideCount + " slides, rendered " + renderedSlideCount
+        + "; configured sources: " + configuredSources.join(", "));
+    await check(renderedDotCount === expectedSlideCount,
+        "homepage carousel: expected " + expectedSlideCount + " indicators, rendered " + renderedDotCount);
     await check(await region.getAttribute("aria-roledescription") === "carousel",
         "homepage carousel: accessible carousel role description is missing");
     await check(await slides.first().getAttribute("aria-label") === `Слайд 1 из ${expectedSlideCount}`,
