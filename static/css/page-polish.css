@@ -1367,7 +1367,7 @@
 .event-detail-back-link:hover{background:#EAF4FA!important;color:#003F70!important;box-shadow:0 9px 20px rgba(0,63,125,.13)!important}
 .event-detail-meta{padding:clamp(1rem,2.5vw,1.8rem)!important;border:1px solid #DCE8F1!important;border-radius:17px!important;background:linear-gradient(145deg,#fff,#F7FAFC)!important;box-shadow:0 13px 30px rgba(0,63,125,.09)!important}
 .event-detail-meta .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem!important}
-.event-detail-meta .meta-card{min-height:104px;border:1px solid #DCE8F1!important;border-radius:13px!important;background:linear-gradient(112deg,#F8FBFD,#EFF6FA)!important;color:#173B59!important;box-shadow:0 5px 14px rgba(0,63,125,.06)!important;transition:transform .2s ease,box-shadow .2s ease}
+.event-detail-meta .meta-card{min-height:104px;border:1px solid #DCE8F1!important;border-radius:13px!important;background:#F5F9FC!important;color:#173B59!important;box-shadow:0 5px 14px rgba(0,63,125,.06)!important;transition:transform .2s ease,box-shadow .2s ease}
 .event-detail-meta .meta-card:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,63,125,.1)!important}
 .event-detail-meta .meta-card>div:last-child>div:first-child{color:#17456D!important;overflow-wrap:anywhere}
 .event-detail-meta .event-meta-icon{flex:0 0 52px;width:52px;height:52px;margin-right:1rem!important;border:1px solid #D2E5F1;border-radius:12px!important;background:#E7F2F9!important;color:#006BA9!important}
