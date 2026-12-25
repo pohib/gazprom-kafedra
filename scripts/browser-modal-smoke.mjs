@@ -631,6 +631,10 @@ async function testPlanCourseModal() {
     await page.screenshot({ path: outputDir + "/plan-course-modal.png", fullPage: false });
     await page.keyboard.press("Escape");
     await modal.waitFor({ state: "hidden" });
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " news modal: closed dialog remained exposed to assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "false",
+        suffix + " news modal: closing did not reset the news card expanded state");
     await check(await trigger.evaluate(element => document.activeElement === element), "Plan modal did not restore focus to the course trigger after Escape");
     await check(!(await page.locator("body").evaluate(element => element.classList.contains("modal-open"))), "Plan modal left body scrolling locked after close");
     await trigger.click();
@@ -723,8 +727,16 @@ async function testNewsModal(viewport, suffix) {
     const trigger = page.locator(".news-card").first();
     const modal = page.getByRole("dialog", { name: /.+/ });
     await trigger.focus();
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " news: closed dialog is not hidden from assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "false",
+        suffix + " news: closed trigger has incorrect expanded state");
     await page.keyboard.press("Enter");
     await modal.waitFor({ state: "visible" });
+    await check(await modal.getAttribute("aria-hidden") === "false",
+        suffix + " news: open dialog is hidden from assistive technology");
+    await check(await trigger.getAttribute("aria-expanded") === "true",
+        suffix + " news: open trigger has incorrect expanded state");
     const closeButton = page.locator(".news-modal-close");
     await check(await modal.getAttribute("aria-describedby") === "modal-body",
         suffix + " news: dialog description is not connected");
@@ -758,6 +770,12 @@ async function testNewsModal(viewport, suffix) {
     await galleryTrigger.click();
     const fullImageModal = page.locator("#modal-image-full");
     await fullImageModal.waitFor({ state: "visible" });
+    await check(await fullImageModal.getAttribute("aria-hidden") === "false",
+        suffix + " news image viewer: open dialog is hidden from assistive technology");
+    await check(await modal.getAttribute("aria-hidden") === "true",
+        suffix + " news image viewer: background news dialog was not hidden from assistive technology");
+    await check(await galleryTrigger.getAttribute("aria-expanded") === "true",
+        suffix + " news image viewer: gallery trigger did not expose its expanded state");
     const fullImageClose = page.locator(".news-full-image-close");
     await check(await fullImageClose.evaluate(element => document.activeElement === element),
         suffix + " news image viewer: focus was not moved to its close button");
@@ -769,6 +787,12 @@ async function testNewsModal(viewport, suffix) {
         suffix + " news image viewer: focus did not wrap inside the viewer");
     await page.keyboard.press("Escape");
     await fullImageModal.waitFor({ state: "hidden" });
+    await check(await fullImageModal.getAttribute("aria-hidden") === "true",
+        suffix + " news image viewer: closed dialog remained exposed to assistive technology");
+    await check(await modal.getAttribute("aria-hidden") === "false",
+        suffix + " news image viewer: closing did not restore the background news dialog");
+    await check(await galleryTrigger.getAttribute("aria-expanded") === "false",
+        suffix + " news image viewer: closing did not reset the gallery trigger state");
     await check(await galleryTrigger.evaluate(element => document.activeElement === element),
         suffix + " news image viewer: focus was not restored to the gallery trigger");
     await page.keyboard.press("Escape");
@@ -1019,8 +1043,13 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: slider did not update its accessible value text");
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
         suffix + " partners: zoom slider did not update map scale");
+    await page.locator("#partners-map-reset").click();
+    await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 3) < 0.001);
     await markers.nth(4).click();
-    await page.locator("#partners-map-zoom-in").click();
+    await page.locator("#partners-map-zoom").evaluate(input => {
+        input.value = "620";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     await page.waitForFunction(() => window.partnerMap.getZoom() > 6);
     await check(await popup.isVisible(),
         suffix + " partners: zooming removed the active city popup");

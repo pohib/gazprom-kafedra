@@ -59,6 +59,11 @@
             focusTarget?.setAttribute("aria-expanded", "false");
             if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
         };
+        document.addEventListener("keydown", event => {
+            if (event.key !== "Escape" || !mapElement.querySelector(".partner-map-popup")) return;
+            event.preventDefault();
+            closePopup();
+        });
 
         const render = () => {
             const rect = mapElement.getBoundingClientRect();
@@ -165,11 +170,6 @@
                         const item = document.createElement("li");
                         item.textContent = company;
                         list.appendChild(item);
-                    });
-                    popup.addEventListener("keydown", event => {
-                        if (event.key !== "Escape") return;
-                        event.preventDefault();
-                        closePopup();
                     });
                     popup.append(close, heading, list);
                     mapElement.appendChild(popup);
