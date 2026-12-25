@@ -4173,3 +4173,20 @@ body.graduate-modal-open::-webkit-scrollbar {
         max-height: none;
     }
 }
+
+
+/* Two programme facts should share the row evenly at every breakpoint. */
+.homepage-content .homepage-hero-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.homepage-content .homepage-hero-facts > div:last-child {
+    grid-column: auto;
+    border-top: 0;
+    border-right: 0;
+}
+@media (max-width: 650px) {
+    .homepage-content .homepage-hero-facts > div:last-child {
+        grid-column: auto;
+        border-top: 0;
+    }
+}
