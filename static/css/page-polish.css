@@ -1310,7 +1310,7 @@
 
 /* Map controls: a compact blue instrument panel with tactile controls and clear hierarchy. */
 .partners-map-frame{border-color:#b9d1e1!important;background:#dfeaf1!important;box-shadow:0 22px 48px rgba(0,48,84,.18),0 3px 10px rgba(0,48,84,.08)!important}
-.partners-map-canvas{background:#e2ebf0}
+.partners-map-canvas{background:#e2ebf0;touch-action:none}
 .partners-map-controls{display:grid;gap:.7rem;right:18px;bottom:18px;width:min(318px,calc(100% - 36px));padding:1rem 1.05rem .85rem;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:linear-gradient(145deg,rgba(8,76,119,.97),rgba(4,48,83,.97));color:#fff;box-shadow:0 16px 36px rgba(0,35,68,.32),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .partners-map-controls-heading{display:flex;align-items:center;gap:.7rem;padding-bottom:.65rem;border-bottom:1px solid rgba(255,255,255,.18)}
 .partners-map-controls-icon{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:1.35rem}
