@@ -792,6 +792,12 @@ async function testHomepageResponsiveBreakpoints() {
             naturalWidth: image.naturalWidth,
             renderedHeight: image.getBoundingClientRect().height,
         }));
+        const heroFacts = await page.locator(".homepage-hero-facts").evaluate(element => ({
+            count: element.children.length,
+            columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+        }));
+        await check(heroFacts.count === 2 && heroFacts.columns === 2,
+            "homepage hero: the two programme facts must form a balanced two-column row: " + JSON.stringify(heroFacts));
         await check(heroImageFit.objectFit === "contain" && heroImageFit.naturalWidth > 0
             && heroImageFit.renderedHeight > 0,
         "homepage hero: full image must load and fit without cropping: " + JSON.stringify(heroImageFit));
