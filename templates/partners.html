@@ -3,122 +3,66 @@
 
 {% block title %}Партнёры{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+{% endblock %}
+
 {% block content %}
 <div class="partners-page">
-<header class="partners-page-header">
-    <p class="partners-page-kicker">Профессиональная среда кафедры</p>
-    <h1 class="partners-page-title">Наши партнёры</h1>
-    <p class="partners-page-intro">На карте отмечены города, в которых расположены организации, представленные на этой странице. Выберите маркер, чтобы посмотреть список компаний, или откройте текстовый справочник ниже.</p>
-</header>
+    <header class="partners-page-header">
+        <p class="partners-page-kicker">Профессиональная среда кафедры</p>
+        <h1 class="partners-page-title">Наши партнёры</h1>
+        <p class="partners-page-intro">На карте отмечены города, в которых расположены организации, представленные на этой странице. Выберите маркер, чтобы посмотреть список компаний, или откройте текстовый справочник ниже.</p>
+    </header>
 
-<div class="map-container partners-map-frame relative w-full max-w-6xl mx-auto mt-8 bg-gradient-to-b from-gray-900/80 to-transparent rounded-2xl shadow-2xl border-4 border-blue-500/30 overflow-hidden aspect-[16/9] h-[70vh] md:h-[600px]" role="region" aria-label="Интерактивная карта партнёрских организаций России">
-    <div id="map-zoom-wrapper" class="w-full h-full transition-all duration-500 ease-out relative origin-center scale-marker draggable" role="group" aria-label="Маркеры городов на карте">
-        <img alt="Карта России с отмеченными городами расположения партнёрских организаций" class="map-image-contain w-full h-full" src="{% static 'img/russia.svg' %}">
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-new-urengoy" role="button" tabindex="0" aria-label="Новый Уренгой, 5 организации" aria-expanded="false" aria-describedby="partner-popover-new-urengoy">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-lg drop-shadow-lg">5</div>
-            <div class="city-label city-label-new-urengoy">Новый Уренгой</div>
-            <div id="partner-popover-new-urengoy" role="note" class="popover map-popover">
-                <strong>Новый Уренгой</strong><br>
-                <span class="text-gray-600 font-normal">
-                    ООО «Газпромнефть Заполярье», ООО «Газпром добыча Ямбург», АО «Ачимгаз», ООО «Ачим Девелопмент», ОАО «Севернефтегазпром»
-                </span>
+    <section class="partners-map-section" aria-labelledby="partners-map-heading">
+        <div class="partners-map-toolbar">
+            <div>
+                <span class="partners-map-kicker">География сотрудничества</span>
+                <h2 id="partners-map-heading">Партнёрская сеть</h2>
             </div>
+            <span class="partners-map-count">8 городов · 14 организаций</span>
         </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-irkutsk" role="button" tabindex="0" aria-label="Иркутск, 2 организации" aria-expanded="false" aria-describedby="partner-popover-irkutsk">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-sm drop-shadow-lg">2</div>
-            <div class="city-label city-label-standard">Иркутск</div>
-            <div id="partner-popover-irkutsk" role="note" class="popover map-popover popover-position popover-position-high">
-                <strong>Иркутск</strong><br>
-                <span class="text-gray-600 font-normal">ООО «Газпром добыча Иркутск», ООО «Русгазбурение»</span>
-            </div>
+        <div class="map-container partners-map-frame" role="region" aria-label="Интерактивная географическая карта партнёрских организаций России">
+            <div id="partners-map" class="partners-map-canvas" aria-label="Карта с расположением партнёров"></div>
+            <p id="partners-map-status" class="partners-map-status" role="status">Загрузка карты…</p>
         </div>
+        <p class="partners-map-attribution">Карта использует картографические данные OpenStreetMap.</p>
+    </section>
 
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-yuzhno-sakhalinsk" role="button" tabindex="0" aria-label="Южно-Сахалинск, 2 организации" aria-expanded="false" aria-describedby="partner-popover-yuzhno-sakhalinsk">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-sm drop-shadow-lg">2</div>
-            <div class="city-label city-label-standard">Южно-Сахалинск</div>
-            <div id="partner-popover-yuzhno-sakhalinsk" role="note" class="popover map-popover popover-position popover-position-sakhalinsk">
-                <strong>Южно-Сахалинск</strong><br>
-                <span class="text-gray-600 font-normal">ООО «Газпром добыча шельф Южно-Сахалинск», ООО «Сахалинская Энергия»</span>
-            </div>
+    <script id="partners-map-data" type="application/json">
+    [
+        {"city":"Москва","lat":55.7558,"lng":37.6173,"companies":["ООО «Газпром бурение» — бурение скважин ПАО «Газпром»."]},
+        {"city":"Иннополис","lat":55.752,"lng":48.744,"companies":["АНО ВО «Университет Иннополис» — IT-решения по задачам ПАО «Газпром»."]},
+        {"city":"Оренбург","lat":51.7682,"lng":55.0969,"companies":["ООО «Газпром добыча Оренбург»."]},
+        {"city":"Надым","lat":65.533,"lng":72.517,"companies":["ООО «Газпром добыча Надым»."]},
+        {"city":"Новый Уренгой","lat":66.083,"lng":76.68,"companies":["ООО «Газпромнефть Заполярье»","ООО «Газпром добыча Ямбург»","АО «Ачимгаз»","ООО «Ачим Девелопмент»","ОАО «Севернефтегазпром»"]},
+        {"city":"Томск","lat":56.4846,"lng":84.948,"companies":["ООО «Компания Ойлтим» — сервис по исследованию скважин месторождений ПАО «Газпром»."]},
+        {"city":"Иркутск","lat":52.2864,"lng":104.305,"companies":["ООО «Газпром добыча Иркутск»","ООО «Русгазбурение»"]},
+        {"city":"Южно-Сахалинск","lat":46.9591,"lng":142.738,"companies":["ООО «Газпром добыча шельф Южно-Сахалинск»","ООО «Сахалинская Энергия»"]}
+    ]
+    </script>
+
+    <details class="partners-directory">
+        <summary>Список организаций по городам</summary>
+        <div class="partners-directory-content">
+            <p>Тот же перечень доступен без взаимодействия с картой.</p>
+            <ul class="partners-directory-grid">
+                <li><h2>Новый Уренгой</h2><p>ООО «Газпромнефть Заполярье», ООО «Газпром добыча Ямбург», АО «Ачимгаз», ООО «Ачим Девелопмент», ОАО «Севернефтегазпром»</p></li>
+                <li><h2>Иркутск</h2><p>ООО «Газпром добыча Иркутск», ООО «Русгазбурение»</p></li>
+                <li><h2>Южно-Сахалинск</h2><p>ООО «Газпром добыча шельф Южно-Сахалинск», ООО «Сахалинская Энергия»</p></li>
+                <li><h2>Москва</h2><p>ООО «Газпром бурение» — бурение скважин ПАО «Газпром».</p></li>
+                <li><h2>Иннополис</h2><p>АНО ВО «Университет Иннополис» — IT-решения по задачам ПАО «Газпром».</p></li>
+                <li><h2>Томск</h2><p>ООО «Компания Ойлтим» — сервис по исследованию скважин месторождений ПАО «Газпром».</p></li>
+                <li><h2>Оренбург</h2><p>ООО «Газпром добыча Оренбург».</p></li>
+                <li><h2>Надым</h2><p>ООО «Газпром добыча Надым».</p></li>
+            </ul>
         </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-moscow" role="button" tabindex="0" aria-label="Москва, 1 организации" aria-expanded="false" aria-describedby="partner-popover-moscow">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label city-label-small">Москва</div>
-            <div id="partner-popover-moscow" role="note" class="popover map-popover">
-                <strong>ООО «Газпром бурение»</strong><br>
-                <span class="text-gray-600 font-normal">бурение всех скважин ПАО Газпром</span>
-            </div>
-        </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-innopolis" role="button" tabindex="0" aria-label="Иннополис, 1 организации" aria-expanded="false" aria-describedby="partner-popover-innopolis">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label city-label-innopolis">Иннополис</div>
-            <div id="partner-popover-innopolis" role="note" class="popover map-popover popover-position popover-position-innopolis">
-                <strong>АНО ВО Университет Иннополис</strong><br>
-                <span class="text-gray-600 font-normal">IT решения по задачам ПАО Газпром</span>
-            </div>
-        </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-tomsk" role="button" tabindex="0" aria-label="Томск, 1 организации" aria-expanded="false" aria-describedby="partner-popover-tomsk">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label city-label-small">Томск</div>
-            <div id="partner-popover-tomsk" role="note" class="popover map-popover popover-position popover-position-high">
-                <strong>ООО «Компания Ойлтим»</strong><br>
-                <span class="text-gray-600 font-normal">современный сервис по исследованию скважин месторождений ПАО Газпром</span>
-            </div>
-        </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-orenburg" role="button" tabindex="0" aria-label="Оренбург, 1 организации" aria-expanded="false" aria-describedby="partner-popover-orenburg">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label city-label-small">Оренбург</div>
-            <div id="partner-popover-orenburg" role="note" class="popover map-popover">
-                <strong>ООО «Газпром добыча Оренбург»</strong>
-            </div>
-        </div>
-
-        <div class="map-marker bg-gradient-to-r from-blue-500 to-blue-600 rounded-full absolute shadow-2xl hover:scale-110 transition-all duration-200 z-20 map-marker-position map-marker-nadym" role="button" tabindex="0" aria-label="Надым, 1 организации" aria-expanded="false" aria-describedby="partner-popover-nadym">
-            <div class="absolute inset-0 flex items-center justify-center text-white font-bold text-xs drop-shadow-lg">1</div>
-            <div class="city-label city-label-small">Надым</div>
-            <div id="partner-popover-nadym" role="note" class="popover map-popover">
-                <strong>ООО «Газпром добыча Надым»</strong>
-            </div>
-        </div>
-    </div>
-
-    <div class="absolute -translate-x-1/2 bottom-6 z-50 pointer-events-none w-full">
-        <div class="zoom-control-container partners-zoom-control relative pointer-events-auto mx-auto bg-black/40 backdrop-blur-md rounded-3xl p-4 shadow-2xl border border-white/40" role="group" aria-label="Управление масштабом карты">
-            <label class="sr-only" for="map-zoom">Масштаб карты</label>
-            <input id="map-zoom" type="range" min="80" max="800" value="80" step="1" aria-label="Масштаб карты" 
-                class="w-full h-3 bg-transparent rounded-full appearance-none cursor-pointer block pointer-events-auto shadow-lg">
-            <div id="zoom-value" aria-live="polite" class="absolute -top-16 py-2 rounded-2xl text-blue-600 font-bold text-lg shadow-2xl whitespace-nowrap transition-all duration-300 scale-0 origin-bottom z-10">
-                100%
-            </div>
-        </div>
-    </div>
-</div>
-
-<details class="partners-directory">
-    <summary>Список организаций по городам</summary>
-    <div class="partners-directory-content">
-        <p>Тот же перечень доступен без взаимодействия с картой.</p>
-        <ul class="partners-directory-grid">
-            <li><h2>Новый Уренгой</h2><p>ООО «Газпромнефть Заполярье», ООО «Газпром добыча Ямбург», АО «Ачимгаз», ООО «Ачим Девелопмент», ОАО «Севернефтегазпром»</p></li>
-            <li><h2>Иркутск</h2><p>ООО «Газпром добыча Иркутск», ООО «Русгазбурение»</p></li>
-            <li><h2>Южно-Сахалинск</h2><p>ООО «Газпром добыча шельф Южно-Сахалинск», ООО «Сахалинская Энергия»</p></li>
-            <li><h2>Москва</h2><p>ООО «Газпром бурение» — бурение всех скважин ПАО «Газпром».</p></li>
-            <li><h2>Иннополис</h2><p>АНО ВО «Университет Иннополис» — IT-решения по задачам ПАО «Газпром».</p></li>
-            <li><h2>Томск</h2><p>ООО «Компания Ойлтим» — сервис по исследованию скважин месторождений ПАО «Газпром».</p></li>
-            <li><h2>Оренбург</h2><p>ООО «Газпром добыча Оренбург».</p></li>
-            <li><h2>Надым</h2><p>ООО «Газпром добыча Надым».</p></li>
-        </ul>
-    </div>
-</details>
+    </details>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{% static 'js/partners.js' %}"></script>
 {% endblock %}
