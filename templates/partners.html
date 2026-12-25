@@ -3,10 +3,6 @@
 
 {% block title %}Партнёры{% endblock %}
 
-{% block extra_head %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
-{% endblock %}
-
 {% block content %}
 <div class="partners-page">
     <header class="partners-page-header">
@@ -24,10 +20,17 @@
             <span class="partners-map-count">8 городов · 14 организаций</span>
         </div>
         <div class="map-container partners-map-frame" role="region" aria-label="Интерактивная географическая карта партнёрских организаций России">
-            <div id="partners-map" class="partners-map-canvas" aria-label="Карта с расположением партнёров"></div>
-            <p id="partners-map-status" class="partners-map-status" role="status">Загрузка карты…</p>
+            <div id="partners-map" class="partners-map-canvas" aria-label="Карта с расположением партнёров">
+                <div class="partners-map-tiles" aria-hidden="true"></div>
+                <div class="partners-map-markers" aria-label="Города партнёров"></div>
+                <div class="partners-map-controls">
+                    <label for="partners-map-zoom">Масштаб <output id="partners-map-zoom-value" for="partners-map-zoom">100%</output></label>
+                    <input id="partners-map-zoom" type="range" min="250" max="650" step="10" value="350" aria-label="Масштаб карты">
+                </div>
+                <p id="partners-map-status" class="partners-map-status" role="status">Загрузка карты…</p>
+                <p class="partners-map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">© CARTO</a></p>
+            </div>
         </div>
-        <p class="partners-map-attribution">Карта использует данные OpenStreetMap и стиль Humanitarian OpenStreetMap Team.</p>
     </section>
 
     <script id="partners-map-data" type="application/json">
@@ -63,6 +66,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script defer src="{% static 'js/partners.js' %}?v=20261225"></script>
+<script defer src="{% static 'js/partners.js' %}?v=20261225-native-map"></script>
 {% endblock %}
