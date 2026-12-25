@@ -226,3 +226,27 @@ nav.site-header .nav-item:hover {
     nav.site-header .brand-logo-surface img { max-width: 76px; max-height: 44px; }
     nav.site-header .flex.items-center.space-x-4 { gap: .35rem; }
 }
+
+
+/* Keep hover outlines inside the navigation clipping box on every desktop width. */
+nav.site-header .nav-menu {
+    min-width: 0;
+    overflow: visible;
+}
+nav.site-header .nav-item:hover {
+    transform: none;
+    box-shadow: inset 0 0 0 1px rgba(0, 114, 206, .1), 0 3px 10px rgba(0, 91, 154, .08);
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+    nav.site-header .nav-item {
+        min-height: 42px;
+        padding-inline: .35rem;
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+    nav.site-header .nav-text { line-height: 1.2; }
+}
+@media (max-width: 900px) and (min-width: 769px) {
+    nav.site-header .brand-logo-surface img { max-width: 76px; max-height: 44px; }
+    nav.site-header .flex.items-center.space-x-4 { gap: .35rem; }
+}
