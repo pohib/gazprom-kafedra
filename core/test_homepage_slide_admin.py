@@ -68,4 +68,4 @@ class HomepageSlideAdminTests(TestCase):
         response = self.client.get(reverse("index"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '"crop_y": 50')
-        self.assertContains(response, "img/carousel/image-1.jpg")
+        self.assertContains(response, "/static/img/carousel/image-1.")
