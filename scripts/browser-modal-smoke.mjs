@@ -1222,7 +1222,8 @@ try {
     results.push(await testPlanCourseModal());
     results.push(await testPlanSkillsRendering());
     results.push(await testProfessorModal({ width: 1440, height: 1000 }, "desktop"));
-    results.push(await testProfessorModal({ width: 390, height: 844 }, "mobile"));\n    results.push(await testProfessorModal({ width: 320, height: 720 }, "compact-mobile"));
+    results.push(await testProfessorModal({ width: 390, height: 844 }, "mobile"));
+    results.push(await testProfessorModal({ width: 320, height: 720 }, "compact-mobile"));
     results.push(await testPinnedAssets());
     results.push(await testNewsModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
