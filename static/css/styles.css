@@ -3654,11 +3654,6 @@ body.graduate-modal-open::-webkit-scrollbar {
     font-size: .76rem;
     letter-spacing: .025em;
 }
-.homepage-content .homepage-hero-overline {
-    margin-top: 1.15rem;
-    color: #637482;
-    letter-spacing: .13em;
-}
 .homepage-content .homepage-hero-title {
     color: #20394c;
     font-size: clamp(2rem, 3.3vw, 3.15rem);
