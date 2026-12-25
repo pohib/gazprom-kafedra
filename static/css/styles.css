@@ -4542,3 +4542,26 @@ body.graduate-modal-open::-webkit-scrollbar {
     .homepage-task-item, .homepage-schemas .grid > div { transition: none; }
     .homepage-task-item:hover, .homepage-schemas .grid > div:hover { transform: none; }
 }
+
+
+/* The programme hero image is a complete visual, never a cropped background. */
+.homepage-content .homepage-hero-visual img {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    max-height: 480px;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    object-position: center;
+    background: #fff;
+}
+@media (max-width: 1023px) {
+    .homepage-content .homepage-hero-visual img {
+        max-height: 440px;
+    }
+}
+@media (max-width: 640px) {
+    .homepage-content .homepage-hero-visual img {
+        max-height: none;
+    }
+}
