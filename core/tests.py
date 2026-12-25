@@ -338,7 +338,7 @@ class CSPReportOnlyTests(TestCase):
         self.assertIn("Content-Security-Policy-Report-Only", response)
         self.assertIn("script-src 'self'", response["Content-Security-Policy-Report-Only"])
         self.assertIn("report-uri /csp-report/", response["Content-Security-Policy-Report-Only"])
-        self.assertIn("https://*.basemaps.cartocdn.com", response["Content-Security-Policy-Report-Only"])
+        self.assertIn("https://tile.openstreetmap.org", response["Content-Security-Policy-Report-Only"])
         self.assertNotIn("Content-Security-Policy", response)
         self.assertEqual(
             response["Reporting-Endpoints"],
