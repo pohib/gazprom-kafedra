@@ -76,7 +76,11 @@
 
             const fitMapToPartners = () => {
                 map.invalidateSize({ pan: false });
-                map.fitBounds(bounds, { padding: [28, 28], maxZoom: 5 });
+                if (window.matchMedia("(max-width: 640px)").matches) {
+                    map.setView([57, 78], 3.5, { animate: false });
+                } else {
+                    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 5 });
+                }
             };
             fitMapToPartners();
             L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
