@@ -560,9 +560,7 @@
 .partners-directory-grid li{min-width:0;padding:1rem;border:1px solid #E1EAF1;border-radius:10px;background:linear-gradient(145deg,#fff,#F8FBFD)}
 .partners-directory-grid h2{margin:0 0 .4rem;color:#17456D;font-size:.95rem;font-weight:800}
 .partners-directory-grid p{margin:0;color:#5D7487;font-size:.84rem;line-height:1.6;overflow-wrap:anywhere}
-@media(max-width:680px){.partners-page{padding-inline:.5rem}.partners-page-header{margin-top:1rem}.partners-page-intro{padding-inline:.25rem}.partners-map-frame{height:clamp(330px,112vw,470px)!important;border-radius:12px!important}.partners-map-frame .map-image-contain{padding:.35rem}.partners-map-frame .partners-zoom-control{max-width:min(280px,86vw);padding:.65rem .85rem}.partners-directory-grid{grid-template-columns:1fr}.partners-directory>summary{padding:1rem}.partners-directory-content{padding:0 .9rem .9rem}}
-@media(max-width:380px){.partners-map-frame{height:340px!important}.partners-map-frame .city-label{font-size:.62rem;padding:3px 6px}}
-@media(prefers-reduced-motion:reduce){.partners-map-frame .map-marker,.partners-directory>summary:after{transition:none!important}}
+
 
 /* Achievements: separate awards, research indicators, project records and photo stories. */
 .achievements-page-header{width:100%;text-align:center}
