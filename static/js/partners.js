@@ -3,13 +3,11 @@
         const mapElement = document.getElementById("partners-map");
         const dataElement = document.getElementById("partners-map-data");
         const status = document.getElementById("partners-map-status");
-        if (!mapElement || !dataElement || !status) return;
-
-        if (!window.L) {
-            status.textContent = "Не удалось загрузить карту. Список организаций доступен ниже.";
-            status.classList.add("is-visible");
-            return;
-        }
+        const tilesLayer = mapElement?.querySelector(".partners-map-tiles");
+        const markersLayer = mapElement?.querySelector(".partners-map-markers");
+        const zoomInput = document.getElementById("partners-map-zoom");
+        const zoomValue = document.getElementById("partners-map-zoom-value");
+        if (!mapElement || !dataElement || !status || !tilesLayer || !markersLayer || !zoomInput) return;
 
         let cities;
         try {
@@ -20,102 +18,182 @@
             return;
         }
 
-        try {
-            const map = L.map(mapElement, {
-                scrollWheelZoom: false,
-                zoomControl: true,
-                minZoom: 2,
-                maxZoom: 12,
-                zoomSnap: 0.5,
-                zoomDelta: 0.5,
-                preferCanvas: true,
-            });
-            window.partnerMap = map;
+        const TILE = 256;
+        const MIN_ZOOM = 2.5;
+        const MAX_ZOOM = 6.5;
+        let zoom = Number(zoomInput.value) / 100;
+        let center = { lat: 57, lng: 78 };
+        let drag = null;
+        let generation = 0;
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const project = (lat, lng, z) => {
+            const safeLat = clamp(lat, -85.05112878, 85.05112878);
+            const world = TILE * Math.pow(2, z);
+            const sin = Math.sin(safeLat * Math.PI / 180);
+            return {
+                x: (lng + 180) / 360 * world,
+                y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world,
+            };
+        };
+        const unproject = (x, y, z) => {
+            const world = TILE * Math.pow(2, z);
+            return {
+                lng: x / world * 360 - 180,
+                lat: 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * y / world)),
+            };
+        };
 
-            const tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
-                maxZoom: 19,
-                subdomains: "abc",
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · Style by <a href="https://www.hotosm.org/" target="_blank" rel="noopener noreferrer">Humanitarian OpenStreetMap Team</a> · Hosted by <a href="https://openstreetmap.fr/" target="_blank" rel="noopener noreferrer">OpenStreetMap France</a>',
-            });
-            tileLayer.on("loading", () => {
-                window.partnerMapTilesReady = false;
-            });
-            tileLayer.on("load", () => {
-                window.partnerMapTilesReady = true;
-                status.textContent = cities.length + " городов · "
-                    + cities.reduce((sum, city) => sum + city.companies.length, 0)
-                    + " организаций";
-                status.classList.add("is-visible");
-                window.dispatchEvent(new CustomEvent("partners-map-tiles-ready", {
-                    detail: { zoom: map.getZoom() },
-                }));
-            });
-            tileLayer.on("tileerror", () => {
-                status.textContent = "Часть картографических тайлов недоступна. Список организаций доступен ниже.";
-                status.classList.add("is-visible");
-            });
-            tileLayer.addTo(map);
+        const render = () => {
+            const rect = mapElement.getBoundingClientRect();
+            const width = Math.max(1, rect.width);
+            const height = Math.max(1, rect.height);
+            const z = Math.floor(zoom);
+            const scale = Math.pow(2, zoom - z);
+            const worldTiles = Math.pow(2, z);
+            const centerPoint = project(center.lat, center.lng, z);
+            const left = centerPoint.x - width / (2 * scale);
+            const right = centerPoint.x + width / (2 * scale);
+            const top = centerPoint.y - height / (2 * scale);
+            const bottom = centerPoint.y + height / (2 * scale);
+            const startX = Math.floor(left / TILE) - 1;
+            const endX = Math.floor(right / TILE) + 1;
+            const startY = Math.max(0, Math.floor(top / TILE) - 1);
+            const endY = Math.min(worldTiles - 1, Math.floor(bottom / TILE) + 1);
+            const currentGeneration = ++generation;
+            let pending = 0;
+            let loaded = 0;
+            let failed = 0;
+            tilesLayer.replaceChildren();
 
-            const bounds = [];
-            cities.forEach((city) => {
-                const count = city.companies.length;
-                const icon = L.divIcon({
-                    className: "partner-map-marker-shell",
-                    html: '<span class="partner-map-marker" aria-hidden="true">' + count + "</span>",
-                    iconSize: [42, 42],
-                    iconAnchor: [21, 21],
-                });
-                const marker = L.marker([city.lat, city.lng], {
-                    icon,
-                    title: city.city + ": " + count + " организаций",
-                    alt: city.city,
-                    keyboard: true,
-                }).addTo(map);
-
-                const popup = document.createElement("div");
-                popup.className = "partner-map-popup";
-                const heading = document.createElement("h3");
-                heading.textContent = city.city;
-                const list = document.createElement("ul");
-                city.companies.forEach((company) => {
-                    const item = document.createElement("li");
-                    item.textContent = company;
-                    list.appendChild(item);
-                });
-                popup.append(heading, list);
-                marker.bindPopup(popup, { maxWidth: 320, minWidth: 210, closeButton: true });
-                marker.bindTooltip(city.city, {
-                    direction: "top",
-                    offset: [0, -18],
-                    className: "partner-map-tooltip",
-                });
-                bounds.push([city.lat, city.lng]);
-            });
-
-            const fitMapToPartners = () => {
-                map.invalidateSize({ pan: false });
-                if (window.matchMedia("(max-width: 640px)").matches) {
-                    map.setView([57, 78], 3.5, { animate: false });
-                } else {
-                    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 5 });
+            for (let ty = startY; ty <= endY; ty += 1) {
+                for (let tx = startX; tx <= endX; tx += 1) pending += 1;
+            }
+            const finishTile = ok => {
+                if (currentGeneration !== generation) return;
+                if (ok) loaded += 1;
+                else failed += 1;
+                if (loaded + failed === pending) {
+                    window.partnerMapTilesReady = loaded > 0;
+                    status.textContent = loaded === pending
+                        ? cities.length + " городов · " + cities.reduce((sum, city) => sum + city.companies.length, 0) + " организаций"
+                        : loaded
+                            ? "Часть картографических тайлов недоступна. Список организаций доступен ниже."
+                            : "Не удалось загрузить карту. Список организаций доступен ниже.";
+                    status.classList.add("is-visible");
+                    if (loaded) window.dispatchEvent(new CustomEvent("partners-map-tiles-ready", {
+                        detail: { zoom, loadedTiles: loaded, failedTiles: failed },
+                    }));
                 }
             };
-            fitMapToPartners();
-            L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
-            map.whenReady(() => {
-                window.partnerMapReady = true;
-                window.dispatchEvent(new CustomEvent("partners-map-ready", {
-                    detail: { cities: cities.length },
-                }));
+
+            for (let ty = startY; ty <= endY; ty += 1) {
+                for (let tx = startX; tx <= endX; tx += 1) {
+                    const wrappedX = ((tx % worldTiles) + worldTiles) % worldTiles;
+                    const image = document.createElement("img");
+                    image.className = "partners-map-tile";
+                    image.alt = "";
+                    image.draggable = false;
+                    image.decoding = "async";
+                    image.src = "https://" + ["a", "b", "c", "d"][(wrappedX + ty) % 4]
+                        + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + wrappedX + "/" + ty + ".png";
+                    image.style.width = (TILE * scale) + "px";
+                    image.style.height = (TILE * scale) + "px";
+                    image.style.left = ((tx * TILE - centerPoint.x) * scale + width / 2) + "px";
+                    image.style.top = ((ty * TILE - centerPoint.y) * scale + height / 2) + "px";
+                    image.addEventListener("load", () => finishTile(true), { once: true });
+                    image.addEventListener("error", () => finishTile(false), { once: true });
+                    tilesLayer.appendChild(image);
+                }
+            }
+
+            markersLayer.replaceChildren();
+            cities.forEach(city => {
+                const point = project(city.lat, city.lng, z);
+                let dx = point.x - centerPoint.x;
+                if (dx > TILE * worldTiles / 2) dx -= TILE * worldTiles;
+                if (dx < -TILE * worldTiles / 2) dx += TILE * worldTiles;
+                const marker = document.createElement("button");
+                marker.type = "button";
+                marker.className = "partner-map-marker";
+                marker.style.left = (width / 2 + dx * scale) + "px";
+                marker.style.top = (height / 2 + (point.y - centerPoint.y) * scale) + "px";
+                marker.textContent = String(city.companies.length);
+                marker.title = city.city;
+                marker.setAttribute("aria-label", city.city + ": " + city.companies.length + " организаций");
+                marker.addEventListener("click", () => {
+                    mapElement.querySelector(".partner-map-popup")?.remove();
+                    const popup = document.createElement("section");
+                    popup.className = "partner-map-popup";
+                    popup.setAttribute("role", "dialog");
+                    popup.setAttribute("aria-label", "Партнёры: " + city.city);
+                    const close = document.createElement("button");
+                    close.type = "button";
+                    close.className = "partner-map-popup-close";
+                    close.setAttribute("aria-label", "Закрыть список");
+                    close.textContent = "×";
+                    close.addEventListener("click", () => popup.remove());
+                    const heading = document.createElement("h3");
+                    heading.textContent = city.city;
+                    const list = document.createElement("ul");
+                    city.companies.forEach(company => {
+                        const item = document.createElement("li");
+                        item.textContent = company;
+                        list.appendChild(item);
+                    });
+                    popup.append(close, heading, list);
+                    mapElement.appendChild(popup);
+                });
+                markersLayer.appendChild(marker);
             });
-            window.addEventListener("resize", fitMapToPartners, { passive: true });
-            window.requestAnimationFrame(() => window.requestAnimationFrame(fitMapToPartners));
-            window.setTimeout(fitMapToPartners, 160);
-        } catch (error) {
-            status.textContent = "Не удалось инициализировать карту. Список организаций доступен ниже.";
-            status.classList.add("is-visible");
-            console.error("Partner map initialization failed:", error);
-        }
+        };
+
+        const updateZoom = () => {
+            zoom = clamp(Number(zoomInput.value) / 100, MIN_ZOOM, MAX_ZOOM);
+            zoomValue.value = Math.round((zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM) * 100) + "%";
+            zoomValue.textContent = zoomValue.value;
+            render();
+        };
+        zoomInput.addEventListener("input", updateZoom);
+        mapElement.addEventListener("wheel", event => {
+            if (event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            zoomInput.value = String(clamp(Number(zoomInput.value) + (event.deltaY < 0 ? 20 : -20), 250, 650));
+            updateZoom();
+        }, { passive: false });
+        mapElement.addEventListener("pointerdown", event => {
+            if (event.target.closest("button,input,.partners-map-popup,.partners-map-controls,.partners-map-attribution")) return;
+            drag = { x: event.clientX, y: event.clientY, center: { ...center } };
+            mapElement.setPointerCapture(event.pointerId);
+            mapElement.classList.add("is-dragging");
+        });
+        mapElement.addEventListener("pointermove", event => {
+            if (!drag) return;
+            const z = Math.floor(zoom);
+            const scale = Math.pow(2, zoom - z);
+            const origin = project(drag.center.lat, drag.center.lng, z);
+            const next = unproject(origin.x - (event.clientX - drag.x) / scale,
+                origin.y - (event.clientY - drag.y) / scale, z);
+            center = { lat: clamp(next.lat, -80, 80), lng: next.lng };
+            render();
+        });
+        const stopDrag = () => { drag = null; mapElement.classList.remove("is-dragging"); };
+        mapElement.addEventListener("pointerup", stopDrag);
+        mapElement.addEventListener("pointercancel", stopDrag);
+        window.addEventListener("resize", render, { passive: true });
+
+        window.partnerMap = {
+            getZoom: () => zoom,
+            setZoom: value => {
+                zoomInput.value = String(Math.round(clamp(value, MIN_ZOOM, MAX_ZOOM) * 100));
+                updateZoom();
+            },
+            getCenter: () => ({ ...center }),
+            setCenter: value => { center = { ...value }; render(); },
+        };
+        window.partnerMapReady = true;
+        window.partnerMapTilesReady = false;
+        updateZoom();
+        window.dispatchEvent(new CustomEvent("partners-map-ready", { detail: { cities: cities.length } }));
     };
 
     if (document.readyState === "loading") {
