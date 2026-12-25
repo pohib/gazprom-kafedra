@@ -7,6 +7,9 @@
         const markersLayer = mapElement?.querySelector(".partners-map-markers");
         const zoomInput = document.getElementById("partners-map-zoom");
         const zoomValue = document.getElementById("partners-map-zoom-value");
+        const zoomIn = document.getElementById("partners-map-zoom-in");
+        const zoomOut = document.getElementById("partners-map-zoom-out");
+        const resetView = document.getElementById("partners-map-reset");
         if (!mapElement || !dataElement || !status || !tilesLayer || !markersLayer || !zoomInput) return;
 
         let cities;
@@ -154,6 +157,18 @@
             render();
         };
         zoomInput.addEventListener("input", updateZoom);
+        const changeZoom = delta => {
+            zoomInput.value = String(clamp(Number(zoomInput.value) + delta, 250, 650));
+            updateZoom();
+        };
+        zoomIn?.addEventListener("click", () => changeZoom(25));
+        zoomOut?.addEventListener("click", () => changeZoom(-25));
+        resetView?.addEventListener("click", () => {
+            center = { lat: 57, lng: 90 };
+            zoomInput.value = "300";
+            mapElement.querySelector(".partner-map-popup")?.remove();
+            updateZoom();
+        });
         mapElement.addEventListener("wheel", event => {
             if (event.ctrlKey || event.metaKey) return;
             event.preventDefault();
