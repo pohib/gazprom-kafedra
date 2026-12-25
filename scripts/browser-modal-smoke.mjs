@@ -422,6 +422,10 @@ async function testAdmissionAndEventDetail() {
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(baseURL + "/enrollment/", { waitUntil: "domcontentloaded" });
     await page.locator(".admission-page").waitFor({ state: "visible" });
+    await page.waitForFunction(() => {
+        const element = document.querySelector(".admission-page");
+        return element && Number(getComputedStyle(element).opacity) >= 0.99;
+    }, null, { timeout: 5000 });
     await check(await page.locator(".admission-step[role='listitem']").count() === 8,
         "Admission page: expected all eight original steps");
     await check(await page.locator(".admission-stats .number-container").count() === 2,
@@ -878,16 +882,58 @@ async function testCalendarInteractions() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
     const page = await context.newPage();
     await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
+    const calendarWidths = [];
+    for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => {
+            const rect = selector => {
+                const element = document.querySelector(selector);
+                const r = element?.getBoundingClientRect();
+                return r ? { left: r.left, right: r.right, width: r.width } : null;
+            };
+            return {
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                calendar: rect(".calendar-visual"),
+                days: rect(".calendar-grid[aria-label='Дни месяца']"),
+            };
+        });
+        await check(metrics.document <= width + 1,
+            "Calendar: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        for (const [label, box] of Object.entries({ calendar: metrics.calendar, days: metrics.days })) {
+            if (box) await check(box.left >= -1 && box.right <= width + 1,
+                "Calendar: " + label + " exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
+        }
+        calendarWidths.push({ width, ...metrics });
+        if (width === 390) await page.screenshot({ path: outputDir + "/calendar-mobile.png", fullPage: true });
+        if (width === 1440) await page.screenshot({ path: outputDir + "/calendar-desktop.png", fullPage: true });
+    }
     const month = page.locator('[data-calendar-action="select-month"]').first();
     const monthValue = await month.getAttribute("data-month");
-    await month.click();
+    await check(await month.evaluate(element => element.tagName) === "BUTTON",
+        "Calendar: month selectors must be native buttons");
+    await check(Boolean(await month.getAttribute("aria-label")) && await month.getAttribute("aria-pressed") !== null,
+        "Calendar: month selector is missing its accessible state");
+    await month.focus();
+    await page.keyboard.press("Enter");
     await page.waitForURL(url => url.pathname.includes("/month/" + monthValue + "/"));
-    await page.locator('[data-calendar-action="select-day"]').first().click();
+    const selectedMonth = page.locator('[data-calendar-action="select-month"][aria-pressed="true"]');
+    await check(await selectedMonth.count() === 1,
+        "Calendar: selected month must expose aria-pressed=true");
+    const day = page.locator('[data-calendar-action="select-day"]').first();
+    await check(await day.evaluate(element => element.tagName) === "BUTTON",
+        "Calendar: day selectors must be native buttons");
+    await check(Boolean(await day.getAttribute("aria-label")) && await day.getAttribute("aria-pressed") !== null,
+        "Calendar: day selector is missing its accessible label or state");
+    await day.focus();
+    await page.keyboard.press("Enter");
     await page.waitForURL(url => /\/day\/\d+\//.test(url.pathname));
+    await check(await page.locator('[data-calendar-action="select-day"][aria-pressed="true"]').count() === 1,
+        "Calendar: selected day must expose aria-pressed=true");
     await page.locator('[data-calendar-action="reset"]').click();
     await page.waitForURL(url => url.pathname === "/events/calendar/");
     await context.close();
-    return { label: "calendar-controls", status: "passed" };
+    return { label: "calendar-controls-responsive-and-keyboard", status: "passed", calendarWidths };
 }
 
 async function testMobileNavigation() {

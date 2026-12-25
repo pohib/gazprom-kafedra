@@ -24,7 +24,7 @@
                 </div>
             </div>
             <div class="calendar-visual mx-auto mb-20">
-                <div class="calendar-nav">
+                <nav class="calendar-nav" aria-label="Навигация по годам">
                     {% if current_year > years.0 %}
                     <button class="calendar-nav-btn" data-calendar-action="change-year" data-direction="-1">‹ {{ current_year|add:"-1" }}</button>
                     {% else %}
@@ -40,24 +40,26 @@
                     {% else %}
                     <button class="calendar-nav-btn opacity-0 cursor-default" disabled>›</button>
                     {% endif %}
-                </div>
+                </nav>
 
                 
-                <div class="calendar-month-switch mb-8">
+                <nav class="calendar-month-switch mb-8" aria-label="Выбор месяца">
                     {% for month_num in months %}
-                    <button class="month-btn 
+                    <button type="button" class="month-btn
                         {% if month_num == selected_month %}active{% endif %}
-                        {% if month_num in months_with_events %}has-events{% endif %}" 
+                        {% if month_num in months_with_events %}has-events{% endif %}"
+                        aria-pressed="{% if month_num == selected_month %}true{% else %}false{% endif %}"
+                        aria-label="{{ month_num|get_month_name }}{% if month_num in months_with_events %}, есть мероприятия{% endif %}"
                         data-calendar-action="select-month" data-month="{{ month_num }}">
                         {{ month_num|get_month_name }}
                         {% if month_num in months_with_events %}
-                        <span class="event-indicator"></span>
+                        <span class="event-indicator" aria-hidden="true"></span>
                         {% endif %}
                     </button>
                     {% endfor %}
                 </div>
 
-                <div class="calendar-grid mb-6">
+                <div class="calendar-grid mb-6" role="group" aria-label="Дни недели">
                     <div class="calendar-day-header">Пн</div>
                     <div class="calendar-day-header">Вт</div>
                     <div class="calendar-day-header">Ср</div>
@@ -67,19 +69,20 @@
                     <div class="calendar-day-header">Вс</div>
                 </div>
 
-                <div class="calendar-grid">
+                <div class="calendar-grid" role="group" aria-label="Дни месяца">
                     {% for day_num in days %}
                     <div class="calendar-cell">
-                        <div class="calendar-day 
-                            {% if day_num in days_with_events_count %}has-events{% endif %}
+                        <button type="button" class="calendar-day {% if day_num in days_with_events_count %}has-events{% endif %}
                             {% if day_num == selected_day %}active{% endif %}
-                            {% if day_num == now.day and selected_year == now.year and selected_month == now.month %}today{% endif %}"
-                            data-calendar-action="select-day" data-day="{{ day_num }}">
+                            {% if day_num == now.day and selected_year == now.year and selected_month == now.month %}today{% endif %}" data-calendar-action="select-day" data-day="{{ day_num }}"
+                            aria-label="Выбрать {{ day_num }} {{ selected_month|get_month_name|lower }} {{ selected_year }}{% if day_num in days_with_events_count %}, событий: {{ days_with_events_count|get_item:day_num }}{% endif %}"
+                            aria-pressed="{% if day_num == selected_day %}true{% else %}false{% endif %}"
+                            {% if day_num == now.day and selected_year == now.year and selected_month == now.month %}aria-current="date"{% endif %}>
                             <span class="day-number">{{ day_num }}</span>
                             {% if day_num in days_with_events_count %}
-                            <div class="event-badge">{{ days_with_events_count|get_item:day_num }}</div>
+                            <span class="event-badge" aria-hidden="true">{{ days_with_events_count|get_item:day_num }}</span>
                             {% endif %}
-                        </div>
+                        </button>
                     </div>
                     {% endfor %}
                 </div>
@@ -94,36 +97,30 @@
 
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+            <div class="calendar-event-list grid grid-cols-1 md:grid-cols-2 gap-6">
                 {% if events %}
                     {% for event in events %}
                     <a href="{% url 'news:event_detail' event.pk %}"
-                    class="calendar-event-card group event-card rounded-3xl p-8 hover:shadow-[0_35px_60px_rgba(0,94,184,0.25)] transition-all duration-500 overflow-hidden border border-gray-100/50">
+                    class="calendar-event-card group event-card rounded-2xl p-6 overflow-hidden">
 
                         <div class="flex flex-col h-full">
-                            <div class="relative mb-8 h-64 rounded-3xl overflow-hidden group-hover:scale-110 transition-all duration-700">
+                            <div class="calendar-event-media relative mb-6 rounded-2xl overflow-hidden">
                                 {% if event.image %}
-                                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-full object-cover">
+                                    <img src="{{ event.image.url }}" alt="{{ event.title }}" class="w-full h-full object-cover" loading="lazy" decoding="async">
                                 {% else %}
-                                    <div class="w-full h-full bg-gradient-to-br from-[var(--gazprom-blue)] via-[var(--gazprom-blue-dark)] to-[var(--gazprom-gold)] flex items-center justify-center">
-                                        <svg class="w-24 h-24 text-white/80" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"/>
-                                        </svg>
-                                    </div>
+                                    <div class="calendar-event-placeholder"><i class="far fa-calendar-alt" aria-hidden="true"></i></div>
                                 {% endif %}
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                
                             </div>
 
-                            <h2 class="text-2xl xl:text-3xl font-black text-[var(--gazprom-dark)] mb-6 group-hover:text-[var(--gazprom-blue)] transition-all duration-300 line-clamp-2 leading-tight">
+                            <h2 class="calendar-event-title text-2xl font-bold mb-5 line-clamp-2 leading-tight">
                                 {{ event.title }}
                             </h2>
 
-                            <div class="space-y-4 mb-8">
+                            <div class="calendar-event-details space-y-3 mb-6">
                                 {% if event.event_date_start %}
-                                <div class="flex items-center p-4 bg-date-soft rounded-2xl border border-blue-100/50">
-                                    <span class="w-12 h-12 bg-gazprom-solid text-white rounded-2xl flex items-center justify-center mr-4 text-xl font-bold shadow-lg">
-                                        📅
-                                    </span>
+                                <div class="calendar-event-meta-row calendar-event-meta-date">
+                                    <span class="calendar-event-meta-icon"><i class="far fa-calendar-alt" aria-hidden="true"></i></span>
                                     <div class="font-semibold text-lg">
                                         {% if event.event_date_end %}
                                             {{ event.event_date_start|date:"d.m.Y" }} — {{ event.event_date_end|date:"d.m.Y" }}
@@ -135,17 +132,15 @@
                                 {% endif %}
 
                                 {% if event.registration_deadline %}
-                                <div class="flex items-center p-4 bg-deadline-soft rounded-2xl border border-orange-100/50">
-                                    <span class="w-12 h-12 bg-orange-500 text-white rounded-2xl flex items-center justify-center mr-4 text-xl font-bold shadow-lg">
-                                        ⏰
-                                    </span>
+                                <div class="calendar-event-meta-row calendar-event-meta-deadline">
+                                    <span class="calendar-event-meta-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
                                     <span class="font-semibold text-lg">Заявки до: {{ event.registration_deadline|date:"d.m.Y" }}</span>
                                 </div>
                                 {% endif %}
 
                                 {% if event.location %}
-                                <div class="flex items-center p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border border-green-100/50">
-                                    <span class="w-12 h-12 bg-green-500 text-white rounded-2xl flex items-center justify-center mr-4 text-xl font-bold shadow-lg">📍</span>
+                                <div class="calendar-event-meta-row calendar-event-meta-location">
+                                    <span class="calendar-event-meta-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></span>
                                     <span class="font-semibold text-lg">{{ event.location }}</span>
                                 </div>
                                 {% endif %}
@@ -161,8 +156,8 @@
                             </div>
                             {% endif %}
 
-                            <div class="mt-auto pt-8 border-t border-gray-200/50">
-                                <span class="inline-block px-10 py-4 filter-btn bg-gradient-to-r from-[var(--gazprom-blue)] to-[var(--gazprom-blue-dark)] hover:from-[var(--gazprom-blue-dark)] hover:to-[var(--gazprom-blue)] text-white font-black text-xl rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:-translate-y-2">
+                            <div class="calendar-event-footer mt-auto pt-5">
+                                <span class="calendar-event-action">
                                     Подробнее <span class="ml-2">→</span>
                                 </span>
                             </div>
@@ -170,7 +165,7 @@
                     </a>
                     {% endfor %}
                 {% else %}
-                    <div class="col-span-full py-16 text-center">
+                    <div class="calendar-empty-state col-span-full py-16 text-center">
                         <div class="inline-flex items-center justify-center space-x-8 mb-8">
                             <div class="flex-shrink-0">
                                 <svg class="w-36 h-36 text-blue-400/80" fill="currentColor" viewBox="0 0 20 20">
@@ -178,7 +173,7 @@
                                 </svg>
                             </div>
                             <div class="text-left">
-                                <h3 class="text-5xl font-bold text-gray-800 mt-10 leading-tight">
+                                <h3 class="calendar-empty-title">
                                     {% if selected_day %}
                                         На {{ selected_day }} {{ selected_month|get_month_name|lower }} {{ selected_year }} года<br>мероприятий не запланировано
                                     {% elif selected_month %}
@@ -189,7 +184,7 @@
                                         На данный момент мероприятий нет
                                     {% endif %}
                                 </h3>
-                                <p class="text-gray-600 text-lg mt-4">
+                                <p class="calendar-empty-description">
                                     Выберите другую дату
                                 </p>
                             </div>
@@ -199,15 +194,15 @@
             </div>
             {% if events.has_other_pages %}
             <div class="flex justify-center mt-24">
-                <nav class="glass-nav rounded-3xl p-6 flex space-x-4">
+                <nav class="calendar-pagination rounded-3xl p-5 flex flex-wrap items-center justify-center gap-3" aria-label="Страницы мероприятий">
                     {% if events.has_previous %}
                         <a href="?page={{ events.previous_page_number }}{% if year %}&year={{ year }}{% endif %}{% if month %}&month={{ month }}{% endif %}{% if day %}&day={{ day }}{% endif %}" 
-                            class="px-8 py-4 bg-white/70 hover:bg-white text-gray-800 font-bold rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300">
+                            class="calendar-pagination-link">
                             ‹ Предыдущая
                         </a>
                     {% endif %}
                     
-                    <span class="px-12 py-4 bg-gradient-to-r from-[var(--gazprom-blue)] to-[var(--gazprom-blue-dark)] text-white font-black rounded-2xl shadow-2xl min-w-[200px] text-center">
+                    <span class="calendar-pagination-current">
                         {{ events.number }} / {{ events.paginator.num_pages }}
                     </span>
                     
