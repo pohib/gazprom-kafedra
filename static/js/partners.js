@@ -20,7 +20,8 @@
         return;
     }
 
-    const map = L.map(mapElement, {
+    try {
+        const map = L.map(mapElement, {
         scrollWheelZoom: false,
         zoomControl: true,
         minZoom: 3,
@@ -78,8 +79,13 @@
         status.textContent = "Часть картографических тайлов недоступна. Список организаций доступен ниже.";
         status.classList.add("is-visible");
     });
-    window.addEventListener("resize", () => map.invalidateSize(), { passive: true });
-    window.setTimeout(() => map.invalidateSize(), 120);
+        window.addEventListener("resize", () => map.invalidateSize(), { passive: true });
+        window.setTimeout(() => map.invalidateSize(), 120);
+    } catch (error) {
+        status.textContent = "Не удалось инициализировать карту. Список организаций доступен ниже.";
+        status.classList.add("is-visible");
+        console.error("Partner map initialization failed:", error);
+    }
     };
 
     if (document.readyState === "loading") {
