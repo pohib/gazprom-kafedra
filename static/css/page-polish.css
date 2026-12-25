@@ -1273,16 +1273,6 @@
     .news-page-title.event-title { font-size: clamp(1.1rem, 5.2vw, 1.65rem); }
 }
 
-/* SVG Gazprom watermark remains visible on a clean white tile. */
-.homepage-gazprom-watermark {
-    padding: .9rem;
-    border: 1px solid #dce7ef;
-    border-radius: 14px;
-    background: #fff;
-    opacity: .76;
-    filter: none;
-}
-
 /* Keep the programme label visually separate from the degree title. */
 .homepage-hero-copy .homepage-hero-kicker{margin:0 0 1.15rem;vertical-align:top}
 .homepage-hero-copy .homepage-hero-title{margin-top:0}
