@@ -262,75 +262,10 @@ html, body {
     }
 }
 
-@keyframes backgroundScroll {
-    100% {
-        background-position: 0px -400%;
-    }
-}
-
-.hero-wrapper {
-    position: relative;
-    width: 100%;
-    height: 400px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.hero {
-    z-index: 1;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background-image: url("../img/abstract-2.png");
-    perspective: 1000px;
-    perspective-origin: 50% 50%;
-    background-size: cover;
-    background-position: center top;
-    animation: backgroundScroll 300s linear infinite;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    color: white;
-    opacity: 80%;
-    border-radius: 15px;
-    overflow: hidden;
-}
-
-@media (prefers-reduced-motion) {
-    .hero {
-        animation: backgroundScroll 800s linear infinite;
-    }
-}
-
-.hero::before {
-    content: '';
-    position: absolute;
-    top: -10px;
-    bottom: -10px;
-    left: -10px;
-    right: -10px;
-    border: 1px solid transparent;
-    border-radius: 25px;
-    background: inherit;
-    filter: blur(5px);
-    z-index: -1; /* Ensures the blur effect is below the content */
-}
-
 .flex.justify-center.space-x-2.mb-4 {
     flex-wrap: wrap;
     gap: 8px;
     justify-content: center;
-}
-.hero-title {
-    font-size: 2.5em;
-    font-weight: bold;
-}
-
-.hero-subtitle {
-    font-size: 1.1em;
 }
 /* Keep the homepage image viewer above the fixed site navigation. */
 #previewModal {
@@ -3765,7 +3700,6 @@ body.graduate-modal-open::-webkit-scrollbar {
 .homepage-content #targetSection .homepage-carousel-shell,
 .homepage-content .feature-card,
 .homepage-content .task-container,
-.homepage-content .hero,
 .homepage-content #places-block > div,
 .homepage-content #location-block > div {
     box-shadow: 0 12px 30px rgba(24, 53, 76, .12);
@@ -4381,31 +4315,6 @@ body.graduate-modal-open::-webkit-scrollbar {
     color: #425665;
     line-height: 1.55;
 }
-.homepage-content .hero-wrapper {
-    height: auto;
-    min-height: 260px;
-}
-.homepage-content .hero {
-    min-height: 260px;
-    height: auto;
-    padding: 3rem 1.5rem;
-    border: 0;
-    border-radius: 4px;
-    background-image: linear-gradient(rgba(12, 39, 59, .66), rgba(12, 39, 59, .66)), url("../img/abstract-2.png");
-    animation: none;
-    opacity: 1;
-}
-.homepage-content .hero-title {
-    max-width: 850px;
-    font-size: clamp(1.7rem, 3vw, 2.5rem);
-    line-height: 1.2;
-}
-.homepage-content .hero-subtitle {
-    max-width: 720px;
-    margin-top: .75rem;
-    color: #edf5fa;
-    line-height: 1.6;
-}
 .homepage-content .homepage-section-intro {
     max-width: 760px;
     margin: 0 auto 1.5rem;
@@ -4548,9 +4457,6 @@ body.graduate-modal-open::-webkit-scrollbar {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .homepage-content .hero {
-        animation: none;
-    }
     .homepage-content .feature-card:hover {
         transform: none;
     }
@@ -5045,6 +4951,7 @@ body.graduate-modal-open::-webkit-scrollbar {
 .homepage-task-heading-copy > span { color: #647d91; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .homepage-task-heading-copy .home-section-title { margin: 0; padding: 0; border: 0; font-size: clamp(1.5rem, 2.4vw, 2rem); }
 .homepage-task-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.2rem, 3vw, 3rem); margin-top: .5rem; }
+.homepage-task-list > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
 .homepage-task-item { position: relative; min-width: 0; min-height: 112px; align-items: flex-start; gap: .9rem; padding: 1.35rem .75rem 1.35rem 2.2rem; border: 0; border-bottom: 1px solid #e5edf2; border-radius: 0; background: #fff; box-shadow: none; animation: none; transition: background-color .18s ease, padding-left .18s ease; }
 .homepage-task-item:hover { padding-left: 2.4rem; background: #f7fafc; }
 .homepage-task-item::before { top: 1.35rem; left: 0; width: 1.55rem; height: 1.55rem; border: 1px solid #c9dce8; border-radius: 4px; background: #edf5fa; color: #005b91; font-size: .72rem; }
