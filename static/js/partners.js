@@ -95,8 +95,7 @@
                     image.alt = "";
                     image.draggable = false;
                     image.decoding = "async";
-                    image.src = "https://" + ["a", "b", "c", "d"][(wrappedX + ty) % 4]
-                        + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + wrappedX + "/" + ty + ".png";
+                    image.src = "https://tile.openstreetmap.org/" + z + "/" + wrappedX + "/" + ty + ".png";
                     image.style.width = (TILE * scale) + "px";
                     image.style.height = (TILE * scale) + "px";
                     image.style.left = ((tx * TILE - centerPoint.x) * scale + width / 2) + "px";
