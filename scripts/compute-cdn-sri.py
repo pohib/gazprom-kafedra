@@ -17,8 +17,10 @@ EXPECTED_SRI = {
         "sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x",
     "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js":
         "sha384-V27yAyb3yYhZbiwaK9Sgxh9Cywkf/H2al4wcrcp/hKF9ZYT7d5saGJFoO/0v1Cgs",
-    "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js":
-        "sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css":
+        "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
+    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js":
+        "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
 }
 
 
@@ -71,8 +73,12 @@ def main():
             errors.append(f"Unexpected response for pinned browser asset: {url}")
             continue
 
-        actual = "sha384-" + base64.b64encode(
-            hashlib.sha384(content).digest()
+        algorithm = expected.split("-", 1)[0]
+        if algorithm not in {"sha256", "sha384", "sha512"}:
+            errors.append(f"Unsupported SRI algorithm for {url}: {algorithm}")
+            continue
+        actual = algorithm + "-" + base64.b64encode(
+            hashlib.new(algorithm, content).digest()
         ).decode("ascii")
         if actual != expected:
             errors.append(f"CDN bytes no longer match the pinned SRI value: {url}")
