@@ -547,3 +547,59 @@ fieldset.module.aligned > .description {
         padding-left: 10px;
     }
 }
+
+/* Contrast and login-page shell corrections. */
+:root {
+    --admin-ink: #12324b;
+    --admin-muted: #526b7e;
+}
+.admin-login-page #header {
+    display: none !important;
+}
+.admin-login-page #nav-sidebar,
+.admin-login-page .admin-footer,
+.admin-login-page #user-tools {
+    display: none !important;
+}
+.admin-login-page #container {
+    min-height: 100vh;
+    justify-content: center;
+}
+.admin-login-page #content {
+    margin: 0 auto;
+}
+#content-main,
+#content-main p,
+#content-main li,
+#content-main label,
+#content-main td,
+#content-main th,
+#content-main .help,
+#content-main .helptext,
+.admin-brand-copy strong,
+.admin-dashboard-title,
+.admin-dashboard-section-title,
+.admin-app-card-header h3 {
+    color: #12324b;
+}
+#content-main .admin-dashboard-description,
+#content-main .admin-empty,
+#content-main .admin-breadcrumbs [aria-current="page"],
+#content-main .help,
+#content-main .helptext {
+    color: #526b7e;
+}
+#content-main a:not(.button):not(.admin-dashboard-action),
+.admin-sidebar-group li a,
+.admin-user-tools a {
+    color: #005b91;
+}
+#content-main .button,
+#content-main input[type="submit"],
+#content-main input[type="button"],
+#content-main .submit-row input,
+#content-main a.button,
+#content-main .object-tools a,
+.admin-dashboard-action {
+    color: #fff !important;
+}
