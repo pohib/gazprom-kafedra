@@ -1433,3 +1433,30 @@
     bottom: auto;
     left: auto;
 }
+
+/* Fit the news heading on one line without letting its sibling action squeeze it. */
+.news-page-title.event-title {
+    display: block;
+    width: min(calc(100% - 2rem), 1440px);
+    max-width: calc(100vw - 2rem);
+    margin-right: auto !important;
+    margin-left: auto !important;
+    font-size: clamp(1.2rem, 3.8vw, 3rem);
+    line-height: 1.12;
+    white-space: nowrap !important;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+@media (max-width: 520px) {
+    .news-page-title.event-title { font-size: clamp(1.1rem, 5.2vw, 1.65rem); }
+}
+
+/* SVG Gazprom watermark remains visible on a clean white tile. */
+.homepage-gazprom-watermark {
+    padding: .9rem;
+    border: 1px solid #dce7ef;
+    border-radius: 14px;
+    background: #fff;
+    opacity: .76;
+    filter: none;
+}
