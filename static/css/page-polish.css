@@ -1432,6 +1432,7 @@
 .calendar-page .filter-btn{min-height:44px;padding:.7rem 1.15rem!important;border:1px solid #006BA9;border-radius:10px!important;background:#006BA9!important;color:#fff;font-size:.9rem;font-weight:750;box-shadow:0 7px 16px rgba(0,75,135,.15)}
 .calendar-page .filter-btn:hover{transform:translateY(-2px);background:#00558D!important}
 .calendar-page .calendar-event-list{width:min(100%,1120px);margin-inline:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.calendar-page .calendar-event-card:only-child{width:min(100%,560px);justify-self:center}
 .calendar-page .calendar-event-card{display:flex;min-width:0;padding:1.2rem!important;border:1px solid #DCE8F1!important;border-radius:16px!important;background:#fff!important;box-shadow:0 8px 22px rgba(0,55,105,.07);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
 .calendar-page .calendar-event-card:hover{transform:translateY(-4px);border-color:#B5D6EB!important;box-shadow:0 15px 30px rgba(0,63,125,.13)!important}
 .calendar-page .calendar-event-card>div{width:100%;min-width:0}

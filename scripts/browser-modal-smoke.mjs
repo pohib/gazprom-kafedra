@@ -908,6 +908,17 @@ async function testCalendarInteractions() {
         if (width === 390) await page.screenshot({ path: outputDir + "/calendar-mobile.png", fullPage: true });
         if (width === 1440) await page.screenshot({ path: outputDir + "/calendar-desktop.png", fullPage: true });
     }
+    const eventCards = page.locator(".calendar-event-list .calendar-event-card");
+    if (await eventCards.count() === 1) {
+        const cardGeometry = await eventCards.first().evaluate(element => {
+            const card = element.getBoundingClientRect();
+            const grid = element.parentElement.getBoundingClientRect();
+            return { cardWidth: card.width, centerOffset: Math.abs((card.left + card.right) / 2 - (grid.left + grid.right) / 2) };
+        });
+        await check(cardGeometry.cardWidth <= 561 && cardGeometry.centerOffset <= 2,
+            "Calendar: a single event card should be centered and kept to a readable width: "
+                + JSON.stringify(cardGeometry));
+    }
     const month = page.locator('[data-calendar-action="select-month"]').first();
     const monthValue = await month.getAttribute("data-month");
     await check(await month.evaluate(element => element.tagName) === "BUTTON",
