@@ -1149,10 +1149,12 @@ async function testHomepageImagePreview() {
             // WOW.js may hide either the gallery itself or an ancestor section.
             document.querySelectorAll(".wow").forEach(element => {
                 element.classList.remove("wow");
-                element.style.removeProperty("visibility");
             });
             document.querySelectorAll(".mobile-gallery, .mobile-gallery *").forEach(element => {
-                element.style.removeProperty("visibility");
+                element.classList.remove("wow", "fadeInDown", "animate__fadeInDown", "animated");
+                element.style.setProperty("visibility", "visible", "important");
+                element.style.setProperty("opacity", "1", "important");
+                element.style.removeProperty("transform");
             });
         });
 
