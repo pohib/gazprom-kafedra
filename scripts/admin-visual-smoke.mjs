@@ -178,6 +178,28 @@ try {
     await page.goto(baseURL + "/admin/news/news/add/", { waitUntil: "domcontentloaded" });
     await check(await page.locator("#content-main form").count() >= 1, "Native admin add form is missing.");
     await check(await page.locator(".submit-row input[type=submit]").count() >= 1, "Native save controls are missing.");
+    const formSurface = await page.evaluate(() => {
+        const form = document.querySelector("#content-main form");
+        const rows = form.querySelectorAll(".form-row");
+        const fields = form.querySelectorAll("input:not([type=hidden]), textarea, select");
+        const fieldset = form.querySelector("fieldset.module");
+        return {
+            rows: rows.length,
+            fields: fields.length,
+            fieldsetRadius: fieldset ? getComputedStyle(fieldset).borderRadius : "",
+            formWidth: Math.round(form.getBoundingClientRect().width),
+            documentWidth: document.documentElement.scrollWidth,
+            viewportWidth: document.documentElement.clientWidth,
+        };
+    });
+    await check(formSurface.rows > 0 && formSurface.fields > 1, "Admin form field groups are incomplete: " + JSON.stringify(formSurface));
+    await check(formSurface.fieldsetRadius === "10px", "Custom form surface styling is missing: " + JSON.stringify(formSurface));
+    await check(formSurface.documentWidth <= formSurface.viewportWidth + 1, "Admin form overflows at desktop width: " + JSON.stringify(formSurface));
+    const firstField = page.locator("#content-main form input:not([type=hidden]), #content-main form textarea, #content-main form select").first();
+    await firstField.focus();
+    const focusWidth = await firstField.evaluate(node => getComputedStyle(node).outlineWidth);
+    await check(parseFloat(focusWidth) >= 3, "Admin form keyboard focus indicator is missing.");
+    results.push({ label: "admin-form-surface-and-keyboard-focus", status: "passed", metrics: formSurface });
     await page.screenshot({ path: outputDir + "/news-add-form.png", fullPage: true });
 
     for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 720 }]) {

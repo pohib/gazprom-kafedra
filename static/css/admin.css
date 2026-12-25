@@ -297,3 +297,253 @@ fieldset.module { margin-bottom: 17px; }
     *, *::before, *::after { scroll-behavior: auto!important; animation-duration: .01ms!important; animation-iteration-count: 1!important; transition-duration: .01ms!important; }
     .admin-app-card:hover, .admin-login-submit:hover { transform: none; }
 }
+
+
+/* Editorial work surfaces: forms, inline records and list controls. */
+#content-main > form, #content-main > .object-tools + form {
+    min-width: 0;
+}
+fieldset.module.aligned {
+    overflow: hidden;
+    border-color: var(--admin-line);
+    border-radius: 10px;
+    background: #fff;
+}
+fieldset.module.aligned > h2 {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    padding: 11px 17px;
+    border-bottom: 1px solid #e6eef3;
+    background: linear-gradient(90deg, #eef5f9, #f8fbfd);
+    color: var(--admin-ink);
+    letter-spacing: -.01em;
+}
+fieldset.module.aligned > .description {
+    margin: 0;
+    padding: 12px 17px;
+    border-bottom: 1px solid #edf2f5;
+    color: var(--admin-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.form-row {
+    display: flow-root;
+    min-width: 0;
+    background: #fff;
+    transition: background-color .16s ease;
+}
+.form-row:focus-within {
+    background: #f8fbfd;
+}
+.form-row.errors {
+    border-left: 3px solid #bd4545;
+    background: #fff8f8;
+}
+.form-row .errors, ul.errorlist {
+    margin: 6px 0 0;
+    padding: 0;
+    color: #a33333;
+    font-size: 11px;
+    line-height: 1.5;
+    list-style: none;
+}
+.form-row .errors li, ul.errorlist li {
+    margin: 2px 0;
+}
+.aligned .form-row > div,
+.aligned .form-row > fieldset {
+    min-width: 0;
+}
+.aligned .form-row label {
+    line-height: 1.45;
+}
+.aligned .form-row .vTextField,
+.aligned .form-row .vLargeTextField,
+.aligned .form-row select,
+.aligned .form-row input[type="file"] {
+    max-width: min(100%, 760px);
+}
+.aligned .form-row .vLargeTextField,
+.aligned .form-row textarea {
+    width: min(100%, 760px);
+    min-height: 150px;
+    resize: vertical;
+}
+.aligned .form-row .help,
+.aligned .form-row .helptext {
+    display: block;
+    max-width: 760px;
+    margin-top: 6px;
+}
+.readonly, .form-row .readonly {
+    color: #526f83;
+}
+.related-widget-wrapper {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+.related-widget-wrapper select {
+    min-width: min(240px, 100%);
+}
+.file-upload, .clearable-file-input {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.file-upload a, .clearable-file-input a {
+    color: var(--admin-blue-deep)!important;
+    font-weight: 700;
+}
+.inline-group {
+    margin: 18px 0;
+}
+.inline-group > h2 {
+    border-bottom: 1px solid #e6eef3;
+    background: linear-gradient(90deg, #eef5f9, #f8fbfd);
+}
+.inline-group .tabular {
+    overflow-x: auto;
+}
+.inline-group .tabular table {
+    min-width: 620px;
+}
+.inline-related {
+    border-bottom: 1px solid #eaf0f4;
+}
+.inline-related:last-child {
+    border-bottom: 0;
+}
+.inline-related h3 {
+    padding: 10px 14px;
+    background: #f8fbfd;
+    color: #365a75;
+    font-size: 11px;
+    font-weight: 800;
+}
+.inline-related .form-row {
+    padding: 11px 14px;
+}
+.submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+.submit-row input {
+    margin: 0 0 0 4px;
+}
+.submit-row a.deletelink {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    margin-right: auto;
+    padding: 0 12px;
+    border: 1px solid #efd0d0;
+    border-radius: 6px;
+    background: #fff7f7;
+    color: #9a3434!important;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+}
+.submit-row a.deletelink:hover {
+    border-color: #dfa9a9;
+    background: #fff0f0;
+}
+#changelist-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+#changelist-search label {
+    color: #496a80;
+    font-size: 11px;
+    font-weight: 750;
+}
+#changelist-search input[type="text"],
+#changelist-search input[name="q"] {
+    min-width: min(260px, 100%);
+}
+#changelist .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+#changelist .actions label {
+    color: #496a80;
+    font-size: 11px;
+    font-weight: 750;
+}
+#changelist .paginator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+#changelist-filter details > summary {
+    padding: 8px 10px;
+    color: var(--admin-blue-deep);
+    font-weight: 750;
+    cursor: pointer;
+}
+#changelist-filter a {
+    overflow-wrap: anywhere;
+}
+#content-main .object-tools li {
+    margin-left: 7px;
+}
+#content-main .object-tools a.addlink {
+    background: var(--admin-blue);
+}
+#content-main .object-tools a.addlink:hover {
+    background: var(--admin-blue-deep);
+}
+@media (max-width: 800px) {
+    .aligned .form-row {
+        padding: 12px 14px;
+    }
+    .aligned .form-row label {
+        display: block;
+        float: none;
+        width: auto;
+        padding: 0 0 6px;
+    }
+    .aligned .form-row .vTextField,
+    .aligned .form-row .vLargeTextField,
+    .aligned .form-row select,
+    .aligned .form-row input[type="file"] {
+        width: 100%;
+        max-width: 100%;
+    }
+    .submit-row {
+        position: sticky;
+        bottom: 0;
+        margin: 0 -1px;
+    }
+    .submit-row input {
+        flex: 1 1 auto;
+    }
+}
+@media (max-width: 520px) {
+    .inline-group .tabular table {
+        min-width: 560px;
+    }
+    .submit-row a.deletelink {
+        flex: 1 1 100%;
+        justify-content: center;
+        margin-right: 0;
+        order: 2;
+    }
+    .submit-row input {
+        min-width: 0;
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+}
