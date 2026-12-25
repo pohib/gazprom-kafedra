@@ -587,8 +587,9 @@ async function testNewsModal(viewport, suffix) {
     if (await newsHeading.count()) {
         const headingMetrics = await newsHeading.evaluate(element => {
             const style = getComputedStyle(element);
+            const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
             return {
-                height: element.getBoundingClientRect().height,
+                contentHeight: element.clientHeight - padding,
                 lineHeight: Number.parseFloat(style.lineHeight),
                 whiteSpace: style.whiteSpace,
                 clientWidth: element.clientWidth,
@@ -596,7 +597,7 @@ async function testNewsModal(viewport, suffix) {
             };
         });
         await check(headingMetrics.whiteSpace === "nowrap"
-            && headingMetrics.height <= headingMetrics.lineHeight * 1.35
+            && headingMetrics.contentHeight <= headingMetrics.lineHeight * 1.35
             && headingMetrics.scrollWidth <= headingMetrics.clientWidth + 1,
         suffix + " news: heading wrapped or overflowed: " + JSON.stringify(headingMetrics));
     }
