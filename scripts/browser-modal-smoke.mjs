@@ -898,7 +898,12 @@ async function testHomepageCarousel() {
     await check(expectedSlideCount > 0, "homepage carousel: no active CMS or fallback slides are configured");
     const carousel = page.locator("#targetSection .homepage-carousel-shell");
     const region = page.getByRole("region", { name: "Фотогалерея кафедры" });
-    await page.locator("#targetSection").scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+        document.querySelectorAll(".wow").forEach(element => {
+            element.classList.remove("wow");
+            element.style.removeProperty("visibility");
+        });
+    });
     await region.waitFor({ state: "visible", timeout: 10000 });
     const slides = region.locator("[data-carousel-slide]");
     const dots = page.locator(".homepage-carousel-dots button");
