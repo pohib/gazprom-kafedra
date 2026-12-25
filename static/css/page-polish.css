@@ -393,14 +393,7 @@
 
 /* Partner map: make the map a featured, well-framed interactive object. */
 .partners-page-title,.contact-page-title{width:min(calc(100% - 2rem),1200px);margin:2rem auto 1rem!important;border:1px solid rgba(255,255,255,.25);border-radius:18px!important;background:linear-gradient(112deg,#003F7D,#0068AE 58%,#0788D0)!important;box-shadow:0 16px 34px rgba(0,63,125,.22)}
-.map-container{width:min(calc(100% - 2rem),1200px)!important;margin:2rem auto 4rem!important;border:1px solid rgba(0,83,145,.24)!important;border-radius:22px!important;background:linear-gradient(145deg,#EAF3F9,#DDEAF3)!important;box-shadow:0 22px 48px rgba(0,45,85,.2),inset 0 1px 0 rgba(255,255,255,.8)!important}
-.map-container>#map-zoom-wrapper>img.map-image-contain{padding:1.5rem;filter:drop-shadow(0 5px 9px rgba(0,45,85,.12))}
-.map-container .map-marker{border:2px solid rgba(255,255,255,.9);background:linear-gradient(145deg,#1596DF,#00518F)!important;box-shadow:0 5px 14px rgba(0,55,105,.3),0 0 0 5px rgba(0,121,194,.11);transition:box-shadow .2s ease,filter .2s ease}
-.map-container .map-marker:hover{box-shadow:0 8px 20px rgba(0,55,105,.35),0 0 0 8px rgba(0,121,194,.15);filter:brightness(1.08)}
-.map-container .city-label{padding:.3rem .6rem;border:1px solid rgba(0,83,145,.12);border-radius:7px;color:#17456D;background:rgba(255,255,255,.94);box-shadow:0 3px 9px rgba(0,45,85,.12);font-weight:700;white-space:nowrap}
-.map-container .popover.map-popover{border:1px solid #D8E6F0;border-radius:13px;box-shadow:0 16px 34px rgba(0,35,75,.2)}
-.map-container .zoom-control-container{border:1px solid rgba(255,255,255,.62);background:rgba(0,55,100,.72)!important;box-shadow:0 9px 24px rgba(0,35,75,.22);backdrop-filter:blur(12px)}
-.map-container #zoom-value{color:#00518F;background:#fff;padding-inline:.8rem}
+
 
 /* Graduates: retain profile and modal behaviour, refine the card rhythm. */
 .graduates-section{padding:clamp(1rem,3vw,2.5rem) 1rem}
