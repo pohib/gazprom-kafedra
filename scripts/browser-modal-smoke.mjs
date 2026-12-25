@@ -44,8 +44,6 @@ const pinnedAssetUrls = [
     "https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css",
     "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
     "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js",
 ];
 
 
@@ -312,8 +310,6 @@ async function testPinnedAssets() {
 
     await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
-    const partnerStylesheets = await page.evaluate(() => Array.from(document.styleSheets, sheet => sheet.href).filter(Boolean));
-    await check(partnerStylesheets.includes("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"), "Leaflet stylesheet was not applied on the partners page");
     for (const url of pinnedAssetUrls) {
         await check(statuses.get(url) === 200, "Pinned asset did not return HTTP 200: " + url);
     }
@@ -729,9 +725,9 @@ async function testPartnerMapInteractions(viewport, suffix) {
     page.on("pageerror", error => pageErrors.push(error.message));
     const response = await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
     await check(Boolean(response) && response.status() === 200, suffix + " partners: page did not load");
-    await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 15000 });
+    await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 10000 });
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
-    const markers = page.locator("#partners-map .leaflet-marker-icon");
+    const markers = page.locator("#partners-map .partner-map-marker");
     await check(await markers.count() === 8, suffix + " partners: expected eight geographic city markers");
     const visibleMarkerCount = await markers.evaluateAll(elements => {
         const mapBounds = document.querySelector("#partners-map").getBoundingClientRect();
@@ -746,42 +742,33 @@ async function testPartnerMapInteractions(viewport, suffix) {
     await check(visibleMarkerCount >= minimumVisibleMarkers,
         suffix + " partners: too few city markers are visible initially; visible "
             + visibleMarkerCount + ", expected at least " + minimumVisibleMarkers);
-    await check(await page.locator("#partners-map .leaflet-tile").count() > 0,
-        suffix + " partners: geographic map tiles were not rendered");
-    const tileSources = await page.locator("#partners-map .leaflet-tile")
-        .evaluateAll(tiles => tiles.map(tile => tile.currentSrc || tile.src).filter(Boolean));
-    await check(tileSources.some(source => source.includes("tile.openstreetmap.fr/hot")),
-        suffix + " partners: HOT OpenStreetMap tiles were not requested");
+    const tiles = page.locator("#partners-map .partners-map-tile");
+    await check(await tiles.count() > 0, suffix + " partners: geographic map tiles were not rendered");
     await page.waitForFunction(() => Array.from(
-        document.querySelectorAll("#partners-map .leaflet-tile"),
-    ).some(tile => tile.complete && tile.naturalWidth > 0), null, { timeout: 15000 });
-    const loadedTileCount = await page.locator("#partners-map .leaflet-tile").evaluateAll(
-        tiles => tiles.filter(tile => tile.complete && tile.naturalWidth > 0).length,
-    );
-    await check(loadedTileCount > 0,
-        suffix + " partners: no HOT map tile finished loading successfully");
+        document.querySelectorAll("#partners-map .partners-map-tile"),
+    ).some(tile => tile.complete && tile.naturalWidth > 0), null, { timeout: 20000 });
+    const tileSources = await tiles.evaluateAll(images => images.map(image => image.currentSrc || image.src));
+    await check(tileSources.some(source => source.includes("basemaps.cartocdn.com/rastertiles/voyager")),
+        suffix + " partners: CARTO Voyager tiles were not requested");
     await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
-    await markers.first().evaluate(node => {
-        node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
-    });
-    await page.locator("#partners-map .leaflet-popup").waitFor({ state: "visible", timeout: 5000 });
-    const popupText = await page.locator("#partners-map .leaflet-popup-content").innerText();
-    await check(popupText.trim().length > 0, suffix + " partners: marker popup is empty");
+    await markers.first().click();
+    const popup = page.locator("#partners-map .partner-map-popup");
+    await popup.waitFor({ state: "visible", timeout: 5000 });
+    await check((await popup.innerText()).trim().length > 0, suffix + " partners: marker popup is empty");
     const initialZoom = await page.evaluate(() => window.partnerMap.getZoom());
-    await page.evaluate(() => window.partnerMap.setZoom(6));
-    await page.waitForFunction(() => window.partnerMap.getZoom() === 6);
-    await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
+    await page.locator("#partners-map-zoom").evaluate(input => {
+        input.value = "600";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.waitForFunction(() => Math.abs(window.partnerMap.getZoom() - 6) < 0.001);
+    await page.waitForFunction(() => document.querySelector("#partners-map-zoom-value").textContent === "88%");
     await check(await page.evaluate(() => window.partnerMap.getZoom()) === 6,
-        suffix + " partners: Leaflet zoom controls did not update the map");
-    await page.waitForFunction(() => Array.from(
-        document.querySelectorAll("#partners-map .leaflet-tile"),
-    ).some(tile => tile.complete && tile.naturalWidth > 0
-        && (tile.currentSrc || tile.src).includes("/6/")), null, { timeout: 15000 });
-    const mapAttribution = await page.locator("#partners-map .leaflet-control-attribution").innerText();
-    await check(mapAttribution.includes("OpenStreetMap")
-        && mapAttribution.includes("Humanitarian OpenStreetMap Team"),
-        suffix + " partners: OpenStreetMap/HOT attribution is missing");
+        suffix + " partners: zoom slider did not update map scale");
+    await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
+    const attribution = await page.locator("#partners-map .partners-map-attribution").innerText();
+    await check(attribution.includes("OpenStreetMap") && attribution.includes("CARTO"),
+        suffix + " partners: map attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
     const markerCount = await markers.count();
