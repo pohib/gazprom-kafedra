@@ -30,7 +30,7 @@
             <div class="flex flex-nowrap justify-between items-center h-20">
                 <div class="flex items-center space-x-4 flex-shrink-0 min-w-0">
                     <a href="{% url 'index' %}" class="flex items-center space-x-2">
-                        <img alt="Логотип Газпром ВНИИГАЗ" class="h-14 w-auto max-w-[110px]" src="{% static 'img/gazprom-logo.svg' %}">
+                        <span class="brand-logo-surface"><img alt="Логотип Газпром ВНИИГАЗ" class="h-14 w-auto max-w-[110px]" src="{% static 'img/gazprom-logo.svg' %}"></span>
                         <img alt="Логотип ТИУ" class="h-14 w-auto max-w-[110px]" src="{% static 'img/logo-tiu.png' %}">
                     </a>
                 </div>
@@ -40,11 +40,11 @@
                     <span class="burger-line" aria-hidden="true"></span>
                 </button>
                 <button type="button" class="mobile-menu-backdrop" tabindex="-1" aria-label="Закрыть меню" aria-hidden="true"></button>
-                <div id="site-navigation" class="nav-menu md:flex flex-nowrap flex-1 justify-between items-center min-w-0 overflow-x-auto">
+                <div id="site-navigation" class="nav-menu md:flex flex-nowrap flex-1 justify-between items-center min-w-0">
                     <a class="nav-item px-2 lg:px-3 py-2 rounded-md text-base nav-text font-medium text-black
                         {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">Главная</a>
                     <a class="nav-item px-2 lg:px-3 py-2 rounded-md text-base nav-text font-medium text-black
-                        {% if request.resolver_match.url_name == 'plan' %}active{% endif %}" href="{% url 'plan' %}">Учебный план</a>
+                        {% if request.resolver_match.url_name == 'plan' %}active{% endif %}" href="{% url 'plan' %}">Образование</a>
                     <a class="nav-item px-2 lg:px-3 py-2 rounded-md text-base nav-text font-medium text-black
                         {% if request.resolver_match.url_name == 'enrollment' %}active{% endif %}" href="{% url 'enrollment' %}">Поступление</a>
                     <a class="nav-item px-2 lg:px-3 py-2 rounded-md text-base nav-text font-medium text-black
@@ -96,7 +96,7 @@
                 </ul>
             </section>
             <div class="site-footer-brand">
-                <img alt="Логотип Газпром ВНИИГАЗ" class="site-footer-logo" src="{% static 'img/logo-gazprom-white.png' %}">
+                <span class="site-footer-logo-surface"><img alt="Логотип Газпром ВНИИГАЗ" class="site-footer-logo" src="{% static 'img/gazprom-logo.svg' %}"></span>
                 <p>Базовая кафедра ВНИИГАЗ<br>Тюменский индустриальный университет</p>
             </div>
         </div>
