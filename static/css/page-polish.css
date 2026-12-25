@@ -1477,3 +1477,184 @@
  .calendar-page .calendar-nav-btn,.calendar-page .month-btn,.calendar-page .calendar-day,.calendar-page .calendar-event-card,.calendar-page .calendar-event-media img,.calendar-page .calendar-event-action{transition:none!important}
  .calendar-page .calendar-nav-btn:hover,.calendar-page .month-btn:hover,.calendar-page .calendar-day:hover,.calendar-page .calendar-event-card:hover,.calendar-page .calendar-event-card:hover .calendar-event-media img,.calendar-page .calendar-event-card:hover .calendar-event-action{transform:none!important}
 }
+
+
+/* Achievements: make awards, research figures and the student gallery feel like one editorial story. */
+.achievements-page .achievement-awards > h2,
+.achievements-page .achievement-research > h2,
+.achievements-page .achievement-professional > h2,
+.achievements-page .achievement-gallery > h2 {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: #17456D;
+    letter-spacing: -.02em;
+}
+.achievements-page .achievement-awards > h2::before,
+.achievements-page .achievement-research > h2::before,
+.achievements-page .achievement-professional > h2::before,
+.achievements-page .achievement-gallery > h2::before {
+    width: 4px;
+    height: 1.45em;
+    flex: 0 0 4px;
+    border-radius: 4px;
+    background: #0079C2;
+    content: "";
+}
+.achievements-page .achievement-awards .bg-yellow-100 {
+    display: flex;
+    align-items: center;
+    min-height: 112px;
+    padding: clamp(1rem, 2.2vw, 1.5rem);
+    border-left: 4px solid #D4A72C;
+}
+.achievements-page .achievement-awards .bg-yellow-100 > .flex {
+    width: 100%;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+}
+.achievements-page .achievement-medal {
+    display: grid;
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 16px 7px 16px 7px;
+    font-size: 1.65rem;
+    box-shadow: 0 7px 16px rgba(77, 62, 20, .12);
+}
+.achievements-page .achievement-medal--gold {
+    border-color: #E5C66C;
+    background: linear-gradient(145deg, #FFF1B8, #E8BD4C);
+    color: #85600A;
+}
+.achievements-page .achievement-medal--bronze {
+    border-color: #D8A989;
+    background: linear-gradient(145deg, #F5D7C2, #C9875D);
+    color: #713C23;
+}
+.achievements-page .achievement-awards .bg-yellow-100 > .flex > div:last-child {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.achievements-page .achievement-awards h3 {
+    color: #173F5D;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.35;
+}
+.achievements-page .achievement-awards p {
+    color: #526D81;
+    line-height: 1.55;
+}
+.achievements-page .achievement-research > .flex {
+    min-height: 94px;
+    display: grid;
+    grid-template-columns: minmax(76px, .34fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.1rem;
+    padding: .8rem 1rem;
+    border-bottom: 1px solid #E5EDF3;
+}
+.achievements-page .achievement-research > .flex:last-child { border-bottom: 0; }
+.achievements-page .achievement-research > .flex > div:first-child {
+    min-width: 0;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    line-height: 1;
+}
+.achievements-page .achievement-research > .flex > div:last-child { min-width: 0; }
+.achievements-page .achievement-research > .flex > div:last-child p:first-child {
+    color: #17456D;
+    font-weight: 800;
+}
+.achievements-page .achievement-research > .flex > div:last-child p + p {
+    margin-top: .2rem;
+    color: #60798C;
+    line-height: 1.55;
+}
+.achievements-page .achievement-professional .bg-gradient-to-r-block {
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.35rem);
+}
+.achievements-page .achievement-professional .bg-gradient-to-r-block h3 {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding-bottom: .7rem;
+    border-bottom: 1px solid #DCE8F1;
+    color: #17456D;
+    line-height: 1.35;
+}
+.achievements-page .achievement-professional .bg-gradient-to-r-block h3 i {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: 9px;
+    background: #E8F3FA;
+    color: #006BA9;
+    font-size: .95rem;
+}
+.achievements-page .achievement-professional .bg-gradient-to-r-block > p {
+    margin: .75rem 0;
+    color: #31536F;
+    font-weight: 750;
+}
+.achievements-page .achievement-professional .bg-gradient-to-r-block ul {
+    display: grid;
+    gap: .55rem;
+    padding-left: 1.2rem;
+    color: #4F687B;
+    line-height: 1.6;
+}
+.achievements-page .achievement-gallery .grid > div {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #DCE8F1;
+    border-radius: 12px;
+    background: #F5F9FC;
+}
+.achievements-page .achievement-gallery .grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 340px;
+    object-fit: contain;
+    transition: transform .3s ease;
+}
+.achievements-page .achievement-gallery .grid > div:hover img { transform: scale(1.015); }
+.achievements-page .achievements-slider:focus-visible {
+    outline: 3px solid rgba(0,121,194,.4);
+    outline-offset: 5px;
+}
+.achievements-page .achievements-slider > button {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    background: rgba(255,255,255,.94);
+    color: #17456D;
+}
+.achievements-page .achievements-slider > button:focus-visible,
+.achievements-page .achievements-slider button[aria-pressed]:focus-visible {
+    outline: 3px solid #0079C2;
+    outline-offset: 3px;
+}
+.achievements-page .achievements-slider button[aria-pressed] {
+    min-width: 24px;
+    min-height: 24px;
+}
+@media (max-width: 640px) {
+    .achievements-page .achievement-awards .bg-yellow-100 { min-height: 0; }
+    .achievements-page .achievement-medal { width: 48px; height: 48px; flex-basis: 48px; border-radius: 13px 6px 13px 6px; font-size: 1.35rem; }
+    .achievements-page .achievement-research > .flex { grid-template-columns: 66px minmax(0, 1fr); gap: .7rem; padding: .7rem .25rem; }
+    .achievements-page .achievement-research > .flex > div:first-child { font-size: 2.15rem; }
+    .achievements-page .achievement-gallery .grid img { max-height: 280px; }
+    .achievements-page .achievements-slider > button { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .achievements-page .achievement-gallery .grid img { transition: none !important; }
+    .achievements-page .achievement-gallery .grid > div:hover img { transform: none !important; }
+}

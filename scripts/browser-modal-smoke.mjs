@@ -108,6 +108,18 @@ async function testRuntimeOriginInventory() {
         }
         if (item.name === "achievements") {
             const galleryImages = page.locator(".achievements-page .achievements-year-panel img");
+            const awards = page.locator(".achievement-awards .achievement-medal");
+            await check(await awards.count() === 2, "achievements: first and third place awards must use the branded medal icon treatment");
+            const awardLayout = await page.locator(".achievement-awards .bg-yellow-100").first().evaluate(element => {
+                const rect = element.getBoundingClientRect();
+                const icon = element.querySelector(".achievement-medal")?.getBoundingClientRect();
+                return { width: Math.round(rect.width), height: Math.round(rect.height), iconWidth: icon ? Math.round(icon.width) : 0 };
+            });
+            await check(awardLayout.width > 0 && awardLayout.height >= 100 && awardLayout.iconWidth >= 46,
+                "achievements: award panel geometry is compressed or medal icon is missing: " + JSON.stringify(awardLayout));
+            const researchRows = page.locator(".achievement-research > .flex");
+            await check(await researchRows.count() >= 3, "achievements: research results rows are missing");
+            const galleryImages = page.locator(".achievements-page .achievements-year-panel img");
             const count = await galleryImages.count();
             for (let imageIndex = 0; imageIndex < count; imageIndex++) {
                 const alt = await galleryImages.nth(imageIndex).getAttribute("alt");
@@ -151,6 +163,13 @@ async function testRuntimeOriginInventory() {
             await check(geometry.document <= width + 1,
                 item.name + ": document overflows at " + width + "px: " + JSON.stringify(geometry));
             if (item.name === "achievements") {
+                const awardIcon = await page.locator(".achievement-medal").first().evaluate(element => {
+                    const rect = element.getBoundingClientRect();
+                    return { width: Math.round(rect.width), height: Math.round(rect.height) };
+                });
+                await check(awardIcon.width >= (width <= 640 ? 46 : 56)
+                    && awardIcon.height >= (width <= 640 ? 46 : 56),
+                "achievements: medal icon collapsed at " + width + "px: " + JSON.stringify(awardIcon));
                 const heading = await page.locator(".achievements-page-header .achievements-page-title").evaluate(element => {
                     const style = getComputedStyle(element);
                     const rect = element.getBoundingClientRect();
