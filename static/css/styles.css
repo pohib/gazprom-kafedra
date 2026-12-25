@@ -4150,3 +4150,26 @@ body.graduate-modal-open::-webkit-scrollbar {
     color: #64788b;
     font-size: .74rem;
 }
+
+
+/* The programme hero image is a complete visual, never a cropped background. */
+.homepage-content .homepage-hero-visual img {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    max-height: 480px;
+    aspect-ratio: auto !important;
+    object-fit: contain !important;
+    object-position: center;
+    background: #fff;
+}
+@media (max-width: 1023px) {
+    .homepage-content .homepage-hero-visual img {
+        max-height: 440px;
+    }
+}
+@media (max-width: 640px) {
+    .homepage-content .homepage-hero-visual img {
+        max-height: none;
+    }
+}
