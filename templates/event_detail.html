@@ -55,31 +55,31 @@
                         {% endif %}
 
                         {% if event.registration_deadline %}
-                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
+                        <div class="flex items-center p-5 rounded-2xl meta-card event-meta-card">
                             <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-hourglass-half" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.registration_deadline|date:"d.m.Y" }}</div>
-                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Заявки до</div>
+                                <div class="event-meta-label text-sm font-medium uppercase tracking-wide">Заявки до</div>
                             </div>
                         </div>
                         {% endif %}
 
                         {% if event.location %}
-                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card">
+                        <div class="flex items-center p-5 rounded-2xl meta-card event-meta-card">
                             <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.location }}</div>
-                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Место проведения</div>
+                                <div class="event-meta-label text-sm font-medium uppercase tracking-wide">Место проведения</div>
                             </div>
                         </div>
                         {% endif %}
 
                         {% if event.venue %}
-                        <div class="flex items-center p-5 bg-gazprom-gradient text-white rounded-2xl shadow-xl meta-card lg:col-span-1 md:col-span-2">
+                        <div class="flex items-center p-5 rounded-2xl meta-card lg:col-span-1 md:col-span-2 event-meta-card">
                             <div class="event-meta-icon w-16 h-16 rounded-2xl flex items-center justify-center mr-5 text-2xl"><i class="fas fa-building" aria-hidden="true"></i></div>
                             <div>
                                 <div class="text-xl font-bold leading-snug mb-1">{{ event.venue }}</div>
-                                <div class="text-blue-100 text-sm font-medium uppercase tracking-wide">Площадка</div>
+                                <div class="event-meta-label text-sm font-medium uppercase tracking-wide">Площадка</div>
                             </div>
                         </div>
                         {% endif %}
