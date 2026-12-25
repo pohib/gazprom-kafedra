@@ -13,9 +13,9 @@ def healthz(request):
 @csrf_protect
 def index(request):
     slides = HomepageSlide.objects.filter(is_active=True).order_by("sort_order", "id")
-    items = [{"src": slide.image.url, "title": slide.title, "description": slide.description} for slide in slides if slide.image]
+    items = [{"src": slide.image.url, "title": slide.title, "description": slide.description, "crop_y": slide.crop_y} for slide in slides if slide.image]
     if not items:
-        items = [{"src": static(f"img/carousel/image-{n}.jpg"), "title": title, "description": description} for n, title, description in [
+        items = [{"src": static(f"img/carousel/image-{n}.jpg"), "title": title, "description": description, "crop_y": 50} for n, title, description in [
             (1, "Выступление на форуме «Россия»", "Студентка базовой кафедры ВНИИГАЗа ТИУ на выставке-форуме «Россия»."),
             (2, "Уникальные проекты магистрантов", "Магистранты создают проекты и вносят вклад в научно-исследовательскую деятельность Института."),
             (3, "Магистранты и ученые", "Магистранты встретились с учеными Института на лекции."),

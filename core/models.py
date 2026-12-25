@@ -1,10 +1,12 @@
 from django.db import models
 from django.utils import timezone
+from django.core.validators import MinValueValidator, MaxValueValidator
 from core.validators import validate_uploaded_image
 class HomepageSlide(models.Model):
     title = models.CharField(max_length=200, verbose_name="Заголовок")
     description = models.TextField(blank=True, verbose_name="Описание")
     image = models.ImageField(upload_to="homepage/carousel/", validators=[validate_uploaded_image], verbose_name="Фотография")
+    crop_y = models.PositiveSmallIntegerField(default=50, validators=[MinValueValidator(0), MaxValueValidator(100)], verbose_name="Вертикальное положение кадра (%)", help_text="0 — верх изображения, 50 — центр, 100 — низ. Настройте кадр по предпросмотру.")
     sort_order = models.PositiveIntegerField(default=0, verbose_name="Порядок")
     is_active = models.BooleanField(default=True, verbose_name="Показывать на главной")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Добавлено")

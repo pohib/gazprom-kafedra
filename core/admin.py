@@ -59,8 +59,20 @@ class PlanEventAdmin(admin.ModelAdmin):
         ('Дата 6', {'fields': ('day6', 'month6')}),
     )
 
+class HomepageSlideAdminForm(forms.ModelForm):
+    class Meta:
+        model = HomepageSlide
+        fields = "__all__"
+        widgets = {"crop_y": forms.NumberInput(attrs={
+            "type": "range", "min": "0", "max": "100", "step": "1",
+            "class": "homepage-slide-crop-range",
+            "aria-label": "Вертикальное положение кадра",
+        })}
+
+
 @admin.register(HomepageSlide)
 class HomepageSlideAdmin(admin.ModelAdmin):
+    form = HomepageSlideAdminForm
     list_display = ("image_preview", "title", "sort_order", "is_active", "created_at")
     list_editable = ("sort_order", "is_active")
     list_filter = ("is_active",)
@@ -68,12 +80,26 @@ class HomepageSlideAdmin(admin.ModelAdmin):
     ordering = ("sort_order", "id")
     readonly_fields = ("image_preview", "created_at")
     fieldsets = (
-        ("Содержимое", {"fields": ("title", "description", "image", "image_preview")}),
+        ("Содержимое", {"fields": ("title", "description", "image", "crop_y", "image_preview")}),
         ("Публикация", {"fields": ("is_active", "sort_order", "created_at")}),
     )
 
+    class Media:
+        css = {"all": ("admin/css/homepage_slide_crop.css",)}
+        js = ("admin/js/homepage_slide_crop.js",)
+
     @admin.display(description="Предпросмотр")
     def image_preview(self, obj):
-        if not obj or not obj.image:
-            return "Изображение не загружено"
-        return format_html('<img src="{}" alt="" style="width:240px;height:135px;object-fit:cover;border-radius:12px">', obj.image.url)
+        crop_y = obj.crop_y if obj else 50
+        if obj and obj.image:
+            image = format_html(
+                '<img data-homepage-slide-preview-image src="{}" alt="" style="object-position:center {}%">',
+                obj.image.url, crop_y,
+            )
+        else:
+            image = format_html('<img data-homepage-slide-preview-image src="" alt="" hidden>')
+        return format_html(
+            '<div class="homepage-slide-preview" data-homepage-slide-preview>{}'
+            '<output data-homepage-slide-crop-value>{}%</output></div>',
+            image, crop_y,
+        )
