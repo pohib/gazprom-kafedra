@@ -1425,3 +1425,11 @@
     .homepage-gazprom-watermark { width: 76px; padding: .45rem; opacity: .18; }
     .partners-map-attribution { text-align: left; }
 }
+
+
+.partners-map-status {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+}
