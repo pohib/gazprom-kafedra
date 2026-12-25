@@ -738,6 +738,14 @@ async function testPartnerMapInteractions(viewport, suffix) {
         .evaluateAll(tiles => tiles.map(tile => tile.currentSrc || tile.src).filter(Boolean));
     await check(tileSources.some(source => source.includes("tile.openstreetmap.fr/hot")),
         suffix + " partners: HOT OpenStreetMap tiles were not requested");
+    await page.waitForFunction(() => Array.from(
+        document.querySelectorAll("#partners-map .leaflet-tile"),
+    ).some(tile => tile.complete && tile.naturalWidth > 0), null, { timeout: 15000 });
+    const loadedTileCount = await page.locator("#partners-map .leaflet-tile").evaluateAll(
+        tiles => tiles.filter(tile => tile.complete && tile.naturalWidth > 0).length,
+    );
+    await check(loadedTileCount > 0,
+        suffix + " partners: no HOT map tile finished loading successfully");
 
     await markers.first().evaluate(node => {
         node.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
