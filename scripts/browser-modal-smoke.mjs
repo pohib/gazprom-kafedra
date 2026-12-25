@@ -748,7 +748,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
         document.querySelectorAll("#partners-map .partners-map-tile"),
     ).some(tile => tile.complete && tile.naturalWidth > 0), null, { timeout: 20000 });
     const tileSources = await tiles.evaluateAll(images => images.map(image => image.currentSrc || image.src));
-    await check(tileSources.some(source => source.includes("basemaps.cartocdn.com/rastertiles/voyager")),
+    await check(tileSources.some(source => source.includes("tile.openstreetmap.org/")),
         suffix + " partners: CARTO Voyager tiles were not requested");
     await page.screenshot({ path: outputDir + "/partners-initial-" + suffix + ".png", fullPage: false });
 
@@ -767,7 +767,7 @@ async function testPartnerMapInteractions(viewport, suffix) {
         suffix + " partners: zoom slider did not update map scale");
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
     const attribution = await page.locator("#partners-map .partners-map-attribution").innerText();
-    await check(attribution.includes("OpenStreetMap") && attribution.includes("CARTO"),
+    await check(attribution.includes("OpenStreetMap"),
         suffix + " partners: map attribution is missing");
     await page.screenshot({ path: outputDir + "/partners-" + suffix + ".png", fullPage: false });
     await check(pageErrors.length === 0, suffix + " partners: browser errors: " + pageErrors.join(" | "));
