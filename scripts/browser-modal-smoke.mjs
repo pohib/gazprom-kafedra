@@ -774,16 +774,13 @@ async function testHomepageResponsiveBreakpoints() {
             const image = document.querySelector(".homepage-hero-visual img");
             return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
         }, null, { timeout: 10000 });
-        const hero = await page.locator(".homepage-hero").evaluate(element => ({
-            text: element.innerText,
-            image: element.querySelector(".homepage-hero-visual img"),
-        }));
-        await check(hero.text.includes("Программа магистратуры по направлению 21.04.01 Нефтегазовое дело")
-            && hero.text.includes("Инжиниринг геологоразведки и разработки газовых месторождений")
-            && hero.text.includes("На базе ФГБОУ ВО «Тюменский индустриальный университет»")
-            && hero.text.includes("2 года") && hero.text.includes("очная"),
+        const heroText = await page.locator(".homepage-hero").innerText();
+        await check(heroText.includes("Программа магистратуры по направлению 21.04.01 Нефтегазовое дело")
+            && heroText.includes("Инжиниринг геологоразведки и разработки газовых месторождений")
+            && heroText.includes("На базе ФГБОУ ВО «Тюменский индустриальный университет»")
+            && heroText.includes("2 года") && heroText.includes("очная"),
         "homepage hero: programme details do not match the approved copy");
-        const heroImageFit = await hero.image.evaluate(image => ({
+        const heroImageFit = await page.locator(".homepage-hero-visual img").evaluate(image => ({
             objectFit: getComputedStyle(image).objectFit,
             naturalWidth: image.naturalWidth,
             renderedHeight: image.getBoundingClientRect().height,
