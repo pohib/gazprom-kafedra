@@ -5,8 +5,14 @@ function setVisible(element, visible) {
     function filterGraduates(year, trigger) {
         const cards = document.querySelectorAll('.graduate-card');
         const buttons = document.querySelectorAll('.filter-btn-1');
-        buttons.forEach(btn => btn.classList.remove('active'));
-        if (trigger) trigger.classList.add('active');
+        buttons.forEach(btn => {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        if (trigger) {
+            trigger.classList.add('active');
+            trigger.setAttribute('aria-pressed', 'true');
+        }
         cards.forEach(card => {
             setVisible(card, year === 'all' || card.dataset.year === year);
         });

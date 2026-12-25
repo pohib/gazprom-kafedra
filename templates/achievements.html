@@ -170,7 +170,7 @@
                     </div>
                 </div>
 
-                <div class="mt-8 relative w-full achievements-slider" role="region" aria-label="Фотографии достижений студентов" aria-roledescription="карусель" @keydown.left.prevent="prev()" @keydown.right.prevent="next()">
+                <div class="mt-8 relative w-full achievements-slider" role="region" aria-label="Фотографии достижений студентов" aria-roledescription="карусель" tabindex="0" @keydown.left.prevent="prev()" @keydown.right.prevent="next()">
                     <div class="achievements-slide" aria-live="polite" aria-atomic="true">
                         <template x-for="(image, index) in images" :key="index">
                             <img

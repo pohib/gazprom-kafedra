@@ -157,6 +157,29 @@ async function testRuntimeOriginInventory() {
             responsiveWidths.push({ width, document: geometry.document, body: geometry.body });
         }
         console.log("RESPONSIVE_PAGE_SMOKE=" + JSON.stringify({ page: item.name, widths: responsiveWidths }));
+        if (item.name === "achievements") {
+            const slider = page.locator(".achievements-slider");
+            await slider.waitFor({ state: "visible", timeout: 10000 });
+            const dots = slider.locator("button[aria-pressed]");
+            await check(await dots.count() > 1, "achievements: slider indicators are missing accessible state");
+            const before = await dots.evaluateAll(elements => elements.findIndex(element => element.getAttribute("aria-pressed") === "true"));
+            await slider.focus();
+            await page.keyboard.press("ArrowRight");
+            await page.waitForFunction(previous => {
+                const buttons = Array.from(document.querySelectorAll(".achievements-slider button[aria-pressed]"));
+                return buttons.findIndex(element => element.getAttribute("aria-pressed") === "true") !== previous;
+            }, before);
+            const after = await dots.evaluateAll(elements => elements.findIndex(element => element.getAttribute("aria-pressed") === "true"));
+            await check(after !== before, "achievements: arrow-key navigation did not change the active photo");
+        }
+        if (item.name === "graduates") {
+            const filterButtons = page.locator(".filter-btn-1[data-filter-year]");
+            if (await filterButtons.count() > 1) {
+                await filterButtons.nth(1).click();
+                await check(await filterButtons.nth(1).getAttribute("aria-pressed") === "true", "graduates: selected year filter did not expose aria-pressed=true");
+                await check(await filterButtons.first().getAttribute("aria-pressed") === "false", "graduates: inactive all-years filter retained aria-pressed=true");
+            }
+        }
         if (item.name === "calendar") {
             await page.waitForFunction(
                 () => typeof window.selectMonth === "function"
