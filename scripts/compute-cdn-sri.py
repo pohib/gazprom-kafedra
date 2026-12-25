@@ -17,10 +17,6 @@ EXPECTED_SRI = {
         "sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x",
     "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js":
         "sha384-V27yAyb3yYhZbiwaK9Sgxh9Cywkf/H2al4wcrcp/hKF9ZYT7d5saGJFoO/0v1Cgs",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css":
-        "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=",
-    "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js":
-        "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=",
 }
 
 
