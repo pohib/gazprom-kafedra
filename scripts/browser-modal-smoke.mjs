@@ -189,6 +189,29 @@ async function testRuntimeOriginInventory() {
             responsiveWidths.push({ width, document: geometry.document, body: geometry.body });
         }
         console.log("RESPONSIVE_PAGE_SMOKE=" + JSON.stringify({ page: item.name, widths: responsiveWidths }));
+        if (item.name === "events" || item.name === "achievements") {
+            await page.locator('img[loading="lazy"]').evaluateAll(images => {
+                images.forEach(image => { image.loading = "eager"; });
+            });
+            await page.waitForFunction(() => Array.from(document.querySelectorAll('img[loading="eager"]'))
+                .every(image => image.complete), null, { timeout: 10000 });
+            await page.evaluate(() => {
+                document.querySelectorAll(".wow").forEach(element => {
+                    element.classList.remove("wow");
+                    element.style.removeProperty("visibility");
+                });
+            });
+            await page.screenshot({
+                path: outputDir + "/" + item.name + "-page-desktop.png",
+                fullPage: true,
+            });
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.screenshot({
+                path: outputDir + "/" + item.name + "-page-mobile.png",
+                fullPage: true,
+            });
+            await page.setViewportSize({ width: 1440, height: 1000 });
+        }
         if (item.name === "achievements") {
             const slider = page.locator(".achievements-slider");
             await slider.waitFor({ state: "visible", timeout: 10000 });
@@ -1698,7 +1721,12 @@ async function testHomepageResponsiveBreakpoints() {
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await check(pageErrors.length === 0,
             "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
-        if (width === 390) {
+        if (width === 390 || width === 1440) {
+            await page.locator('img[loading="lazy"]').evaluateAll(images => {
+                images.forEach(image => { image.loading = "eager"; });
+            });
+            await page.waitForFunction(() => Array.from(document.querySelectorAll('img[loading="eager"]'))
+                .every(image => image.complete && image.naturalWidth > 0), null, { timeout: 10000 });
             await page.evaluate(() => {
                 document.querySelectorAll(".wow").forEach(element => {
                     element.classList.remove("wow");
@@ -1706,7 +1734,7 @@ async function testHomepageResponsiveBreakpoints() {
                 });
             });
             await page.screenshot({
-                path: outputDir + "/homepage-full-mobile.png",
+                path: outputDir + (width === 390 ? "/homepage-full-mobile.png" : "/homepage-full-desktop.png"),
                 fullPage: true,
             });
         }
