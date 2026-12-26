@@ -401,6 +401,36 @@ async function testPlanResponsiveLayout() {
     await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.Alpine && document.querySelectorAll(".semester-btn").length === 4);
     await page.waitForFunction(() => document.querySelectorAll(".professor-card").length > 0);
+    const professorCardContent = await page.locator(".professor-card").evaluateAll(cards => cards.map((card, index) => {
+        const read = selector => {
+            const element = card.querySelector(selector);
+            const rect = element?.getBoundingClientRect();
+            const style = element ? getComputedStyle(element) : null;
+            return {
+                text: element?.textContent?.trim() || "",
+                visible: Boolean(element && rect && rect.width > 0 && rect.height > 0
+                    && style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity) > 0),
+            };
+        };
+        return {
+            index,
+            name: read(".professor-card-name"),
+            position: read(".professor-card-position"),
+            section: read(".professor-card-section-label"),
+            disciplines: Array.from(card.querySelectorAll(".professor-discipline-chip"))
+                .filter(element => element.getClientRects().length > 0).length,
+            image: card.querySelector(".professor-card-photo")?.getAttribute("src") || "",
+            cardText: card.innerText.trim(),
+        };
+    }));
+    const incompleteProfessorCards = professorCardContent.filter(card =>
+        !card.name.text || !card.name.visible || !card.position.text || !card.position.visible
+        || !card.section.text || !card.section.visible || card.disciplines === 0 || !card.image
+    );
+    await check(professorCardContent.length === 12,
+        "Plan explorer: expected all 12 professor cards, got " + professorCardContent.length);
+    await check(incompleteProfessorCards.length === 0,
+        "Plan explorer: professor cards have missing or invisible content: " + JSON.stringify(incompleteProfessorCards));
     const courseCount = await page.locator(".course-item").count();
     await check(courseCount > 0, "Plan explorer: selected semester has no rendered courses");
     await check(await page.locator(".plan-course-count").textContent().then(value => /\d+ дисциплин/.test(value)),
