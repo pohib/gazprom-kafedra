@@ -751,7 +751,7 @@ async function testNewsModal(viewport, suffix) {
     }
     await page.setViewportSize({ width: 1440, height: 1000 });
     const trigger = page.locator(".news-card").first();
-    const modal = page.getByRole("dialog", { name: /.+/ });
+    const modal = page.locator("#modal");
     await trigger.focus();
     await check(await modal.getAttribute("aria-hidden") === "true",
         suffix + " news: closed dialog is not hidden from assistive technology");
