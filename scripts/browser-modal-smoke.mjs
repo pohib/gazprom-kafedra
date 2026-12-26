@@ -818,7 +818,7 @@ async function testNewsModal(viewport, suffix) {
             && headingMetrics.scrollWidth <= headingMetrics.clientWidth + 1,
         suffix + " news: heading wrapped or overflowed at " + width + "px: " + JSON.stringify(headingMetrics));
     }
-    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.setViewportSize(viewport);
     const trigger = page.locator(".news-card").first();
     const modal = page.locator("#modal");
     await trigger.focus();
@@ -1364,18 +1364,14 @@ async function testSiteMotionSystem() {
     }));
     await check(initial.revealCount >= 8, "site motion: expected meaningful page-section reveal coverage");
     await check(initial.legacyClasses === 0, "site motion: legacy animation classes remain in the homepage");
-    await page.evaluate(async () => {
-        const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
-        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-            window.scrollTo(0, y);
-            await new Promise(resolve => setTimeout(resolve, 55));
-        }
-        window.scrollTo(0, 0);
-    });
-    await page.waitForFunction(() => {
-        const items = [...document.querySelectorAll("[data-site-reveal]")];
-        return items.length > 0 && items.every(item => item.classList.contains("is-revealed"));
-    }, null, { timeout: 10000 });
+    const revealItems = await page.locator("[data-site-reveal]").all();
+    for (const item of revealItems) {
+        await item.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(90);
+        await check(await item.evaluate(element => element.classList.contains("is-revealed")),
+            "site motion: a section did not reveal when it entered the viewport");
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await check(legacyRequests.length === 0, "site motion: legacy animation libraries were requested");
     await context.close();
 
@@ -1424,8 +1420,8 @@ async function testHomepageCarousel() {
     const carousel = page.locator("#targetSection .homepage-carousel-shell");
     const region = page.getByRole("region", { name: "Фотогалерея кафедры" });
     await page.evaluate(() => {
-        document.querySelectorAll(".wow").forEach(element => {
-            element.classList.remove("wow");
+        document.querySelectorAll("[data-site-reveal]").forEach(element => {
+            element.classList.add("is-revealed");
             element.style.removeProperty("visibility");
         });
     });
@@ -1847,15 +1843,11 @@ async function testHomepageImagePreview() {
         const pageErrors = [];
         page.on("pageerror", error => pageErrors.push(error.message));
         await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
-        // WOW.js intentionally keeps off-screen content hidden until its animation starts.
-        // Disable only that presentation layer in this interaction test.
         await page.evaluate(() => {
-            // WOW.js may hide either the gallery itself or an ancestor section.
-            document.querySelectorAll(".wow").forEach(element => {
-                element.classList.remove("wow");
+            document.querySelectorAll("[data-site-reveal]").forEach(element => {
+                element.classList.add("is-revealed");
             });
             document.querySelectorAll(".mobile-gallery, .mobile-gallery *").forEach(element => {
-                element.classList.remove("wow", "fadeInDown", "animate__fadeInDown", "animated");
                 element.style.setProperty("visibility", "visible", "important");
                 element.style.setProperty("opacity", "1", "important");
                 element.style.removeProperty("transform");
