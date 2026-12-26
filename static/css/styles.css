@@ -2203,63 +2203,29 @@ footer a:hover {
 
 
 /* VK news detail modal: gallery first, then a compact heading and article text. */
-.news-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow-y: auto;
-    -webkit-backdrop-filter: blur(9px);
-}
+
 
 .news-modal-overlay.hidden,
 .news-full-image.hidden {
     display: none;
 }
 
-.news-modal-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: auto;
-}
 
-.news-modal-close {
-    z-index: 5;
-    align-self: flex-end;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    box-shadow: 0 4px 14px rgba(0, 35, 75, .15);
-    cursor: pointer;
-}
+
+
 
 .news-modal-close:hover {
     color: #FFFFFF;
     background: #0072CE;
 }
 
-.news-modal-gallery {
-    border-bottom: 1px solid #DCE7F1;
-}
+
 
 .news-modal-gallery.is-empty {
     display: none;
 }
 
-.news-modal-gallery-item {
-    display: block;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid rgba(0, 63, 125, .12);
-    border-radius: 13px;
-    background: #DCE8F2;
-    cursor: zoom-in;
-}
+
 
 .news-modal-gallery-item img {
     display: block;
@@ -2279,12 +2245,7 @@ footer a:hover {
 
 
 
-.news-modal-title {
-    max-width: 900px;
-    margin: 0 48px 14px 0;
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
-}
+
 
 .news-modal-meta {
     display: flex;
@@ -2372,12 +2333,12 @@ footer a:hover {
 .news-full-image-next { right: 16px; }
 
 @media (max-width: 600px) {
-    .news-modal-overlay { align-items: flex-start; }
     
     
     
     
-    .news-modal-title { margin-right: 36px; }
+    
+    
     
     .news-modal-vk { padding: 18px; }
     .news-full-image { padding: 48px 12px; }
@@ -2389,18 +2350,18 @@ footer a:hover {
 /* Shared white editorial canvas and Gazprom visual language. */
 :root{--gazprom-canvas:#FFF;--gazprom-surface:#FFF;--gazprom-surface-soft:#F7FAFD;--gazprom-border:#E1EAF2;--gazprom-shadow:0 12px 32px rgba(0,63,125,.075)}
 body,main{background:#FFF} main{min-height:55vh}
-.news-page-title{width:min(100% - 2rem,1440px);margin:2.25rem auto 2.5rem !important;padding:1.15rem 1.5rem !important;border:1px solid rgba(255,255,255,.55);box-shadow:0 14px 34px rgba(0,63,125,.16) !important}
+
 .news-card{border-color:#E1EAF2;box-shadow:0 8px 26px rgba(0,63,125,.075)}
 
-.news-modal-overlay{z-index:12000;-webkit-backdrop-filter:blur(12px) saturate(125%);}
-.news-modal-panel{position:relative;isolation:isolate}
-.news-modal-close{right:14px;display:grid;place-items:center;box-sizing:border-box;width:46px;min-width:46px;height:46px;min-height:46px;padding:0;aspect-ratio:1;border-radius:50%;box-shadow:0 5px 18px rgba(0,45,90,.16);cursor:pointer;transition:transform .2s ease,color .2s ease,background .2s ease}
+
+
+
 .news-modal-close svg{display:block;width:21px;height:21px}
 .news-modal-close:hover{color:#FFF;background:#0072CE;transform:rotate(90deg)}
-.news-modal-gallery{border-bottom:1px solid #E1EAF2}
-.news-modal-gallery-item{border:1px solid rgba(0,63,125,.13);border-radius:16px;box-shadow:0 5px 16px rgba(0,63,125,.09)}
-.news-modal-content{position:relative;background:#FFF}
-.news-modal-title{max-width:calc(100% - 54px);margin:0 0 18px;}
+
+
+
+
 .news-modal-meta{justify-content:flex-start;gap:12px 24px;margin-bottom:26px;padding:12px 0 16px;border-top:1px solid #EAF0F5;border-bottom:1px solid #EAF0F5}
 
 .news-modal-vk{margin-top:36px;padding:clamp(20px,3vw,30px);border:1px solid rgba(255,255,255,.2);border-radius:20px;background:linear-gradient(125deg,#003F7D,#0068B9 62%,#1687D0);box-shadow:0 14px 32px rgba(0,63,125,.2)}
@@ -2432,14 +2393,14 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:3px sol
 input,select,textarea{border-color:#D7E3ED;border-radius:10px}
 input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3px rgba(0,114,206,.12);outline:none}
 @media(max-width:640px){
- .news-page-title{margin:1.5rem auto 2rem !important;padding:1rem !important}
  
- .news-modal-gallery-item{border-radius:11px}
- .news-modal-title{max-width:calc(100% - 42px);}
- .news-modal-close{right:10px;width:40px;min-width:40px;height:40px;min-height:40px}
+ 
+ 
+ 
+ 
  .news-modal-vk{margin-top:26px}.achievements-page{padding-inline:.75rem}
 }
-@media(prefers-reduced-motion:reduce){.graduate-card,.news-card,.news-modal-close,.news-modal-vk-link{transition:none !important}}
+@media(prefers-reduced-motion:reduce){}
 
 
 /* Shared visual corrections: soft glass navigation, event modal cards and neutral page canvas. */
@@ -2451,23 +2412,13 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
 
 
 
-.news-modal-overlay {
-    -webkit-backdrop-filter: blur(12px) saturate(1.08);
-}
 
-.news-modal-panel {
-    scrollbar-color: #9BB6CC #EDF3F8;
-}
 
-.news-modal-gallery {
-    border-bottom: 1px solid rgba(23, 50, 77, .08);
-}
 
-.news-modal-gallery-item {
-    border: 1px solid rgba(23, 50, 77, .12);
-    border-radius: 15px;
-    box-shadow: 0 5px 16px rgba(23, 50, 77, .08);
-}
+
+
+
+
 
 
 
@@ -2577,11 +2528,7 @@ body.graduate-modal-open::-webkit-scrollbar {
 
 
 /* Modal ergonomics: keep controls anchored to the dialog and scrollbars inside its surface. */
-.news-modal-panel {
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: #9BB6CC transparent;
-}
+
 
 .news-modal-panel::-webkit-scrollbar {
     width: 9px;
@@ -2605,12 +2552,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     background-clip: padding-box;
 }
 
-.news-modal-close {
-    right: auto;
-    z-index: 8;
-    flex: 0 0 46px;
-    align-self: flex-end;
-}
+
 
 /* The graduates dialog owns its scroll area; the close control stays on the panel. */
 .modal-content-2.wider-modal {
