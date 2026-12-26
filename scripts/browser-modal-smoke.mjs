@@ -1736,12 +1736,29 @@ async function testHomepageResponsiveBreakpoints() {
             "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
         if (width === 390 || width === 1440) {
             await page.locator('img[loading="lazy"]').evaluateAll(images => {
-                images.forEach(image => image.setAttribute("loading", "eager"));
+                images.forEach(image => {
+                    const source = image.getAttribute("src");
+                    image.setAttribute("loading", "eager");
+                    if (source) image.setAttribute("src", source);
+                });
             });
             await page.waitForFunction(() => {
-                const images = Array.from(document.querySelectorAll('img[loading="eager"]'));
-                return images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0);
+                const images = Array.from(document.querySelectorAll('img[loading="eager"][src]'));
+                return images.length >= 5 && images.every(image => image.complete && image.naturalWidth > 0);
             }, null, { timeout: 10000 });
+            const imageMetrics = await page.locator("img[src]").evaluateAll(images => images.map(image => {
+                const style = getComputedStyle(image);
+                return {
+                    src: image.getAttribute("src"),
+                    width: image.naturalWidth,
+                    height: image.naturalHeight,
+                    display: style.display,
+                    visibility: style.visibility,
+                    opacity: style.opacity,
+                    parentClass: image.parentElement?.className || "",
+                };
+            }));
+            console.log("HOMEPAGE_IMAGE_METRICS=" + JSON.stringify(imageMetrics));
             const locationMap = page.locator("#location-block iframe");
             await locationMap.evaluate(frame => frame.setAttribute("loading", "eager"));
             await locationMap.scrollIntoViewIfNeeded();
