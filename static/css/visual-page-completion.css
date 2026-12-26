@@ -22,7 +22,7 @@ main{overflow:clip}
 .nav-item{transition:color .22s ease,background .22s ease,transform .22s var(--editorial-ease)}
 .nav-item:hover{transform:translateY(-1px)}
 .site-footer{position:relative;overflow:hidden;background:linear-gradient(125deg,#062C49,#0B4E79 68%,#0877B5)!important}
-.site-footer:before{content:"";position:absolute;width:38rem;height:38rem;right:-15rem;top:-23rem;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 42px rgba(255,255,255,.025),0 0 0 84px rgba(255,255,255,.02);pointer-events:none}
+
 .site-footer-inner{position:relative;z-index:1}
 [data-site-reveal]{opacity:1;transform:none}
 .site-motion-ready [data-site-reveal]{opacity:0;transform:translate3d(0,34px,0) scale(.985);filter:blur(5px);transition:opacity .72s var(--editorial-ease),transform .82s var(--editorial-ease),filter .72s var(--editorial-ease);will-change:opacity,transform}
