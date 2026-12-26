@@ -280,10 +280,7 @@ html, body {
     }
 }
 
-.mobile-gallery {
-    display: block;
-    padding: 20px;
-}
+
 
 body.modal-open {
     overflow: hidden;
@@ -472,11 +469,7 @@ body.modal-open {
 
 /*enrollment.html*/
 
-:root {
-    --accent-color: #0072CE;
-    --sub-accent-color: #35A4E8;
-    --main-text-color: #000;
-}
+
 
 .h-custom {
     height: 40rem;
@@ -729,21 +722,14 @@ html body #modal {
 
 /*achievements.html*/
 
-:root {
-    --accent-color: #0072CE;
-    --sub-accent-color: #35A4E8;
-    --main-text-color: #000;
-}
+
 
 
 /*end of achievements.html*/
 
 
 /*partners.html*/
-:root {
-    --accent-color: #0072CE;
-    --sub-accent-color: #35A4E8;
-}
+
 .header {
     background-color: var(--accent-color);
     color: white;
@@ -1964,9 +1950,7 @@ html body #modal {
     border: 1px solid rgba(0, 112, 192, 0.08);
 }
 
-.text-white-custom {
-    color: white !important;
-}
+
 
 /* Gazprom visual system: restrained white, corporate blue and soft blue-gray. */
 :root {
@@ -3041,10 +3025,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     gap: 1.25rem;
     margin-bottom: 1.8rem;
 }
-#plan-page .professors-heading > div:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-}
+
 #plan-page .professors-heading .header {
     width: 100%;
     margin: 0;
@@ -3103,11 +3084,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     padding-top: .8rem;
     border-top: 1px solid #e5edf3;
 }
-#plan-page .professor-card-meta > span:last-child {
-    flex: 0 0 auto;
-    margin-left: auto;
-    text-align: right;
-}
+
 @media (max-width: 650px) {
     #plan-page .professors-heading {
         align-items: flex-start;
@@ -3134,9 +3111,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    #plan-page .professor-card {
-        transition: none;
-    }
+    
 }
 
 .homepage-carousel-nav:focus-visible {

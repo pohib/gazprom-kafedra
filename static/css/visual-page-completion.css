@@ -218,7 +218,7 @@ main{overflow:clip}
 .event-detail-image img{width:100%;height:100%;max-height:none;object-fit:cover!important;transition:transform 1s var(--editorial-ease)}
 .event-detail-article:hover .event-detail-image img{transform:scale(1.025)}
 .event-detail-header{padding:clamp(1.5rem,5vw,4rem) clamp(1.2rem,5vw,4rem) 1rem;text-align:left!important}
-.event-detail-title{max-width:850px;margin:0!important;color:var(--editorial-navy)!important;font-size:clamp(2rem,5vw,4.2rem)!important;line-height:1.04!important;letter-spacing:-.055em}
+.event-detail-title{max-width:850px;margin:0!important;text-align:left;color:var(--editorial-navy)!important;font-size:clamp(2rem,5vw,4.2rem)!important;line-height:1.04!important;letter-spacing:-.055em}
 .event-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem!important;margin:1rem clamp(1.2rem,5vw,4rem) 2rem!important;padding:0!important;background:transparent!important}
 .event-meta-card{min-width:0;padding:1rem!important;border:1px solid var(--editorial-line);border-radius:14px!important;background:#F8FBFD}
 .event-meta-icon{flex:none;width:48px!important;height:48px!important;margin-right:1rem!important;border-radius:13px!important;background:#E2F1F9;color:#006BA9}
@@ -384,23 +384,23 @@ main{overflow:clip}
 @media(prefers-reduced-motion:reduce){.achievements-page .achievement-gallery .grid img{transition:none!important}.achievements-page .achievement-gallery .grid>div:hover img{transform:none!important}}
 
 /* Achievement details: bespoke award markers and readable project records. */
-.achievements-page .achievement-medal{display:grid;width:58px;height:58px;flex:0 0 58px;place-items:center;border:1px solid currentColor;border-radius:16px 7px 16px 7px;font-size:1.65rem;box-shadow:0 7px 16px rgba(77,62,20,.12)}
-.achievements-page .achievement-medal--gold{border-color:#E5C66C;background:linear-gradient(145deg,#FFF1B8,#E8BD4C);color:#85600A}
-.achievements-page .achievement-medal--bronze{border-color:#D8A989;background:linear-gradient(145deg,#F5D7C2,#C9875D);color:#713C23}
-.achievements-page .achievement-awards .bg-yellow-100{display:flex;align-items:center;min-height:112px;padding:clamp(1rem,2.2vw,1.5rem);border-left:4px solid #D4A72C}
-.achievements-page .achievement-awards .bg-yellow-100>.flex{width:100%;align-items:center;gap:1rem;margin:0}
-.achievements-page .achievement-awards h3{color:#173F5D;font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.35}
-.achievements-page .achievement-awards p{color:#526D81;line-height:1.55}
-.achievements-page .achievement-professional .bg-gradient-to-r-block h3{display:flex;align-items:center;gap:.65rem;padding-bottom:.7rem;border-bottom:1px solid #DCE8F1;color:#17456D;line-height:1.35}
-.achievements-page .achievement-professional .bg-gradient-to-r-block ul{display:grid;gap:.55rem;padding-left:1.2rem;color:#4F687B;line-height:1.6}
-.achievements-page .achievement-gallery .grid>div{min-width:0;overflow:hidden;border:1px solid #DCE8F1;border-radius:12px;background:#F5F9FC}
-.achievements-page .achievement-gallery .grid img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;transition:transform .3s ease}
-.achievements-page .achievement-gallery .grid>div:hover img{transform:scale(1.015)}
-.achievements-page .achievements-slider:focus-visible{outline:3px solid rgba(0,121,194,.4);outline-offset:5px}
-.achievements-page .achievements-slider>button:focus-visible,.achievements-page .achievements-slider button[aria-pressed]:focus-visible{outline:3px solid #0079C2;outline-offset:3px}
-.achievements-page .achievements-slider button[aria-pressed]{min-width:24px;min-height:24px}
-@media(max-width:640px){.achievements-page .achievement-medal{width:48px;height:48px;flex-basis:48px;border-radius:13px 6px 13px 6px;font-size:1.35rem}.achievements-page .achievement-awards .bg-yellow-100{min-height:0}.achievements-page .achievement-gallery .grid img{max-height:280px}}
-@media(prefers-reduced-motion:reduce){.achievements-page .achievement-gallery .grid img{transition:none!important}.achievements-page .achievement-gallery .grid>div:hover img{transform:none!important}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-width:640px){}
+@media(prefers-reduced-motion:reduce){}
 
 /* News modal: never allow a gallery or long unbroken content to widen the dialog. */
 .news-modal-overlay { overflow-x:hidden; }
