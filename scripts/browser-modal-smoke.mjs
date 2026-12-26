@@ -191,10 +191,12 @@ async function testRuntimeOriginInventory() {
         console.log("RESPONSIVE_PAGE_SMOKE=" + JSON.stringify({ page: item.name, widths: responsiveWidths }));
         if (item.name === "events" || item.name === "achievements") {
             await page.locator('img[loading="lazy"]').evaluateAll(images => {
-                images.forEach(image => { image.loading = "eager"; });
+                images.forEach(image => image.setAttribute("loading", "eager"));
             });
-            await page.waitForFunction(() => Array.from(document.querySelectorAll('img[loading="eager"]'))
-                .every(image => image.complete), null, { timeout: 10000 });
+            await page.waitForFunction(() => {
+                const images = Array.from(document.querySelectorAll('img[loading="eager"]'));
+                return images.every(image => image.complete && image.naturalWidth > 0);
+            }, null, { timeout: 10000 });
             await page.evaluate(() => {
                 document.querySelectorAll(".wow").forEach(element => {
                     element.classList.remove("wow");
@@ -1723,10 +1725,16 @@ async function testHomepageResponsiveBreakpoints() {
             "homepage responsive layout: browser errors at " + width + "px: " + pageErrors.join(" | "));
         if (width === 390 || width === 1440) {
             await page.locator('img[loading="lazy"]').evaluateAll(images => {
-                images.forEach(image => { image.loading = "eager"; });
+                images.forEach(image => image.setAttribute("loading", "eager"));
             });
-            await page.waitForFunction(() => Array.from(document.querySelectorAll('img[loading="eager"]'))
-                .every(image => image.complete && image.naturalWidth > 0), null, { timeout: 10000 });
+            await page.waitForFunction(() => {
+                const images = Array.from(document.querySelectorAll('img[loading="eager"]'));
+                return images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0);
+            }, null, { timeout: 10000 });
+            const locationMap = page.locator("#location-block iframe");
+            await locationMap.evaluate(frame => frame.setAttribute("loading", "eager"));
+            await locationMap.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(1200);
             await page.evaluate(() => {
                 document.querySelectorAll(".wow").forEach(element => {
                     element.classList.remove("wow");

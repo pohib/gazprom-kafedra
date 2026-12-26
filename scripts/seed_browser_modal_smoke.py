@@ -18,7 +18,7 @@ news, _ = News.objects.update_or_create(
 NewsImage.objects.filter(news=news).delete()
 NewsImage.objects.create(
     news=news,
-    image_url="https://example.com/browser-modal-smoke.jpg",
+    image_url="/static/img/header/header-1.png",
     crop_position="center",
 )
 
