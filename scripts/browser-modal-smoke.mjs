@@ -66,6 +66,7 @@ async function testRuntimeOriginInventory() {
     for (const item of pages) {
         const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
         const page = await context.newPage();
+        if (item.name === "events") await routeSmokeNewsImage(page);
         const origins = new Map();
         page.on("request", request => {
             try {
