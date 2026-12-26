@@ -1,5 +1,5 @@
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE);
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const baseURL = process.env.SMOKE_BASE_URL || "http://127.0.0.1:8080";
 const outputDir = "artifacts/browser-modal-smoke";
@@ -779,10 +779,20 @@ async function testPlanSkillsRendering() {
     return { label: "plan-skills-safe-rendering", status: "passed", result };
 }
 
+async function routeSmokeNewsImage(page) {
+    const image = await readFile(new URL("../static/img/header/header-1.png", import.meta.url));
+    await page.route("https://example.com/browser-modal-smoke.jpg", route => route.fulfill({
+        status: 200,
+        contentType: "image/png",
+        body: image,
+    }));
+}
+
 async function testNewsModal(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
     const page = await context.newPage();
     page.on("pageerror", error => failures.push(suffix + " news page error: " + error.message));
+    await routeSmokeNewsImage(page);
     await page.goto(baseURL + "/events/", { waitUntil: "networkidle" });
     const newsHeading = page.locator(".news-page-title");
     await check(await newsHeading.count() === 1, suffix + " news: page title is missing");
