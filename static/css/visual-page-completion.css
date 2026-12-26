@@ -1,0 +1,63 @@
+/* Public-page completion pass. */
+:root{--visual-ink:#153B58;--visual-muted:#60798D;--visual-blue:#0079C2;--visual-line:#DCE8F1}
+.partners-page,.graduates-section,.contact-page,#plan-page,.achievements-page,.news-page,.event-detail-page,.admission-page{min-width:0}
+:is(.partners-page,.graduates-section,.contact-page,#plan-page,.achievements-page) :is(h1,h2,h3){text-wrap:balance}
+.partners-page-header,.graduates-header,.contact-page-header{width:min(calc(100% - 2rem),1280px);margin-inline:auto}
+.partners-page-header{padding:clamp(2rem,5vw,4.2rem) 0 clamp(1.5rem,3vw,2.4rem)}
+.partners-page-title,.graduates-header h1,.contact-page-title{color:var(--visual-ink);font-size:clamp(2rem,4.6vw,3.55rem);font-weight:850;letter-spacing:-.045em;line-height:1.08}
+.partners-page-intro,.graduates-header .subtitle,.contact-page-intro{max-width:760px;color:var(--visual-muted);font-size:clamp(.96rem,1.35vw,1.12rem);line-height:1.75}
+.partners-map-section{width:min(calc(100% - 2rem),1280px);margin:0 auto 2.5rem}
+.partners-map-toolbar{align-items:end;margin-bottom:1rem}
+.partners-map-toolbar h2{margin:.25rem 0 0;color:var(--visual-ink);font-size:clamp(1.25rem,2vw,1.7rem);font-weight:800}
+.partners-map-frame{overflow:hidden;border:1px solid #BBD2E1;border-radius:22px;box-shadow:0 22px 48px rgba(0,48,84,.16),0 3px 10px rgba(0,48,84,.06)}
+.partners-map-controls{left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%);width:min(520px,calc(100% - 36px));grid-template-columns:34px minmax(0,1fr) 34px;gap:.65rem .8rem;padding:.75rem .9rem;border:1px solid rgba(255,255,255,.32);border-radius:17px;background:rgba(3,53,91,.76);box-shadow:0 18px 42px rgba(0,32,58,.28),inset 0 1px 0 rgba(255,255,255,.22);-webkit-backdrop-filter:blur(24px) saturate(1.45);backdrop-filter:blur(24px) saturate(1.45)}
+.partners-map-controls-heading{display:none!important}.partners-map-zoom-row{display:contents}
+.partners-map-zoom-button{width:36px;height:36px;flex-basis:36px;border-radius:11px}
+.partners-map-zoom-button:first-child{grid-column:1;grid-row:1}.partners-map-zoom-button:last-child{grid-column:3;grid-row:1}
+.partners-map-zoom-label{grid-column:2;grid-row:1;min-width:0}.partners-map-controls input[type=range]{grid-column:1/4;grid-row:2}
+.partners-map-reset{grid-column:1/4;grid-row:3;justify-self:center}
+.partners-directory{width:min(calc(100% - 2rem),1280px);margin:0 auto 4rem;border:1px solid var(--visual-line);border-radius:17px;background:#fff;box-shadow:0 10px 28px rgba(0,55,100,.07)}
+.partners-directory>summary{padding:1.1rem 1.35rem;color:var(--visual-ink);font-weight:800;cursor:pointer}.partners-directory-content{padding:0 1.35rem 1.35rem}
+.partners-directory-grid{gap:1rem}.partners-directory-grid li{min-width:0;padding:1.1rem 1.2rem;border:1px solid var(--visual-line);border-radius:13px;background:linear-gradient(145deg,#fff,#F7FAFC)}
+.partners-directory-grid h2{margin:0 0 .45rem;color:var(--visual-blue);font-size:1rem;font-weight:800}.partners-directory-grid p{margin:0;color:#526C80;line-height:1.65;overflow-wrap:anywhere}
+.graduates-section{padding:clamp(1rem,3vw,2.5rem) 0 4rem;background:radial-gradient(ellipse at 12% 0,rgba(0,121,194,.07),transparent 34%),#F5F8FB}
+.graduates-glass{width:min(calc(100% - 2rem),1360px);margin:0 auto;border:1px solid rgba(207,224,237,.9);border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 20px 52px rgba(0,48,84,.09);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.graduates-container{padding:clamp(1.1rem,3vw,2.6rem)}.graduates-header{width:100%;margin-bottom:2rem;text-align:left}.graduates-header h1{margin:0}.graduates-header .subtitle{margin:.75rem 0 0}
+.graduates-header .header-underline{width:72px;height:4px;margin:1.1rem 0 0;border-radius:4px;background:var(--visual-blue)}
+.statistics-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:0 0 1.5rem}
+.statistics-section .stat-item{min-width:0;padding:1.2rem;border:1px solid var(--visual-line);border-radius:15px;background:linear-gradient(145deg,#fff,#F3F8FC);box-shadow:0 8px 20px rgba(0,55,100,.055)}
+.statistics-section .stat-number{color:var(--visual-blue);font-size:clamp(1.8rem,3vw,2.55rem);font-weight:850;line-height:1.1}.statistics-section .stat-label{margin-top:.4rem;color:var(--visual-muted);font-size:.84rem;font-weight:650}
+.filter-section{display:flex;flex-wrap:wrap;gap:.55rem;margin:1.4rem 0 1.1rem}.filter-section .filter-btn-1{min-height:42px;padding:.6rem .95rem;border:1px solid #D4E3ED;border-radius:999px;background:#fff;color:#31546E;font-weight:700;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.filter-section .filter-btn-1.active,.filter-section .filter-btn-1[aria-pressed=true]{border-color:#006BA9;background:#006BA9;color:#fff;box-shadow:0 7px 16px rgba(0,91,145,.16)}
+.graduates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}.graduates-section .graduate-card{min-width:0;overflow:hidden;border:1px solid var(--visual-line);border-radius:17px;background:#fff;box-shadow:0 9px 24px rgba(0,48,84,.075);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.graduates-section .graduate-card:hover{transform:translateY(-4px);border-color:#B8D7E9;box-shadow:0 17px 34px rgba(0,63,125,.13)}
+.graduates-section .graduate-photo-container{height:clamp(190px,22vw,270px);background:#EAF2F8}.graduates-section .graduate-photo{width:100%;height:100%;object-fit:cover}
+.graduates-section .graduate-info{padding:1.1rem 1.15rem 1.2rem}.graduates-section .graduate-name{color:var(--visual-ink);font-size:1.05rem;font-weight:800;line-height:1.35}
+.graduates-section .graduate-group,.graduates-section .graduate-date{color:var(--visual-muted);font-size:.85rem;line-height:1.5}.graduates-section .read-more-link{min-height:40px;margin-top:.85rem;padding:.55rem .9rem;border:1px solid #006BA9;border-radius:9px;background:#006BA9;color:#fff;font-weight:750}
+.contact-page{width:min(calc(100% - 2rem),1280px);margin:clamp(1.5rem,4vw,3.2rem) auto 4rem}.contact-page :is(.contact-card,.contact-method,.contact-qr-link){min-width:0}
+.contact-page .contact-card{border:1px solid var(--visual-line);border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(0,48,84,.08)}
+.contact-page .contact-method,.contact-page .contact-qr-link{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.contact-page .contact-method:hover,.contact-page .contact-qr-link:hover{transform:translateY(-2px);border-color:#B6D7E9;box-shadow:0 10px 22px rgba(0,63,125,.09)}
+#plan-page{width:min(calc(100% - 2rem),1320px);margin:clamp(1.5rem,3vw,2.8rem) auto 4rem}.plan-editorial-title{margin:0 auto 2rem;color:var(--visual-ink);font-size:clamp(2rem,4.5vw,3.35rem);font-weight:850;letter-spacing:-.045em;line-height:1.1}
+.plan-semester-rail,.plan-course-surface{border:1px solid var(--visual-line);border-radius:17px;background:#fff;box-shadow:0 12px 28px rgba(0,48,84,.075)}.plan-semester-rail{padding:1rem}.plan-course-surface{padding:clamp(1rem,2vw,1.6rem)}
+.professors-section{margin-top:clamp(2.5rem,5vw,4rem)!important}.professors-heading{margin-bottom:1.35rem}.professors-heading h2{color:var(--visual-ink);font-size:clamp(1.55rem,3vw,2.2rem);font-weight:850}
+.professor-card-grid{gap:1rem}.professor-card{min-width:0;border:1px solid var(--visual-line);border-radius:15px;background:#fff;box-shadow:0 8px 22px rgba(0,48,84,.065)}
+.achievements-page{width:100%;padding:0 0 4rem;background:radial-gradient(ellipse at 90% 0,rgba(0,121,194,.075),transparent 32%),#F5F8FB}
+.achievements-page-header{width:min(calc(100% - 2rem),1280px);margin:0 auto;padding:clamp(2rem,4vw,3.5rem) 0 1rem}
+.achievements-page-title{width:100%;margin:0 0 1rem!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--visual-ink)!important;font-size:clamp(2rem,4.5vw,3.5rem)!important;letter-spacing:-.045em;line-height:1.08}
+.achievements-page-intro{max-width:760px;color:var(--visual-muted);font-size:1.02rem;line-height:1.7}.achievements-page .achievements-content{width:min(calc(100% - 2rem),1160px);max-width:1160px}
+.achievements-page .achievements-period-tabs{justify-content:flex-start;gap:.5rem;padding:.35rem;border:1px solid var(--visual-line);border-radius:13px;background:#fff;box-shadow:0 6px 18px rgba(0,48,84,.06)}
+.achievements-page .achievements-period-tabs a{min-height:42px;border-radius:9px;color:#365B76;font-weight:750}.achievements-page .achievements-period-tabs a[aria-selected=true]{background:#006BA9!important;color:#fff!important;box-shadow:0 6px 15px rgba(0,91,145,.16)}
+.achievements-page .achievement-section{margin-bottom:1.15rem!important;padding:clamp(1.1rem,2.5vw,1.8rem)!important;border:1px solid var(--visual-line);border-radius:17px!important;background:#fff;box-shadow:0 10px 28px rgba(0,48,84,.07)!important}
+.achievements-page .achievements-slider{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;width:100%;margin:1.2rem 0 0!important;padding:0;overflow:hidden;border:1px solid #D8E6F0;border-radius:19px;background:linear-gradient(145deg,#EAF2F8,#F8FBFD);box-shadow:0 16px 38px rgba(0,48,84,.12)}
+.achievements-page .achievements-slide{position:relative;display:grid;place-items:center;min-height:clamp(240px,42vw,520px);overflow:hidden;background:#EAF2F8}
+.achievements-page .achievements-slide img{display:block;width:100%;height:100%;max-height:520px;object-fit:contain;background:#EDF4F9}
+.achievements-page .achievements-slider>button{position:absolute;top:0;bottom:54px;z-index:3;display:flex;width:clamp(42px,6vw,72px);height:auto;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;color:#fff;background:linear-gradient(90deg,rgba(0,39,73,.48),rgba(0,39,73,.04));box-shadow:none;transform:none!important;font-size:2rem}
+.achievements-page .achievements-slider>button:first-of-type{left:0;border-radius:0 12px 12px 0}.achievements-page .achievements-slider>button:nth-of-type(2){right:0;border-radius:12px 0 0 12px;background:linear-gradient(270deg,rgba(0,39,73,.48),rgba(0,39,73,.04))}
+.achievements-page .achievements-slider>div:last-child{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:54px;margin:0!important;padding:.65rem 1rem;background:#fff}
+.achievements-page .achievements-slider button[aria-pressed]{min-width:12px;min-height:12px;width:12px;height:12px;border:0;border-radius:50%;padding:0}
+.news-modal-gallery{position:relative;z-index:9;isolation:isolate}.news-modal-content{position:relative;z-index:1}.news-modal-close{z-index:12}.news-modal-gallery-item{position:relative;z-index:1;cursor:zoom-in}.news-modal-gallery-item:focus-visible{outline:3px solid #0079C2;outline-offset:-4px}
+.event-detail-image{border:1px solid var(--visual-line);background:#EAF2F8;box-shadow:0 18px 42px rgba(0,48,84,.14)}.event-detail-image img{display:block;width:100%;max-height:520px;object-fit:contain!important;background:#EAF2F8}
+@media(max-width:900px){.graduates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.professor-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.partners-map-section{width:calc(100% - 1rem)}.partners-map-frame{border-radius:15px}.partners-map-controls{bottom:12px!important;width:calc(100% - 24px);padding:.65rem .72rem}.partners-directory{width:calc(100% - 1rem)}.graduates-glass{width:calc(100% - 1rem);border-radius:17px}.statistics-section{grid-template-columns:1fr;gap:.6rem}.statistics-section .stat-item{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem}.statistics-section .stat-label{margin:0;text-align:right}.graduates-grid{grid-template-columns:1fr}.graduates-section .graduate-photo-container{height:clamp(220px,70vw,340px)}.contact-page,#plan-page{width:calc(100% - 1rem)}.professor-card-grid{grid-template-columns:1fr}.achievements-page-header{width:calc(100% - 2rem)}.achievements-page .achievements-content{width:calc(100% - 1rem)}.achievements-page .achievements-slide{min-height:clamp(220px,68vw,380px)}.achievements-page .achievements-slider>button{bottom:50px;width:42px}}
+@media(prefers-reduced-motion:reduce){.graduates-section .graduate-card,.contact-page .contact-method,.contact-page .contact-qr-link{transition:none!important}.graduates-section .graduate-card:hover,.contact-page .contact-method:hover,.contact-page .contact-qr-link:hover{transform:none!important}}
