@@ -608,7 +608,9 @@ async function testPlanCourseModal() {
     const modal = page.locator("#modal");
     const closeButton = page.getByRole("button", { name: "Закрыть окно курса" });
     await check(await modal.isHidden(), "Plan course dialog must be hidden on initial page load");
-    await check(await page.locator(".professor-modal-backdrop").isHidden(), "Professor dialog must be hidden on initial page load");
+    const professorBackdrop = page.locator(".professor-modal-backdrop");
+    await check(await professorBackdrop.isHidden(), "Professor dialog must be hidden on initial page load");
+    await check(await professorBackdrop.getAttribute("aria-hidden") === "true", "Closed professor backdrop must expose aria-hidden=true");
     await check(await trigger.getAttribute("tabindex") === "0", "Plan modal trigger is not keyboard focusable");
     await check(await trigger.getAttribute("aria-controls") === "modal", "Plan modal trigger is not associated with its dialog");
     await check(await trigger.getAttribute("aria-expanded") === "false", "Closed course trigger must expose aria-expanded=false");
@@ -652,6 +654,8 @@ async function testPlanCourseModal() {
     await check(await professorCard.getAttribute("aria-expanded") === "false", "Closed professor card must expose aria-expanded=false");
     await professorCard.click();
     await professorDialog.waitFor({ state: "visible" });
+    await check(await professorBackdrop.getAttribute("aria-hidden") === "false", "Open professor backdrop must expose aria-hidden=false");
+    await check(await professorDialog.getAttribute("aria-modal") === "true", "Professor dialog must expose modal semantics");
     await check(await professorDialog.getAttribute("role") === "dialog", "Professor surface is missing dialog semantics");
     await check(await professorDialog.getAttribute("aria-hidden") === "false", "Professor dialog did not expose its open state");
     await check(await professorDialog.getAttribute("aria-describedby") === "professor-modal-description", "Professor dialog description is not connected");
@@ -660,6 +664,16 @@ async function testPlanCourseModal() {
         const close = document.querySelector(".professor-modal-close");
         return close && close.getClientRects().length > 0 && document.activeElement === close;
     });
+    const professorFocusables = professorDialog.locator('a[href]:visible, button:not([disabled]):visible, [tabindex]:not([tabindex="-1"]):visible');
+    const professorFocusCount = await professorFocusables.count();
+    await check(professorFocusCount >= 3, "Professor dialog must expose its close control and interactive contacts/tabs");
+    const firstProfessorControl = professorFocusables.first();
+    const lastProfessorControl = professorFocusables.last();
+    await firstProfessorControl.focus();
+    await page.keyboard.press("Shift+Tab");
+    await check(await lastProfessorControl.evaluate(element => document.activeElement === element), "Professor dialog did not trap reverse focus at the first control");
+    await page.keyboard.press("Tab");
+    await check(await firstProfessorControl.evaluate(element => document.activeElement === element), "Professor dialog did not trap focus at the last control");
     const disciplineTabs = professorDialog.locator(".professor-discipline-tabs button");
     await check(await disciplineTabs.count() >= 2, "Professor dialog should expose all disciplines as switchable tabs");
     const initialDiscipline = await professorDialog.locator(".professor-modal-body h4").textContent();
@@ -669,6 +683,8 @@ async function testPlanCourseModal() {
     await check(await disciplineTabs.nth(1).getAttribute("aria-pressed") === "true", "Selected discipline tab did not expose aria-pressed");
     await page.keyboard.press("Escape");
     await professorDialog.waitFor({ state: "hidden" });
+    await check(await professorBackdrop.getAttribute("aria-hidden") === "true", "Closed professor backdrop must restore aria-hidden=true");
+    await check(await professorDialog.getAttribute("aria-hidden") === "true", "Closed professor dialog must expose aria-hidden=true");
     await check(await professorCard.getAttribute("aria-expanded") === "false", "Closing professor dialog did not reset aria-expanded");
     await check(await professorCard.evaluate(element => document.activeElement === element), "Professor dialog did not restore focus to its card");
     await check(pageErrors.length === 0, "Plan modal browser errors: " + pageErrors.join(" | "));

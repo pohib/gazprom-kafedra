@@ -677,11 +677,20 @@ function professors() {
             this.selectedProfessor = index;
             this.activeDiscipline = 0;
             document.documentElement.classList.add('professor-modal-open');
-            this.$nextTick(() => requestAnimationFrame(() => {
-                if (this.selectedProfessor === index) {
-                    this.$el.querySelector('.professor-modal-close')?.focus({ preventScroll: true });
-                }
-            }));
+            this.$nextTick(() => {
+                let attempts = 0;
+                const focusClose = () => {
+                    if (this.selectedProfessor !== index || attempts >= 12) return;
+                    const closeButton = this.$el.querySelector('.professor-modal-close');
+                    if (closeButton?.getClientRects().length) {
+                        closeButton.focus({ preventScroll: true });
+                        return;
+                    }
+                    attempts += 1;
+                    requestAnimationFrame(focusClose);
+                };
+                requestAnimationFrame(focusClose);
+            });
         },
         closeProfessor() {
             if (this.selectedProfessor === null) return;
