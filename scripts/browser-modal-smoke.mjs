@@ -1819,6 +1819,8 @@ async function testHomepageResponsiveBreakpoints() {
                 path: outputDir + (width === 390 ? "/homepage-map-mobile.png" : "/homepage-map-desktop.png"),
             });
             await revealForVisualCapture(page);
+            await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
+            await page.waitForTimeout(180);
             await page.screenshot({
                 path: outputDir + (width === 390 ? "/homepage-full-mobile.png" : "/homepage-full-desktop.png"),
                 fullPage: true,
