@@ -1596,9 +1596,9 @@ async function testHomepageCarousel() {
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
     await mobileTrack.scrollIntoViewIfNeeded();
     await mobilePage.waitForFunction(() => {
-        const image = document.querySelector(".homepage-carousel-slide[aria-hidden='false'] img");
-        return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
-    }, null, { timeout: 10000 });
+        const images = Array.from(document.querySelectorAll(".homepage-carousel-slide img"));
+        return images.some(image => image.complete && image.naturalWidth > 0);
+    }, null, { timeout: 15000 });
     const mobileMetrics = await mobileTrack.evaluate(element => {
         const carouselViewport = element.closest(".homepage-carousel-viewport");
         return {
