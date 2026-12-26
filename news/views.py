@@ -116,12 +116,13 @@ def events_calendar(request, year=None, month=None, day=None):
 
     all_events = Event.objects.filter(is_active=True)
 
-    events = all_events.order_by('event_date_start')
+    # The calendar always displays one selected month. Keep the event list
+    # aligned with that same month even on the year-only and default routes.
+    events = all_events.filter(
+        event_date_start__year=selected_year,
+        event_date_start__month=selected_month,
+    ).order_by('event_date_start', 'id')
 
-    if year is not None:
-        events = events.filter(event_date_start__year=selected_year)
-    if month is not None:
-        events = events.filter(event_date_start__month=selected_month)
     if day is not None:
         events = events.filter(event_date_start__day=selected_day)
 

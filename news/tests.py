@@ -449,6 +449,57 @@ class EventsCalendarTests(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+    def test_default_calendar_lists_only_the_month_shown_in_the_grid(self):
+        today = timezone.localdate()
+        current_month_event = Event.objects.create(
+            title="Мероприятие текущего месяца",
+            description="Описание",
+            event_date_start=date(today.year, today.month, min(10, __import__("calendar").monthrange(today.year, today.month)[1])),
+        )
+        other_month = 1 if today.month != 1 else 2
+        other_year = today.year if today.month != 1 else today.year - 1
+        other_month_event = Event.objects.create(
+            title="Мероприятие другого месяца",
+            description="Описание",
+            event_date_start=date(other_year, other_month, 10),
+        )
+
+        response = self.client.get(reverse("news:events_calendar"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["selected_year"], today.year)
+        self.assertEqual(response.context["selected_month"], today.month)
+        self.assertEqual(
+            list(response.context["events"].object_list),
+            [current_month_event],
+        )
+        self.assertNotIn(other_month_event, response.context["events"].object_list)
+
+    def test_year_only_calendar_route_keeps_event_list_aligned_with_selected_month(self):
+        today = timezone.localdate()
+        selected_event = Event.objects.create(
+            title="Выбранный месяц",
+            description="Описание",
+            event_date_start=date(today.year, today.month, 5),
+        )
+        another_month = 1 if today.month != 1 else 2
+        another_event = Event.objects.create(
+            title="Другой месяц",
+            description="Описание",
+            event_date_start=date(today.year, another_month, 5),
+        )
+
+        response = self.client.get(
+            reverse("news:events_calendar_year", kwargs={"year": today.year})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            list(response.context["events"].object_list),
+            [selected_event] if selected_event.event_date_start.month == today.month else [],
+        )
+        self.assertNotIn(another_event, response.context["events"].object_list)
+
     def test_calendar_counts_events_per_day_in_one_grouped_result(self):
         today = timezone.localdate()
         event_day = date(today.year, today.month, 10)
