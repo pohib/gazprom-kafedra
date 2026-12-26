@@ -18,6 +18,8 @@ async function revealForVisualCapture(page) {
             element.classList.add("is-revealed");
             element.style.setProperty("opacity", "1", "important");
             element.style.setProperty("transform", "none", "important");
+            element.style.setProperty("filter", "none", "important");
+            element.style.setProperty("transition", "none", "important");
         });
     });
 }
@@ -1520,6 +1522,37 @@ async function testHomepageCarousel() {
     }, beforeAutoAdvance, { timeout: 8500 });
     await check(await region.getAttribute("aria-live") === "off",
         "homepage carousel: live region should remain quiet during autoplay");
+    const carouselGeometry = await page.evaluate(() => {
+        const viewport = document.querySelector(".homepage-carousel-viewport");
+        const navs = Array.from(document.querySelectorAll(".homepage-carousel-nav"));
+        const dots = document.querySelector(".homepage-carousel-dots");
+        const active = document.querySelector(".homepage-carousel-dots button.is-active");
+        if (!viewport || !dots || !active) return null;
+        const viewportRect = viewport.getBoundingClientRect();
+        const dotRect = dots.getBoundingClientRect();
+        const activeStyle = getComputedStyle(active, "::before");
+        return {
+            viewportHeight: viewportRect.height,
+            navs: navs.map(node => {
+                const rect = node.getBoundingClientRect();
+                const style = getComputedStyle(node);
+                return { top: rect.top - viewportRect.top, bottom: viewportRect.bottom - rect.bottom,
+                    height: rect.height, transform: style.transform };
+            }),
+            dotsWidth: dotRect.width,
+            activeDotWidth: activeStyle.width,
+            activeDotHeight: activeStyle.height,
+        };
+    });
+    await check(Boolean(carouselGeometry)
+        && carouselGeometry.navs.length === 2
+        && carouselGeometry.navs.every(nav => nav.top <= 1 && nav.bottom <= 1
+            && nav.height >= carouselGeometry.viewportHeight - 2 && nav.transform === "none")
+        && carouselGeometry.dotsWidth <= 260
+        && parseFloat(carouselGeometry.activeDotWidth) <= 18
+        && parseFloat(carouselGeometry.activeDotHeight) <= 6,
+    "homepage carousel: side controls or indicators do not match the compact full-height design: "
+        + JSON.stringify(carouselGeometry));
 
     await carousel.dispatchEvent("mouseenter");
     timer = await state();
@@ -1604,12 +1637,12 @@ async function testHomepageResponsiveBreakpoints() {
             const image = document.querySelector(".homepage-hero-visual img");
             return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
         }, null, { timeout: 10000 });
-        const heroText = (await page.locator(".homepage-hero").innerText()).replace(/\s+/g, " ").trim();
+        const heroText = (await page.locator(".homepage-hero").textContent()).replace(/\s+/g, " ").trim();
         await check(heroText.includes("Программа магистратуры по направлению 21.04.01 Нефтегазовое дело")
             && heroText.includes("Инжиниринг геологоразведки и разработки газовых месторождений")
             && heroText.includes("На базе ФГБОУ ВО «Тюменский индустриальный университет»")
             && heroText.includes("2 года") && heroText.includes("очная"),
-        "homepage hero: programme details do not match the approved copy");
+        "homepage hero: programme details do not match the approved copy: " + heroText);
         const heroImageFit = await page.locator(".homepage-hero-visual img").evaluate(image => ({
             objectFit: getComputedStyle(image).objectFit,
             naturalWidth: image.naturalWidth,
