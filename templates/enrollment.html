@@ -4,107 +4,107 @@
 {% block title %}Поступление{% endblock %}
 
 {% block content %}
-<section class="admission-page overflow-hidden max-w-7xl w-full mx-auto p-10 bg-white shadow-2xl rounded-2xl mt-6" data-site-reveal id="admission-info">
+<section class="admission-page" data-site-reveal id="admission-info">
     
-    <header class="admission-heading text-center">
+    <header class="admission-heading">
         <p class="admission-kicker">Поступление · целевое обучение</p>
-        <h1 class="admission-hero-title text-4xl md:text-4xl font-extrabold text-white mt-12 mb-8 p-8 bg-gradient-to-r from-blue-500 to-blue-700 rounded-2xl shadow-xl leading-tight" data-site-reveal>
+        <h1 class="admission-hero-title" data-site-reveal>
             Порядок заключения целевого обучения на базовой кафедре ООО "Газпром ВНИИГАЗ"
         </h1>
         <p class="admission-intro">От первого знакомства с работодателем до начала работы над собственным проектом.</p>
     </header>
 
     <div class="admission-stats" role="group" aria-label="Количество мест и стоимость обучения">
-        <div class="number-container scale-110" data-site-reveal>
+        <div class="number-container" data-site-reveal>
             <div class="hexagon">14</div>
-            <p class="number-text text-xl font-semibold mt-8">Бюджетных мест</p>
+            <p class="number-text">Бюджетных мест</p>
         </div>
-        <div class="number-container scale-110" data-site-reveal>
+        <div class="number-container" data-site-reveal>
             <div class="hexagon">6</div>
-            <p class="number-text text-xl font-semibold mt-8">Договорных мест<span class="text-blue-500">*</span></p>
-            <div class="mt-4 space-y-1">
-                <p class="text-xs text-gray-700 text-center">Стоимость обучения – <b>298,9 тыс. руб.</b></p>
-                <p class="text-xs text-blue-600 font-medium text-center">при наличии более 61 балла – 276,4 тыс. руб.</p>
+            <p class="number-text">Договорных мест<span class="admission-accent">*</span></p>
+            <div class="admission-price-details">
+                <p class="admission-price-standard">Стоимость обучения – <b>298,9 тыс. руб.</b></p>
+                <p class="admission-price-discount">при наличии более 61 балла – 276,4 тыс. руб.</p>
             </div>
-            <p class="text-sm text-gray-500 text-center mt-4 max-w-sm">
-                <span class="text-blue-500">*</span> - гарант ТВОЕГО стабильного обучения и последующего трудоустройства при ТВОЕЙ качественной работе.
+            <p class="admission-note">
+                <span class="admission-accent">*</span> - гарант ТВОЕГО стабильного обучения и последующего трудоустройства при ТВОЕЙ качественной работе.
             </p>
         </div>
     </div>
 
     <div class="admission-process" data-site-reveal>
-        <div class="text-center mb-10">
-            <div class="rounded-full border-4 border-blue-400 p-4 mx-auto w-28 h-28 flex items-center justify-center bg-blue-50 shadow-inner">
-                <img alt="" aria-hidden="true" class="w-auto h-16" src="{% static 'img/icons/candidate.png' %}">
+        <div class="admission-process-heading">
+            <div class="admission-process-icon">
+                <img alt="" aria-hidden="true" class="admission-process-icon-image" src="{% static 'img/icons/candidate.png' %}">
             </div>
-            <p class="text-xl font-bold text-blue-800 mt-4 uppercase tracking-widest">Шаги поступления</p>
-            <i class="fas fa-arrow-down text-3xl text-blue-400 mt-4"></i>
+            <p class="admission-process-kicker">Шаги поступления</p>
+            <i class="fas fa-arrow-down admission-process-arrow"></i>
         </div>
 
-        <div class="admission-steps relative pt-4 pb-10 flex flex-col items-center" role="list" aria-label="Этапы поступления">
+        <div class="admission-steps" role="list" aria-label="Этапы поступления">
             
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">
                     1
                 </div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full">
-                    <span class="text-xl md:text-xl font-medium text-gray-800 leading-relaxed">
+                <div class="admission-step-content">
+                    <span class="admission-step-copy">
                         Определиться с тем, где хотелось бы работать (ООО «Газпром ВНИИГАЗ» или компании партнеры)
                     </span>
                 </div>
             </div>
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">
                     2
                 </div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full">
-                    <span class="text-xl md:text-xl font-medium text-gray-800 leading-relaxed">
+                <div class="admission-step-content">
+                    <span class="admission-step-copy">
                         Согласие на участие в проекте в виде отправленного резюме
                     </span>
                 </div>
             </div>
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">
                     3
                 </div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full space-y-4">
-                    <div class="flex items-start">
-                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-3 text-2xl"></i>
-                        <span class="text-xl md:text-xl font-medium text-gray-800">Встречи, онлайн/очные собеседования с сотрудниками БК ВНИИГАЗ</span>
+                <div class="admission-step-content admission-step-content--checks">
+                    <div class="admission-check-row">
+                        <i class="fas fa-check-circle admission-check-icon"></i>
+                        <span class="admission-step-copy">Встречи, онлайн/очные собеседования с сотрудниками БК ВНИИГАЗ</span>
                     </div>
-                    <div class="flex items-start border-t pt-4 border-gray-200">
-                        <i class="fas fa-check-circle text-blue-500 mt-1 mr-3 text-2xl"></i>
-                        <span class="text-xl md:text-xl font-medium text-gray-800">Собеседование, обсуждение дальнейшей работы с сотрудниками компании-партнера</span>
+                    <div class="admission-check-row admission-check-row--divided">
+                        <i class="fas fa-check-circle admission-check-icon"></i>
+                        <span class="admission-step-copy">Собеседование, обсуждение дальнейшей работы с сотрудниками компании-партнера</span>
                     </div>
                 </div>
             </div>
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">
                     4
                 </div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
-                    <i class="fas fa-comments text-4xl text-blue-200 mr-6"></i>
-                    <span class="text-xl md:text-xl font-medium text-gray-800">Пройти собеседование с HR специалистами потенциального работодателя</span>
+                <div class="admission-step-content admission-step-content--icon">
+                    <i class="fas fa-comments admission-step-icon"></i>
+                    <span class="admission-step-copy">Пройти собеседование с HR специалистами потенциального работодателя</span>
                 </div>
             </div>
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">
                     5
                 </div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full">
-                    <span class="text-xl md:text-xl font-bold text-blue-700 block mb-6">Пройти очное вступительное испытание в формате устного собеседования:</span>
+                <div class="admission-step-content">
+                    <span class="admission-step-intro">Пройти очное вступительное испытание в формате устного собеседования:</span>
                     
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="admission-dates-grid">
                         {% for i in "123456" %}
-                        <div class="bg-gradient-to-b from-blue-500 to-blue-600 text-white p-4 rounded-xl text-center shadow-md transform hover:-translate-y-1 transition-transform">
-                            <i class="fas fa-calendar-day mb-2 text-xl opacity-80"></i>
-                            <div class="text-3xl font-black">2{{ i }}</div>
-                            <div class="text-sm uppercase tracking-wider font-bold">Июня</div>
-                            <div class="text-xs opacity-75">2026</div>
+                        <div class="admission-date-card">
+                            <i class="fas fa-calendar-day admission-date-icon"></i>
+                            <div class="admission-date-day">2{{ i }}</div>
+                            <div class="admission-date-month">Июня</div>
+                            <div class="admission-date-year">2026</div>
                         </div>
                         {% endfor %}
                     </div>
@@ -114,27 +114,27 @@
             {% for step, text, icon in steps_data %}
             {% endfor %}
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">6</div>
-                <div class="bg-gray-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
-                    <i class="fas fa-file-signature text-4xl text-blue-200 mr-6"></i>
-                    <span class="text-xl md:text-xl font-medium text-gray-800">При успешном собеседовании подписать договор с работодателем</span>
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">6</div>
+                <div class="admission-step-content admission-step-content--icon">
+                    <i class="fas fa-file-signature admission-step-icon"></i>
+                    <span class="admission-step-copy">При успешном собеседовании подписать договор с работодателем</span>
                 </div>
             </div>
 
-            <div class="admission-step mb-10 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-blue-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">7</div>
-                <div class="bg-orange-50 border-l-8 border-blue-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
-                    <i class="fas fa-trophy text-4xl text-blue-300 mr-6"></i>
-                    <span class="text-xl md:text-xl text-black">Отпраздновать зачисление!</span>
+            <div class="admission-step" role="listitem">
+                <div class="admission-step-number">7</div>
+                <div class="admission-step-content admission-step-content--celebration">
+                    <i class="fas fa-trophy admission-step-icon"></i>
+                    <span class="admission-step-copy">Отпраздновать зачисление!</span>
                 </div>
             </div>
 
-            <div class="admission-step admission-step-final mb-2 w-full max-w-5xl flex items-center group" role="listitem">
-                <div class="flex-none w-16 h-16 flex items-center justify-center bg-green-600 text-white text-3xl font-black rounded-full shadow-xl z-10 group-hover:scale-110 transition-transform">8</div>
-                <div class="bg-green-50 border-l-8 border-green-500 shadow-lg p-6 rounded-r-xl ml-6 w-full flex items-center">
-                    <i class="fas fa-briefcase text-4xl text-green-300 mr-6"></i>
-                    <span class="text-xl md:text-2xl font-bold text-gray-800">Приступить к работе над <span class="text-green-700 uppercase">твоим проектом</span> с 1 сентября!</span>
+            <div class="admission-step admission-step-final" role="listitem">
+                <div class="admission-step-number">8</div>
+                <div class="admission-step-content admission-step-content--success">
+                    <i class="fas fa-briefcase admission-step-icon"></i>
+                    <span class="admission-step-copy admission-step-copy--final">Приступить к работе над <span class="admission-success-accent">твоим проектом</span> с 1 сентября!</span>
                 </div>
             </div>
 
@@ -144,43 +144,43 @@
 
 <section class="admission-documents" data-site-reveal id="documents" aria-labelledby="admission-documents-title">
     <div class="content-block">
-        <h2 id="admission-documents-title" class="text-3xl font-bold mb-10 text-gray-800 border-b-2 border-blue-500 pb-4 inline-block">
+        <h2 id="admission-documents-title" class="admission-documents-title">
             Перечень необходимых документов:
         </h2>
         
-        <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-            <li class="flex items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex-none bg-blue-100 p-2 rounded-lg"><i class="fas fa-id-card text-blue-600 text-2xl"></i></div>
-                <span class="ml-4 text-xl text-gray-700 font-medium">Паспорт</span>
+        <ul class="admission-documents-grid">
+            <li class="admission-document-item">
+                <div class="admission-document-icon"><i class="fas fa-id-card admission-document-symbol"></i></div>
+                <span class="admission-document-label">Паспорт</span>
             </li>
-            <li class="flex items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex-none bg-blue-100 p-2 rounded-lg"><i class="fas fa-graduation-cap text-blue-600 text-2xl"></i></div>
-                <span class="ml-4 text-xl text-gray-700 font-medium">Документ об образовании</span>
+            <li class="admission-document-item">
+                <div class="admission-document-icon"><i class="fas fa-graduation-cap admission-document-symbol"></i></div>
+                <span class="admission-document-label">Документ об образовании</span>
             </li>
-            <li class="flex items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex-none bg-blue-100 p-2 rounded-lg"><i class="fas fa-file-invoice text-blue-600 text-2xl"></i></div>
-                <span class="ml-4 text-xl text-gray-700 font-medium">СНИЛС (при наличии)</span>
+            <li class="admission-document-item">
+                <div class="admission-document-icon"><i class="fas fa-file-invoice admission-document-symbol"></i></div>
+                <span class="admission-document-label">СНИЛС (при наличии)</span>
             </li>
-            <li class="flex items-center p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex-none bg-blue-100 p-2 rounded-lg"><i class="fas fa-medal text-blue-600 text-2xl"></i></div>
-                <span class="ml-4 text-xl text-gray-700 font-medium">Индивидуальные достижения</span>
+            <li class="admission-document-item">
+                <div class="admission-document-icon"><i class="fas fa-medal admission-document-symbol"></i></div>
+                <span class="admission-document-label">Индивидуальные достижения</span>
             </li>
-            <li class="flex items-center md:col-span-2 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex-none bg-gray-100 p-2 rounded-lg"><i class="fas fa-folder-plus text-gray-600 text-2xl"></i></div>
-                <span class="ml-4 text-xl text-gray-700 font-medium italic text-gray-500">Иные документы (на усмотрение поступающего)</span>
+            <li class="admission-document-item admission-document-item--wide">
+                <div class="admission-document-icon admission-document-icon--muted"><i class="fas fa-folder-plus admission-document-symbol"></i></div>
+                <span class="admission-document-label admission-document-label--muted">Иные документы (на усмотрение поступающего)</span>
             </li>
         </ul>
 
-        <div class="mt-12 bg-blue-600 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between shadow-lg">
-            <p class="text-2xl font-max text-white-custom mb-4 md:mb-0">Остались вопросы по подаче документов?</p>
-            <a class="bg-white text-blue-600 px-8 py-3 rounded-full font-bold text-lg hover:bg-blue-50 transition-colors shadow-md" href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">
+        <div class="admission-documents-cta">
+            <p class="admission-documents-cta-copy">Остались вопросы по подаче документов?</p>
+            <a class="admission-documents-cta-link" href="https://vk.com/bk_gazpromvniigaz" target="_blank" rel="noopener noreferrer">
                 Узнать в VK
             </a>
         </div>
     </div>
 </section>
 
-<button type="button" class="scroll-to-top shadow-2xl" aria-label="Вернуться к началу страницы" aria-hidden="true" tabindex="-1">
+<button type="button" class="scroll-to-top" aria-label="Вернуться к началу страницы" aria-hidden="true" tabindex="-1">
     <i class="fas fa-arrow-up" aria-hidden="true"></i>
 </button>
 {% endblock %}

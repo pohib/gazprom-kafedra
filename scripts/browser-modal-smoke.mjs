@@ -558,10 +558,12 @@ async function testAdmissionAndEventDetail() {
     const admissionVisual = await page.locator(".admission-hero-title").evaluate(element => ({
         background: getComputedStyle(element).backgroundImage,
         radius: getComputedStyle(element).borderRadius,
-        transform: getComputedStyle(element).transform,
+        color: getComputedStyle(element).color,
+        alignment: getComputedStyle(element).textAlign,
     }));
-    await check(admissionVisual.background !== "none" && admissionVisual.radius !== "0px",
-        "Admission page: hero title lost its branded surface: " + JSON.stringify(admissionVisual));
+    await check(admissionVisual.background === "none" && admissionVisual.radius === "0px"
+        && admissionVisual.color === "rgb(8, 46, 75)" && admissionVisual.alignment === "left",
+        "Admission page: editorial masthead contract is not applied: " + JSON.stringify(admissionVisual));
     const admissionWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });

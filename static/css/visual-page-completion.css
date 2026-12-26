@@ -86,29 +86,69 @@ main{overflow:clip}
 .homepage-task-item{min-width:0;border:1px solid #DFEAF1;background:#fff!important;box-shadow:none!important;transition:transform .25s var(--editorial-ease),border-color .25s ease,box-shadow .25s ease}
 .homepage-task-item:hover{transform:translateX(5px);border-color:#A9CFE4;box-shadow:0 9px 22px rgba(7,48,78,.08)}
 /* ADMISSION — split intro, bold metric strip and connected editorial timeline. */
-.admission-page{max-width:1320px!important;margin:2.5rem auto 4rem!important;padding:clamp(1rem,4vw,3.5rem)!important;border:1px solid rgba(255,255,255,.9);border-radius:28px!important;background:linear-gradient(145deg,#fff 0%,#F3F8FC 100%)!important;box-shadow:var(--editorial-shadow)!important}
-.admission-heading{text-align:left!important;max-width:900px;margin:0 auto 2.8rem}
-.admission-heading:before{content:"ПОСТУПЛЕНИЕ · МАГИСТРАТУРА";display:block;margin-bottom:1.2rem;color:var(--editorial-blue);font-size:.76rem;font-weight:850;letter-spacing:.16em}
-.admission-hero-title{max-width:920px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--editorial-navy)!important;font-size:clamp(2.2rem,5vw,4.2rem)!important;line-height:1.04!important;letter-spacing:-.055em}
+
+/* Admission — a concise editorial route from application to first project. */
+.admission-page{max-width:1320px;margin:2.5rem auto 4rem;padding:clamp(1rem,4vw,3.5rem);overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:28px;background:linear-gradient(145deg,#fff 0%,#F3F8FC 100%);box-shadow:var(--editorial-shadow)}
+.admission-heading{max-width:900px;margin:0 auto 2.8rem;text-align:left}
+.admission-kicker{display:block;margin:0 0 1.1rem;color:var(--editorial-blue);font-size:.76rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.admission-intro{max-width:660px;margin:1.4rem 0 0;color:var(--editorial-muted);font-size:1.08rem;line-height:1.7}.admission-hero-title{max-width:920px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--editorial-navy);font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.04;letter-spacing:-.055em}
 .admission-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:900px;margin:0 auto 4rem}
-.admission-stats .number-container{display:flex;align-items:center;gap:1.2rem;padding:1.4rem 1.6rem;border:1px solid #D9E7F0;border-radius:18px;background:linear-gradient(125deg,#fff,#EAF5FB);box-shadow:0 12px 28px rgba(7,48,78,.07);transform:none!important}
+.admission-stats .number-container{display:flex;align-items:center;gap:1.2rem;padding:1.4rem 1.6rem;border:1px solid #D9E7F0;border-radius:18px;background:linear-gradient(125deg,#fff,#EAF5FB);box-shadow:0 12px 28px rgba(7,48,78,.07)}
 .admission-stats .hexagon{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:22px;background:var(--editorial-navy);color:#fff;font-size:2rem;font-weight:850;box-shadow:0 10px 24px rgba(8,46,75,.22)}
+.admission-stats .number-container:nth-child(2){display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:1.2rem;align-items:center}.admission-stats .number-container:nth-child(2) .hexagon{grid-row:1/4}.admission-stats .number-container:nth-child(2) .admission-price-details,.admission-stats .number-container:nth-child(2) .admission-note{grid-column:2}.admission-stats .number-container:nth-child(2) .admission-price-details{margin-top:0}.admission-stats .number-text{margin:0;color:var(--editorial-navy);font-size:1rem;font-weight:800;line-height:1.4}
+.admission-price-details{display:grid;gap:.35rem;margin-top:.85rem}
+.admission-price-standard,.admission-price-discount{margin:0;color:#60798D;font-size:.78rem;line-height:1.5}
+.admission-price-discount{color:#0875B1;font-weight:750}
+.admission-note{max-width:26rem;margin:.9rem 0 0;color:#61798C;font-size:.8rem;line-height:1.55}
 .admission-process{max-width:1000px;margin:0 auto 4rem}
-.admission-process>div:first-child{text-align:left!important;margin-bottom:2rem}
-.admission-process>div:first-child>div:first-child{width:64px!important;height:64px!important;border:0!important;border-radius:18px!important;background:var(--editorial-sky)!important;box-shadow:none!important}
-.admission-process h2{color:var(--editorial-navy);font-size:clamp(1.7rem,3vw,2.5rem);font-weight:850;letter-spacing:-.04em}
-.admission-steps{align-items:stretch!important;gap:1rem;padding:1rem 0 2rem!important}
+.admission-process-heading{text-align:left;margin-bottom:2rem}
+.admission-process-icon{display:grid;width:64px;height:64px;place-items:center;border:0;border-radius:18px;background:var(--editorial-sky)}
+.admission-process-icon-image{width:auto;height:42px}
+.admission-process-kicker{margin:.85rem 0 0;color:var(--editorial-navy);font-size:.85rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.admission-process-arrow{margin-top:1rem;color:#66A9D0;font-size:1.5rem}.admission-accent{color:#0875B1}.admission-success-accent{color:#27845C;font-weight:850;text-transform:uppercase}
+.admission-steps{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:1rem;padding:1rem 0 2rem}
 .admission-steps:before{content:"";position:absolute;left:31px;top:2.5rem;bottom:3.5rem;width:2px;background:linear-gradient(#64B7E2,#D7E8F2)}
-.admission-step{position:relative;z-index:1;max-width:none!important;align-items:stretch!important;gap:1.2rem;margin:0!important}
-.admission-step>div:first-child{flex:none;width:64px!important;height:64px!important;border:5px solid #F3F8FC;background:var(--editorial-blue)!important;box-shadow:0 7px 18px rgba(0,121,194,.24)!important;transition:transform .3s var(--editorial-ease)}
-.admission-step:hover>div:first-child{transform:scale(1.08) rotate(-5deg)}
-.admission-step>div:nth-child(2){min-width:0;margin:0!important;padding:1.5rem 1.7rem!important;border:1px solid var(--editorial-line)!important;border-left:0!important;border-radius:17px!important;background:#fff!important;box-shadow:0 10px 26px rgba(7,48,78,.065)!important;transition:transform .3s var(--editorial-ease),box-shadow .3s ease}
-.admission-step:hover>div:nth-child(2){transform:translateX(5px);box-shadow:0 16px 34px rgba(7,48,78,.11)!important}
-.admission-step-final>div:nth-child(2){background:#F0F8F3!important;border-color:#CBE5D5!important}
+.admission-step{position:relative;z-index:1;display:flex;align-items:stretch;width:100%;max-width:none;gap:1.2rem;margin:0}
+.admission-step-number{display:grid;place-items:center;flex:none;width:64px;height:64px;border:5px solid #F3F8FC;border-radius:50%;background:var(--editorial-blue);color:#fff;font-size:1.55rem;font-weight:900;box-shadow:0 7px 18px rgba(0,121,194,.24);transition:transform .3s var(--editorial-ease)}
+.admission-step:hover .admission-step-number{transform:scale(1.08) rotate(-5deg)}
+.admission-step-content{flex:1;min-width:0;margin:0;padding:1.5rem 1.7rem;border:1px solid var(--editorial-line);border-left:0;border-radius:17px;background:#fff;box-shadow:0 10px 26px rgba(7,48,78,.065);transition:transform .3s var(--editorial-ease),box-shadow .3s ease}
+.admission-step:hover .admission-step-content{transform:translateX(5px);box-shadow:0 16px 34px rgba(7,48,78,.11)}
+.admission-step-content--icon,.admission-step-content--celebration,.admission-step-content--success{display:flex;align-items:center;gap:1.2rem}.admission-step-content--celebration{background:#FFF9EF;border-color:#F0E1C6}
+.admission-step-content--success{background:#F0F8F3;border-color:#CBE5D5}
+.admission-step-copy{display:block;color:#294D68;font-size:1.02rem;line-height:1.6}
+.admission-step-copy--final{font-size:1.15rem;font-weight:850}
+.admission-step-intro{display:block;margin:0 0 1.1rem;color:#075B91;font-size:1.08rem;font-weight:850;line-height:1.4}
+.admission-check-row{display:flex;align-items:flex-start;gap:.8rem}
+.admission-check-row--divided{margin-top:1rem;padding-top:1rem;border-top:1px solid #E1EAF0}
+.admission-check-icon{flex:none;margin-top:.15rem;color:#1683BD;font-size:1.25rem}
+.admission-step-icon{flex:none;margin-right:1.2rem;color:#75B8D9;font-size:2rem}
+.admission-dates-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.admission-date-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px;padding:1rem;border:1px solid #D5E8F3;border-radius:13px;background:linear-gradient(145deg,#087CB8,#075184);color:#fff;text-align:center;box-shadow:0 8px 18px rgba(7,48,78,.12);transition:transform .25s ease,box-shadow .25s ease}
+.admission-date-card:hover{transform:translateY(-3px);box-shadow:0 13px 24px rgba(7,48,78,.17)}
+.admission-date-icon{margin-bottom:.55rem;color:#D2ECFA;font-size:1rem}
+.admission-date-day{font-size:1.65rem;font-weight:900;line-height:1.1}
+.admission-date-month{margin-top:.25rem;font-size:.7rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.admission-date-year{margin-top:.2rem;color:#D2ECFA;font-size:.68rem}
+.admission-step-final .admission-step-number{background:#27845C}
 .admission-documents{max-width:1000px;margin:0 auto;padding:clamp(1.2rem,3vw,2.4rem);border:1px solid var(--editorial-line);border-radius:22px;background:#fff;box-shadow:0 14px 34px rgba(7,48,78,.07)}
-.admission-documents h2{color:var(--editorial-navy)!important;font-size:clamp(1.6rem,3vw,2.3rem)!important}
-.admission-documents li{align-items:flex-start;padding:1rem;border:1px solid #E2ECF2;border-radius:13px;background:#F9FBFD}
-.admission-documents>div:last-child{border-radius:16px!important;background:linear-gradient(110deg,#06436C,#0079C2)!important}
+.admission-documents-title{display:inline-block;margin:0 0 2rem;padding-bottom:.8rem;border-bottom:2px solid var(--editorial-blue);color:var(--editorial-navy);font-size:clamp(1.6rem,3vw,2.3rem);font-weight:850}
+.admission-documents-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.admission-document-item{display:flex;align-items:center;gap:1rem;min-width:0;padding:1rem;border:1px solid #E2ECF2;border-radius:13px;background:#F9FBFD;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.admission-document-item:hover{transform:translateY(-2px);border-color:#B8D6E8;box-shadow:0 8px 20px rgba(7,48,78,.07)}
+.admission-document-item--wide{grid-column:1/-1}
+.admission-document-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:#E6F2F9;color:#0875B1}
+.admission-document-icon--muted{background:#EEF1F4;color:#718394}
+.admission-document-symbol{font-size:1.2rem}
+.admission-document-label{min-width:0;color:#35566F;font-size:.98rem;font-weight:750;line-height:1.45}
+.admission-document-label--muted{color:#718394;font-style:italic;font-weight:600}
+.admission-documents-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:2.5rem;padding:1.5rem 1.7rem;border-radius:16px;background:linear-gradient(110deg,#06436C,#0079C2);box-shadow:0 12px 28px rgba(7,48,78,.16)}
+.admission-documents-cta-copy{margin:0;color:#fff;font-size:1.2rem;font-weight:800;line-height:1.35}
+.admission-documents-cta-link{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:.8rem 1.4rem;border-radius:999px;background:#fff;color:#075B91;font-size:.95rem;font-weight:850;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.admission-documents-cta-link:hover{transform:translateY(-2px);background:#EAF5FB}
+@media(max-width:720px){.admission-stats{grid-template-columns:1fr}.admission-stats .number-container:nth-child(2){grid-template-columns:64px minmax(0,1fr)}.admission-dates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admission-step{gap:.7rem}.admission-step-number{width:50px;height:50px;border-width:4px;font-size:1.25rem}.admission-steps:before{left:24px}.admission-step-content{padding:1rem 1.1rem}.admission-documents-grid{grid-template-columns:1fr}.admission-document-item--wide{grid-column:auto}.admission-documents-cta{align-items:flex-start;flex-direction:column}.admission-documents-cta-link{width:100%}}
+@media(max-width:440px){.admission-page{padding:1rem}.admission-step-icon{margin-right:.5rem;font-size:1.45rem}.admission-step-copy{font-size:.92rem}.admission-date-card{min-height:105px;padding:.7rem}}
+@media(prefers-reduced-motion:reduce){.admission-step-number,.admission-step-content,.admission-document-item,.admission-date-card{transition:none!important}.admission-step:hover .admission-step-number,.admission-step:hover .admission-step-content,.admission-document-item:hover,.admission-date-card:hover{transform:none!important}}
+
 /* NEWS — magazine masthead, varied image cards and calmer dialog reading surface. */
 .news-page{width:min(100% - 2rem,1320px);margin:0 auto 5rem}
 .news-page-header{display:flex;align-items:end;justify-content:space-between;gap:2rem;padding:clamp(3rem,7vw,6rem) 0 2.4rem;border-bottom:1px solid #CBDCE7}
