@@ -1,5 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const staggerTargets = document.querySelectorAll(
+        '.news-grid > .news-card, .admission-steps > .admission-step, .calendar-event-list > .calendar-event-card, .graduates-grid > .graduate-card, .professor-card-grid > .professor-card, .achievements-content .achievement-section'
+    );
+    staggerTargets.forEach((item, index) => {
+        item.setAttribute('data-site-reveal', '');
+        item.style.setProperty('--reveal-delay', (index % 6) * 65 + 'ms');
+    });
     const revealItems = document.querySelectorAll('[data-site-reveal]');
 
     if (!reduceMotion && 'IntersectionObserver' in window && revealItems.length) {

@@ -301,3 +301,21 @@ main{overflow:clip}
  .graduates-glass{width:calc(100% - 1rem)!important;border-radius:18px!important}.graduates-container{padding:1rem!important}.statistics-section{grid-template-columns:1fr}.statistics-section .stat-item{display:flex;align-items:center;justify-content:space-between}.graduates-grid{grid-template-columns:1fr}.graduates-section .graduate-photo-container{height:300px}
  #plan-page{width:calc(100% - 1rem)!important}.professor-card-grid{grid-template-columns:1fr}.contact-page{width:calc(100% - 1rem)!important}.contact-panel{padding:.75rem}.contact-qr-list{grid-template-columns:1fr}
 }
+
+/* Keep the education explorer's real DOM flow: heading, two-column controls, modal and faculty. */
+#plan-page.plan-explorer{display:block;max-width:1360px!important}
+#plan-page>.flex.flex-col.md\\:flex-row{display:flex;flex-direction:row;align-items:stretch}
+#plan-page>.flex.flex-col.md\\:flex-row>.plan-semester-panel{width:26%;flex:none}
+#plan-page>.flex.flex-col.md\\:flex-row>.plan-course-panel{width:74%;flex:1}
+@media(max-width:767px){#plan-page>.flex.flex-col.md\\:flex-row{flex-direction:column}#plan-page>.flex.flex-col.md\\:flex-row>.plan-semester-panel,#plan-page>.flex.flex-col.md\\:flex-row>.plan-course-panel{width:100%}}
+
+/* Achievements masthead is intentionally typographic, not the former gradient banner. */
+.achievements-page .achievements-page-title{
+ background:transparent!important;
+ background-image:none!important;
+ color:var(--editorial-navy)!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:0!important;
+}
