@@ -1768,7 +1768,10 @@ async function testHomepageResponsiveBreakpoints() {
             const locationMap = page.locator("#location-block iframe");
             await locationMap.evaluate(frame => frame.setAttribute("loading", "eager"));
             await locationMap.scrollIntoViewIfNeeded();
-            await page.waitForTimeout(1200);
+            await page.waitForTimeout(1800);
+            await locationMap.screenshot({
+                path: outputDir + (width === 390 ? "/homepage-map-mobile.png" : "/homepage-map-desktop.png"),
+            });
             await revealForVisualCapture(page);
             await page.screenshot({
                 path: outputDir + (width === 390 ? "/homepage-full-mobile.png" : "/homepage-full-desktop.png"),
