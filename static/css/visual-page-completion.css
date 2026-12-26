@@ -162,6 +162,8 @@ main{overflow:clip}
 .calendar-day.has-events{border-color:#9AC9E2;background:#E8F5FC;color:#005A91;font-weight:850}
 .calendar-day.is-selected,.calendar-day[aria-pressed=true]{background:#075B91;color:#fff;border-color:#075B91;box-shadow:0 6px 16px rgba(0,91,145,.2)}
 .calendar-event-list{max-width:1160px;margin:0 auto}
+.calendar-event-list:has(> .calendar-event-card:only-child){display:flex;justify-content:center}
+.calendar-event-list>.calendar-event-card:only-child{width:min(100%,561px)}
 .calendar-event-card{border:1px solid var(--editorial-line)!important;border-radius:19px!important;background:#fff!important;box-shadow:0 12px 30px rgba(7,48,78,.07)!important;transition:transform .3s var(--editorial-ease),box-shadow .3s ease}
 .calendar-event-card:hover{transform:translateY(-5px);box-shadow:0 22px 42px rgba(7,48,78,.13)!important}
 .calendar-event-media{height:clamp(180px,20vw,250px);background:#EAF2F7}

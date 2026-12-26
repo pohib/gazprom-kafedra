@@ -2201,9 +2201,7 @@ footer a:hover {
     border-top: 1px solid #E8EFF5;
 }
 
-@media (max-width: 1150px) {
-    
-}
+
 
 @media (max-width: 820px) {
     
@@ -2499,15 +2497,7 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
     box-shadow: 0 12px 28px rgba(0, 63, 125, .14);
 }
 
-@media (max-width: 600px) {
-    
 
-    
-
-    
-
-    
-}
 
 @media (prefers-reduced-motion: reduce) {
     .graduates-section {
@@ -2882,7 +2872,7 @@ body.graduate-modal-open::-webkit-scrollbar {
 .homepage-carousel-shell{overflow:hidden;border:1px solid #17324d1a;border-radius:22px;background:#102b43;box-shadow:0 22px 55px #17324d24}.homepage-carousel-viewport{width:100%;height:clamp(300px,44vw,560px);}.homepage-carousel-track{display:flex;width:100%;will-change:transform}.homepage-carousel-slide{flex:0 0 100%;width:100%;}.homepage-carousel-slide>img{width:100%;height:100%;object-fit:cover}.homepage-carousel-nav{transform:translateY(-50%);}.homepage-carousel-dots{left:0;justify-content:center;}.homepage-carousel-dots button.is-active{width:25px;background:#fff}
 .professors-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}.professors-eyebrow{display:block;color:#2874aa;font-size:.72rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.professors-count{padding:.5rem .8rem;border:1px solid #dce8f1;border-radius:99px;background:#fff;color:#45657e;font-size:.8rem;font-weight:700}.professor-card{display:flex;min-width:0;min-height:145px;align-items:center;gap:1rem;padding:1rem;text-align:left;cursor:pointer;}.professor-card:hover{border-color:#005eb855;}.professor-card:focus-visible{outline:3px solid #005eb877;outline-offset:3px}.professor-card-photo{flex:0 0 105px;border-radius:13px;background:#e8f0f6;box-shadow:0 5px 16px #17324d1f}.professor-card-copy{display:flex;min-width:0;flex-direction:column;gap:.45rem}.professor-card-name{color:#173b59;font-size:1rem;font-weight:800}.professor-card-position{display:-webkit-box;overflow:hidden;color:#62788b;font-size:.8rem;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}.professor-card-meta{display:flex;justify-content:space-between;gap:.5rem;margin-top:.3rem;color:#0065ad;font-size:.75rem;font-weight:700}
 .professor-modal-backdrop{position:fixed;inset:0;z-index:12020;display:flex;align-items:center;justify-content:center;padding:16px;}.professor-modal{position:relative;width:min(980px,100%);max-height:92dvh;overflow:hidden;background:#fff;transition:opacity .25s,transform .25s}.professor-modal[x-transition\:enter-start],.professor-modal[x-transition\:leave-end]{opacity:0;transform:translateY(18px) scale(.98)}.professor-modal-scroll{max-height:92dvh;overflow-y:auto}.professor-modal-close{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:#123b5c;color:#fff;font-size:1.6rem}.professor-modal-header{display:flex;align-items:center;gap:1.5rem;padding:2rem;background:#edf5fb}.professor-modal-header>img{width:155px;height:180px;flex:0 0 155px;object-fit:cover;border-radius:16px}.professor-modal-header h2{color:#173b59;font-size:1.8rem;font-weight:800}.professor-modal-header p{color:#526d83}.professor-contacts{display:flex;flex-wrap:wrap;gap:1rem}.professor-contacts a{color:#0065ad;font-weight:700;overflow-wrap:anywhere}.professor-modal-body{padding:1.7rem 2rem}.professor-modal-body section+section{margin-top:1.7rem;padding-top:1.5rem;border-top:1px solid #e6edf3}.professor-modal-body h3{margin-bottom:.8rem;color:#1b405e;font-size:1.2rem;font-weight:800}.professor-modal-body h4{color:#234d6e;font-size:1.05rem;font-weight:800}.professor-discipline-tabs{display:flex;gap:.5rem;margin-bottom:1rem;overflow-x:auto}.professor-discipline-tabs button{flex:0 0 auto;max-width:300px;padding:.6rem .8rem;border:1px solid #dce7ef;border-radius:9px;background:#f7fafc;color:#557087;font-size:.8rem}.professor-discipline-tabs button.is-active{background:#eaf4fb;color:#005da8;border-color:#9bc5e4}.professor-modal-body ul{display:grid;gap:.65rem;margin:.8rem 0;padding-left:1.2rem;color:#526a7e;line-height:1.6}.professor-modal-body li{white-space:pre-line}html.professor-modal-open{overflow:hidden}[x-cloak]{display:none!important}
-@media(max-width:900px){}@media(max-width:650px){.homepage-hero-facts{grid-template-columns:1fr 1fr}.homepage-hero-facts>div:last-child{grid-column:span 2}.homepage-carousel-viewport{height:360px}.homepage-carousel-caption{right:1.2rem}.professor-card{gap:.8rem;padding:.8rem}.professor-card-photo{flex-basis:82px;}.professor-modal{max-height:calc(100dvh - 16px);}.professor-modal-scroll{max-height:calc(100dvh - 16px)}.professor-modal-header{align-items:flex-start;gap:.9rem;padding:1.2rem}.professor-modal-header>img{width:100px;height:120px;flex-basis:100px}.professor-modal-header h2{font-size:1.2rem}.professor-modal-body{padding:1.2rem}}@media(prefers-reduced-motion:reduce){.homepage-carousel-track,.professor-card,.professor-modal{transition:none!important}}
+@media(max-width:650px){.homepage-hero-facts{grid-template-columns:1fr 1fr}.homepage-hero-facts>div:last-child{grid-column:span 2}.homepage-carousel-viewport{height:360px}.homepage-carousel-caption{right:1.2rem}.professor-card{gap:.8rem;padding:.8rem}.professor-card-photo{flex-basis:82px;}.professor-modal{max-height:calc(100dvh - 16px);}.professor-modal-scroll{max-height:calc(100dvh - 16px)}.professor-modal-header{align-items:flex-start;gap:.9rem;padding:1.2rem}.professor-modal-header>img{width:100px;height:120px;flex-basis:100px}.professor-modal-header h2{font-size:1.2rem}.professor-modal-body{padding:1.2rem}}@media(prefers-reduced-motion:reduce){.homepage-carousel-track,.professor-card,.professor-modal{transition:none!important}}
 
 
 /* Brand-led homepage refinements and accessible carousel behaviour. */
@@ -2993,9 +2983,7 @@ body.graduate-modal-open::-webkit-scrollbar {
         border-radius: 16px;
     }
 }
-@media (min-width: 641px) and (max-width: 1024px) {
-    
-}
+
 @media (prefers-reduced-motion: reduce) {
     .homepage-content * {
         scroll-behavior: auto;
