@@ -42,7 +42,7 @@ main{overflow:clip}
 .homepage-hero-title{max-width:850px;margin:1.5rem 0!important;color:#fff!important;font-size:clamp(2.6rem,5.6vw,5.3rem)!important;line-height:1.02!important;letter-spacing:-.06em!important;text-shadow:0 5px 25px rgba(0,0,0,.2)}
 .homepage-hero-description{max-width:540px;color:rgba(255,255,255,.78)!important;font-size:clamp(1rem,1.5vw,1.25rem)!important;line-height:1.65}
 .homepage-hero-facts{display:flex;flex-wrap:wrap;gap:1px;margin:2.2rem 0;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(255,255,255,.13);width:max-content;max-width:100%;backdrop-filter:blur(18px)}
-.homepage-hero-facts>div{display:grid;gap:.2rem;min-width:145px;padding:1rem 1.25rem;background:rgba(4,39,64,.5)}
+.homepage-hero-facts>div{display:grid;flex:1;gap:.2rem;min-width:145px;padding:1rem 1.25rem;background:rgba(4,39,64,.5)}
 .homepage-hero-facts span{color:#BBD8E9;font-size:.72rem;text-transform:uppercase;letter-spacing:.1em}.homepage-hero-facts strong{color:#fff;font-size:1.2rem}
 .homepage-hero-link{display:inline-flex;align-items:center;gap:.8rem;padding:1rem 1.35rem;border-radius:10px;background:#fff;color:#06436C!important;font-weight:800;box-shadow:0 12px 28px rgba(0,0,0,.18);transition:transform .25s var(--editorial-ease),box-shadow .25s ease}
 .homepage-hero-link:after{content:"↗";font-size:1.1rem}.homepage-hero-link:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(0,0,0,.24)}
@@ -61,9 +61,9 @@ main{overflow:clip}
 .homepage-carousel-caption small{display:inline-block;margin-bottom:1rem;color:#BDE4FA;font-size:.78rem;letter-spacing:.18em}
 .homepage-carousel-caption h2{margin:0 0 .8rem;font-size:clamp(2rem,4.7vw,4.2rem);font-weight:850;line-height:1.02;letter-spacing:-.05em}
 .homepage-carousel-caption p{max-width:580px;color:rgba(255,255,255,.82);font-size:clamp(.95rem,1.3vw,1.15rem);line-height:1.65}
-.homepage-carousel-nav{position:absolute;top:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;width:clamp(54px,7vw,92px);height:100%;border:0;border-radius:0;background:linear-gradient(90deg,rgba(2,27,47,.42),transparent);color:#fff;font-size:3.3rem;opacity:.78;transition:opacity .2s ease,background .2s ease}
+.homepage-carousel-nav{position:absolute;top:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;width:clamp(54px,7vw,92px);height:auto;transform:none;border:0;border-radius:0;background:linear-gradient(90deg,rgba(2,27,47,.42),transparent);color:#fff;font-size:3.3rem;opacity:.78;transition:opacity .2s ease,background .2s ease}
 .homepage-carousel-nav:hover{opacity:1;background:linear-gradient(90deg,rgba(2,27,47,.68),rgba(2,27,47,.04))}
-.homepage-carousel-nav.is-prev{left:0}.homepage-carousel-nav.is-next{right:0;transform:none;background:linear-gradient(270deg,rgba(2,27,47,.42),transparent)}
+.homepage-carousel-nav.is-prev{left:0}.homepage-carousel-nav.is-next{right:0;background:linear-gradient(270deg,rgba(2,27,47,.42),transparent)}
 .homepage-carousel-dots{position:absolute;right:clamp(1rem,3vw,2.4rem);bottom:1.5rem;z-index:5;display:flex;gap:.2rem;align-items:center;padding:.35rem .5rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(4,35,57,.48);backdrop-filter:blur(16px)}
 .homepage-carousel-dots button{display:grid;place-items:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .homepage-carousel-dots button:before{content:"";display:block;width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.56);transition:width .25s ease,background .25s ease}

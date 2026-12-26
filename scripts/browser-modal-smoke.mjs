@@ -1595,6 +1595,10 @@ async function testHomepageCarousel() {
         "homepage carousel: desktop and mobile configured slide counts differ");
     const mobileTrack = mobilePage.locator(".homepage-carousel-track");
     await mobileTrack.scrollIntoViewIfNeeded();
+    await mobilePage.waitForFunction(() => {
+        const image = document.querySelector(".homepage-carousel-slide[aria-hidden='false'] img");
+        return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+    }, null, { timeout: 10000 });
     const mobileMetrics = await mobileTrack.evaluate(element => {
         const carouselViewport = element.closest(".homepage-carousel-viewport");
         return {
@@ -1648,11 +1652,16 @@ async function testHomepageResponsiveBreakpoints() {
             naturalWidth: image.naturalWidth,
             renderedHeight: image.getBoundingClientRect().height,
         }));
-        const heroFacts = await page.locator(".homepage-hero-facts").evaluate(element => ({
-            count: element.children.length,
-            columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
-        }));
-        await check(heroFacts.count === 2 && heroFacts.columns === 2,
+        const heroFacts = await page.locator(".homepage-hero-facts").evaluate(element => {
+            const widths = Array.from(element.children).map(child => child.getBoundingClientRect().width);
+            return {
+                count: element.children.length,
+                display: getComputedStyle(element).display,
+                widths,
+                widthDifference: widths.length === 2 ? Math.abs(widths[0] - widths[1]) : null,
+            };
+        });
+        await check(heroFacts.count === 2 && heroFacts.display === "flex" && heroFacts.widthDifference <= 2,
             "homepage hero: the two programme facts must form a balanced two-column row: " + JSON.stringify(heroFacts));
         await check(heroImageFit.objectFit === "contain" && heroImageFit.naturalWidth > 0
             && heroImageFit.renderedHeight > 0,
