@@ -14,9 +14,8 @@ async function check(condition, message) {
 
 async function revealForVisualCapture(page) {
     await page.evaluate(() => {
-        document.querySelectorAll(".wow").forEach(element => {
-            element.classList.remove("wow");
-            element.style.setProperty("visibility", "visible", "important");
+        document.querySelectorAll("[data-site-reveal]").forEach(element => {
+            element.classList.add("is-revealed");
             element.style.setProperty("opacity", "1", "important");
             element.style.setProperty("transform", "none", "important");
         });
@@ -51,10 +50,8 @@ async function assertCloseAnchored(page, panelSelector, closeSelector, label) {
 
 const pinnedAssetUrls = [
     "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css",
-    "https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css",
     "https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css",
     "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js",
 ];
 
 
@@ -1350,6 +1347,59 @@ async function testMobileNavigation() {
     return { label: "mobile-navigation", status: "passed", mobileViewport: "390x844", desktopViewport: "1280x900" };
 }
 
+async function testSiteMotionSystem() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    const legacyRequests = [];
+    page.on("request", request => {
+        if (/animate\.css|wow\.min\.js/i.test(request.url())) legacyRequests.push(request.url());
+    });
+    const response = await page.goto(baseURL + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
+    await check(Boolean(response) && response.status() < 400, "site motion: homepage failed to load");
+    await page.waitForFunction(() => document.documentElement.classList.contains("site-motion-ready"));
+    const initial = await page.evaluate(() => ({
+        revealCount: document.querySelectorAll("[data-site-reveal]").length,
+        revealedCount: document.querySelectorAll("[data-site-reveal].is-revealed").length,
+        legacyClasses: document.querySelectorAll(".wow, .animate__animated").length,
+    }));
+    await check(initial.revealCount >= 8, "site motion: expected meaningful page-section reveal coverage");
+    await check(initial.legacyClasses === 0, "site motion: legacy animation classes remain in the homepage");
+    await page.evaluate(async () => {
+        const step = Math.max(400, Math.floor(window.innerHeight * 0.75));
+        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+            window.scrollTo(0, y);
+            await new Promise(resolve => setTimeout(resolve, 55));
+        }
+        window.scrollTo(0, 0);
+    });
+    await page.waitForFunction(() => {
+        const items = [...document.querySelectorAll("[data-site-reveal]")];
+        return items.length > 0 && items.every(item => item.classList.contains("is-revealed"));
+    }, null, { timeout: 10000 });
+    await check(legacyRequests.length === 0, "site motion: legacy animation libraries were requested");
+    await context.close();
+
+    const reducedContext = await browserInstance.newContext({
+        viewport: { width: 390, height: 844 },
+        reducedMotion: "reduce",
+    });
+    const reducedPage = await reducedContext.newPage();
+    const reducedResponse = await reducedPage.goto(baseURL + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
+    await check(Boolean(reducedResponse) && reducedResponse.status() < 400, "site motion: reduced-motion homepage failed to load");
+    const reduced = await reducedPage.locator("[data-site-reveal]").first().evaluate(element => ({
+        opacity: getComputedStyle(element).opacity,
+        transform: getComputedStyle(element).transform,
+        transitionDuration: getComputedStyle(element).transitionDuration,
+        hidden: element.getBoundingClientRect().width === 0,
+    }));
+    await check(reduced.opacity === "1" && reduced.transform === "none",
+        "site motion: reduced-motion content must remain immediately visible: " + JSON.stringify(reduced));
+    await check(reduced.transitionDuration.split(",").every(value => Number.parseFloat(value) === 0),
+        "site motion: reduced-motion transitions must be disabled: " + JSON.stringify(reduced));
+    await reducedContext.close();
+    return { label: "site-motion-system", status: "passed", revealCoverage: initial.revealCount, reducedMotion: "passed" };
+}
+
 async function testHomepageCarousel() {
     const context = await browserInstance.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
@@ -1880,6 +1930,7 @@ try {
     results.push(await testAdminBrandingAndStyles());
     results.push(await testCalendarInteractions());
     results.push(await testMobileNavigation());
+    results.push(await testSiteMotionSystem());
     results.push(await testHomepageCarousel());
     results.push(await testHomepageResponsiveBreakpoints());
     results.push(await testHomepageImagePreview());
