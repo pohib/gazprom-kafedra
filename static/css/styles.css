@@ -1923,10 +1923,6 @@ html body #modal {
 
 
 
-@media (max-width: 640px) {
-
-}
-
 @media (min-width: 851px) {
     .wider-modal {
         width: 80vw !important;
@@ -3409,11 +3405,6 @@ body.graduate-modal-open::-webkit-scrollbar {
         width: calc(100% - 2.5rem);
     }
 }
-@media (prefers-reduced-motion: reduce) {
-
-}
-
-
 /* Rich professor card content: disciplines and a concise expertise preview. */
 #plan-page .professor-card-copy {
     display: flex;

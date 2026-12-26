@@ -214,9 +214,9 @@ main{overflow:clip}
 .partners-page-title{font-size:clamp(2.8rem,6vw,5rem);letter-spacing:-.065em}
 .partners-page-intro{max-width:700px}
 .partners-map-section{width:min(calc(100% - 2rem),1440px)!important;margin:0 auto 3rem!important}
-.partners-map-toolbar{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
-.partners-map-frame{position:relative;height:clamp(420px,57vw,700px);border:1px solid #C8DCE8;border-radius:25px;box-shadow:0 28px 65px rgba(7,48,78,.17)}
-.partners-map-canvas{height:100%}
+.partners-map-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.partners-map-frame{position:relative;width:100%;height:clamp(420px,57vw,700px);overflow:hidden;background:#EAF1F5;border:1px solid #C8DCE8;border-radius:25px;box-shadow:0 28px 65px rgba(7,48,78,.17)}
+.partners-map-canvas{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;background:#E7EEF2;cursor:grab;touch-action:pan-y}
 .partners-map-controls{position:absolute;left:50%!important;right:auto!important;bottom:20px!important;z-index:8;transform:translateX(-50%);display:grid;grid-template-columns:38px minmax(0,1fr) 38px;gap:.6rem .8rem;width:min(520px,calc(100% - 40px));padding:.85rem 1rem;border:1px solid rgba(255,255,255,.5);border-radius:18px;background:rgba(5,43,70,.76);color:#fff;box-shadow:0 18px 46px rgba(0,26,45,.3),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(26px) saturate(1.5)}
 .partners-map-controls-heading{display:none!important}.partners-map-zoom-row{display:contents}
 .partners-map-zoom-button{width:38px;height:38px;border-radius:11px}
@@ -254,8 +254,8 @@ main{overflow:clip}
 /* EDUCATION — degree programme as a learning dashboard, not a legacy page stack. */
 #plan-page{max-width:1360px!important;margin:clamp(2rem,5vw,4rem) auto!important}
 #plan-page>.plan-heading,#plan-page>h1:first-child{max-width:900px;margin:0 auto 2.4rem;color:var(--editorial-navy);font-size:clamp(2.6rem,5.5vw,4.7rem);font-weight:900;letter-spacing:-.06em;line-height:1.02}
-.plan-explorer{display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,1fr);gap:1.2rem}
-.plan-semester-rail{align-self:start;position:sticky;top:110px;padding:1rem;border:1px solid var(--editorial-line);border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(7,48,78,.07)}
+.plan-explorer{display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,1fr);gap:1.2rem;padding:clamp(2.5rem,5vw,4rem) 1rem 2rem}
+.plan-semester-rail{align-self:stretch;justify-content:flex-start;position:sticky;top:110px;padding:1rem;border:1px solid var(--editorial-line);border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(7,48,78,.07)}
 .plan-course-surface{min-width:0;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--editorial-line);border-radius:20px;background:#fff;box-shadow:0 15px 38px rgba(7,48,78,.075)}
 .plan-semester-rail button{width:100%;text-align:left;border-radius:10px;transition:background .2s ease,color .2s ease}
 .plan-semester-rail button[aria-pressed=true],.plan-semester-rail button.active{background:#075B91;color:#fff}
@@ -280,13 +280,13 @@ main{overflow:clip}
 .contact-qr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 .contact-qr-link{min-width:0;padding:1rem;border:1px solid var(--editorial-line);border-radius:14px;background:#fff}
 /* RESPONSIVE art direction */
-@media(max-width:900px){
+@media(max-width:900px){.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
  .homepage-hero{min-height:680px}.homepage-hero-copy{width:100%!important;padding:3rem 1.5rem!important}.homepage-hero-visual{inset:0;width:100%!important;opacity:.55;mask-image:linear-gradient(0deg,transparent 0%,#000 70%)}
  .news-grid>.news-card,.news-grid>.news-card:nth-child(n){grid-column:span 6;grid-row:auto}.news-grid>.news-card:nth-child(7n+1) .news-card-media{height:280px}
  .plan-explorer{grid-template-columns:1fr}.plan-semester-rail{position:relative;top:auto}.professor-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .contact-layout{grid-template-columns:1fr}
 }
-@media(max-width:640px){
+@media(max-width:640px){.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
  .homepage-hero{min-height:650px;border-radius:0 0 22px 22px}.homepage-hero-title{font-size:clamp(2.4rem,11vw,3.5rem)!important}
  .homepage-hero-facts{width:100%}.homepage-hero-facts>div{flex:1;min-width:0;padding:.85rem}.homepage-carousel-shell{padding:0 .6rem}.homepage-carousel-viewport,.homepage-carousel-slide{min-height:420px;height:420px;border-radius:17px}
  .homepage-carousel-caption{left:1.2rem;right:1.2rem;bottom:3.7rem}.homepage-carousel-caption h2{font-size:2rem}.homepage-carousel-nav{width:42px;font-size:2.4rem}.homepage-carousel-dots{right:1rem;bottom:.8rem}

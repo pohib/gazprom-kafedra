@@ -24,7 +24,7 @@
     text-decoration: none;
 }
 .plan-direction-card > a:hover { color: #003f6b !important; text-decoration: underline; }
-.plan-explorer { padding-top: clamp(2.5rem, 5vw, 4rem); }
+
 .plan-explorer-heading { margin-bottom: 1.25rem; }
 .plan-explorer-heading .header {
     margin: 0;
@@ -52,15 +52,7 @@
     align-items: stretch;
     gap: 1.15rem;
 }
-.plan-semester-rail {
-    align-self: stretch;
-    justify-content: flex-start;
-    padding: 1rem;
-    border: 1px solid #dce8f1;
-    border-radius: 18px;
-    background: #f7fafc;
-    box-shadow: 0 10px 28px rgba(20, 58, 88, .08);
-}
+
 .plan-semester-list {
     display: flex;
     flex-direction: column;
@@ -118,14 +110,7 @@
 #plan-page .semester-btn.active::before { background: #0079c2; color: #fff; }
 #plan-page .semester-btn:focus-visible,
 #plan-page .course-item:focus-visible { outline: 3px solid rgba(0, 121, 194, .35); outline-offset: 3px; }
-.plan-course-surface {
-    min-width: 0;
-    padding: clamp(1rem, 2.2vw, 1.7rem);
-    border: 1px solid #dce8f1;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 14px 36px rgba(20, 58, 88, .1);
-}
+
 .plan-course-heading {
     display: flex;
     align-items: flex-end;
@@ -218,9 +203,9 @@
 }
 @media (max-width: 767px) {
     .plan-editorial-title { width: calc(100% - 2rem); }
-    .plan-explorer { padding-inline: .75rem; }
+
     .plan-explorer > .flex.flex-col { gap: .8rem; }
-    .plan-semester-rail { width: 100%; padding: .65rem; }
+
     .plan-semester-list {
         flex-direction: row;
         overflow-x: auto;
@@ -236,7 +221,7 @@
         text-align: center;
     }
     #plan-page .semester-btn::before { width: 25px; height: 25px; flex-basis: 25px; }
-    .plan-course-surface { padding: .9rem; }
+
     .plan-course-heading { align-items: flex-start; }
     .plan-course-heading h2 { font-size: 1.05rem; }
     .plan-course-count { font-size: .67rem; }
@@ -389,13 +374,13 @@
 }
 
 /* Native slippy map: OpenStreetMap raster tiles, no Leaflet/jQuery dependency. */
-.partners-map-section{width:min(calc(100% - 2rem),1200px);margin:clamp(1.8rem,4vw,3rem) auto 0}
-.partners-map-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+
+
 .partners-map-kicker{margin:0 0 .35rem;color:#64839a;font-size:.7rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
 .partners-map-toolbar h2{margin:0;color:#173b59;font-size:clamp(1.3rem,2.5vw,1.8rem);font-weight:850}
 .partners-map-count{flex:0 0 auto;padding:.5rem .8rem;border:1px solid #d8e7f1;border-radius:999px;background:#fff;color:#496b83;font-size:.76rem;font-weight:750}
-.partners-map-frame{position:relative;width:100%!important;height:clamp(390px,54vw,650px)!important;overflow:hidden;border:1px solid #cbdde9!important;border-radius:18px!important;background:#eaf1f5!important;box-shadow:0 18px 42px rgba(0,55,96,.14)!important}
-.partners-map-canvas{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;background:#e7eef2;cursor:grab;touch-action:pan-y}
+
+
 .partners-map-canvas.is-dragging{cursor:grabbing}
 .partners-map-tiles,.partners-map-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .partners-map-tile{position:absolute;max-width:none;border:0;pointer-events:none;user-select:none}
@@ -415,7 +400,7 @@
 .partners-map-status.is-visible{opacity:1}
 .partners-map-attribution{position:absolute;z-index:5;left:10px;bottom:10px;margin:0;padding:.25rem .4rem;border-radius:5px;background:rgba(255,255,255,.86);color:#526d83;font-size:10px}
 .partners-map-attribution a{color:#315d7a;text-decoration:underline}
-@media(max-width:680px){.partners-map-section{width:calc(100% - 1rem)}.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}.partners-map-frame{height:clamp(350px,110vw,500px)!important;border-radius:13px!important}.partners-map-count{font-size:.7rem}.partners-map-controls{right:10px;bottom:10px;width:min(230px,calc(100% - 20px))}.partners-map-attribution{left:8px;bottom:8px}}
+@media(max-width:680px){.partners-map-count{font-size:.7rem}.partners-map-attribution{left:8px;bottom:8px}}
 @media(prefers-reduced-motion:reduce){.partner-map-marker,.partners-map-status{transition:none!important}}
 
 /* Transparent Gazprom artwork always sits on a deliberate white brand surface. */
