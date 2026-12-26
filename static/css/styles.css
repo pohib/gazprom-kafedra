@@ -755,26 +755,6 @@ html body #modal {
 .accent {
     color: #004b87;
 }
-
-.sub-accent {
-    color: #35A4E8;
-}
-
-.main-text {
-    color: #000;
-}
-
-@layer utilities {
-    .hover-translate {
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .hover-translate:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
-    }
-}
-
 .burger-menu, .nav-menu a.active {
     cursor: pointer;
 }
@@ -2012,17 +1992,6 @@ button, .btn, [role="button"] {
     -webkit-line-clamp: 4;
     line-height: 1.55;
 }
-
-.event-title {
-    max-width: 960px;
-    margin: 2rem auto 3rem !important;
-    color: var(--gazprom-blue-dark) !important;
-    font-size: clamp(2rem, 4.2vw, 3.5rem) !important;
-    line-height: 1.12 !important;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
-}
-
 footer {
     background: #003F7D !important;
     color: #EAF4FC !important;
@@ -2044,29 +2013,6 @@ footer a:hover {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
-    }
-}
-
-
-.news-page-title.event-title {
-    display: block;
-    box-sizing: border-box;
-    width: min(calc(100% - 2rem), 1120px);
-    max-width: 1120px;
-    margin: clamp(1.5rem, 3vw, 2.5rem) auto clamp(2.5rem, 4vw, 3.5rem) !important;
-    padding: clamp(1.75rem, 4vw, 3rem) clamp(1.25rem, 5vw, 4rem);
-    color: #FFFFFF !important;
-    background: linear-gradient(110deg, #003F7D 0%, #005BAA 48%, #0072CE 100%) !important;
-    border: 1px solid rgba(255, 255, 255, .22);
-    border-radius: 24px !important;
-    box-shadow: 0 14px 34px rgba(0, 63, 125, .2) !important;
-}
-
-@media (max-width: 560px) {
-    .news-page-title.event-title {
-        width: calc(100% - 1.5rem);
-        padding: 1.5rem 1rem;
-        border-radius: 18px !important;
     }
 }
 
