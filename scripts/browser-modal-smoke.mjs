@@ -190,7 +190,7 @@ async function testRuntimeOriginInventory() {
                     };
                 });
                 await check(heading.width > 0 && heading.height > 0
-                    && heading.background === "none" && heading.color === "rgb(21, 59, 88)"
+                    && heading.background === "none" && heading.color === "rgb(8, 46, 75)"
                     && heading.text === "Достижения",
                 item.name + ": editorial masthead is not styled or visible at " + width + "px: "
                     + JSON.stringify(heading));

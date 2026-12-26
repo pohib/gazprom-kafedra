@@ -187,7 +187,7 @@ main{overflow:clip}
 /* ACHIEVEMENTS — editorial annual report rather than a stack of utility cards. */
 .achievements-page{background:radial-gradient(ellipse at 80% 0,rgba(0,121,194,.12),transparent 34%),#F1F6F9!important}
 .achievements-page-header{max-width:1240px;padding:clamp(3rem,7vw,6rem) 1rem 2rem!important}
-.achievements-page-title{font-size:clamp(2.8rem,6vw,5.1rem)!important;letter-spacing:-.065em!important}
+.achievements-page-title{color:var(--editorial-navy);font-size:clamp(2.8rem,6vw,5.1rem)!important;letter-spacing:-.065em!important}
 .achievements-page-intro{max-width:660px;font-size:1.08rem;line-height:1.75}
 .achievements-page .achievements-content{max-width:1240px!important;width:calc(100% - 2rem)!important}
 .achievements-page .achievements-period-tabs{display:inline-flex;max-width:100%;margin:0 0 1.8rem;padding:.45rem;border:1px solid #D6E5ED;border-radius:13px;background:#fff}
@@ -309,13 +309,3 @@ main{overflow:clip}
 #plan-page>.flex.flex-col.md\\:flex-row>.plan-course-panel{width:74%;flex:1}
 @media(max-width:767px){#plan-page>.flex.flex-col.md\\:flex-row{flex-direction:column}#plan-page>.flex.flex-col.md\\:flex-row>.plan-semester-panel,#plan-page>.flex.flex-col.md\\:flex-row>.plan-course-panel{width:100%}}
 
-/* Achievements masthead is intentionally typographic, not the former gradient banner. */
-.achievements-page .achievements-page-title{
- background:transparent!important;
- background-image:none!important;
- color:var(--editorial-navy)!important;
- border:0!important;
- border-radius:0!important;
- box-shadow:none!important;
- padding:0!important;
-}
