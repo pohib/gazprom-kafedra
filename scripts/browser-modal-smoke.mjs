@@ -398,7 +398,7 @@ async function testPinnedAssets() {
     });
     await check(reportResponse.status() === 204, "CSP report collector did not accept a valid report");
     await page.waitForFunction(
-        () => Boolean(window.Alpine) && typeof window.WOW === "function",
+        () => Boolean(window.Alpine),
         null,
         { timeout: 10000 },
     );

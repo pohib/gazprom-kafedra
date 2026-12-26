@@ -340,7 +340,7 @@
 
 /* Calendar: editorial scheduling surface with tactile date controls. */
 .calendar-page{padding-top:clamp(1.5rem,3vw,3rem);padding-bottom:4rem;background:radial-gradient(ellipse at 12% 2%,rgba(0,121,194,.10),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(0,75,130,.07),transparent 30%),linear-gradient(180deg,#F3F8FC 0%,#FFF 48%,#F7FAFD 100%)!important}
-.calendar-page-heading{animation:page-rise-in .55s ease both}
+.calendar-page-heading{animation:page-rise-in .32s ease both}
 .calendar-page .calendar-hero-badge{max-width:min(calc(100% - 2rem),1120px);padding:clamp(1.5rem,4vw,3rem)!important;border:1px solid rgba(255,255,255,.55);border-radius:22px!important;background:linear-gradient(112deg,#003F7D 0%,#0068AE 58%,#0788D0 100%);box-shadow:0 20px 46px rgba(0,63,125,.25),inset 0 1px 0 rgba(255,255,255,.26)}
 .calendar-page .calendar-hero-title{text-shadow:0 3px 14px rgba(0,28,58,.28)}
 .calendar-page .calendar-hero-subtitle{opacity:.9;text-shadow:0 2px 8px rgba(0,28,58,.2)}

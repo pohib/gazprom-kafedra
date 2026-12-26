@@ -152,12 +152,12 @@ html, body {
 }
 
 .feature-card .feature-image {
-    animation: headerOutDown 1s ease-out;
+    animation: headerOutDown .28s ease-out;
     filter: blur(0px);
 }
 
 .feature-card:hover .feature-image {
-    animation: headerInUp 1s ease-out;
+    animation: headerInUp .28s ease-out;
     filter: blur(15px);
 }
 
@@ -223,7 +223,7 @@ html, body {
     border-radius: 10px;
     padding: 10px;
     position: relative;
-    animation: fadeInUp 1s ease-in-out;
+    animation: fadeInUp .28s ease-out;
     display: flex;
     align-items: center;
 }
@@ -401,7 +401,7 @@ body.modal-open {
     margin: 5px 0;
     background-color: white;
     transition: background-color 0.3s;
-    animation: fadeInUp 1s ease-in-out;
+    animation: fadeInUp .28s ease-out;
     text-align: left;
 }
 
