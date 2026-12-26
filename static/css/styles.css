@@ -1917,35 +1917,14 @@ html body #modal {
     opacity: 1;
 }
 
-.achievements-slider {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-}
 
-.achievements-slide {
-    background-color: #f3f4f6;
-    border-radius: 0.75rem;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    max-height: 1100px;
-}
 
-.achievements-slide img {
-    height: 100%;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-}
+
+
+
 
 @media (max-width: 640px) {
-    .achievements-slide {
-        height: 70vh;
-        max-height: 700px;
-    }
+
 }
 
 @media (min-width: 851px) {
@@ -3110,25 +3089,11 @@ body.graduate-modal-open::-webkit-scrollbar {
 .homepage-carousel-viewport { overflow: hidden; }
 .homepage-carousel-slide { overflow: hidden; }
 .homepage-carousel-slide[aria-hidden="true"] { pointer-events: none; }
-.homepage-carousel-nav {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255,255,255,.72);
-    background: rgba(0, 48, 82, .62);
-    box-shadow: 0 4px 14px rgba(0,0,0,.18);
-    transition: background-color .2s ease, transform .2s ease;
-}
-.homepage-carousel-nav:hover {
-    transform: translateY(-50%) scale(1.06);
-    background: rgba(0, 79, 132, .92);
-}
+
+
 .homepage-carousel-nav:focus-visible,
-.homepage-carousel-dots button:focus-visible {
-    outline: 3px solid #fff;
-    outline-offset: 3px;
-}
-.homepage-carousel-dots button { transition: width .25s ease, background-color .25s ease; }
+
+
 @media (prefers-reduced-motion: reduce) {
     .homepage-carousel-track,
     .homepage-carousel-nav,
@@ -3412,35 +3377,10 @@ body.graduate-modal-open::-webkit-scrollbar {
 
 
 /* Restore the original full-height, edge-mounted homepage carousel controls. */
-.homepage-carousel-nav {
-    top: 0;
-    bottom: 0;
-    width: clamp(3.25rem, 6vw, 5rem);
-    height: auto;
-    min-height: 100%;
-    padding: 0;
-    transform: none;
-    border: 1px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: rgba(255, 255, 255, .82);
-    box-shadow: none;
-    font-size: 2.75rem;
-    line-height: 1;
-    opacity: .78;
-    z-index: 5;
-    transition: background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
-}
-.homepage-carousel-nav.is-prev { left: 0; }
-.homepage-carousel-nav.is-next { right: 0; }
-.homepage-carousel-nav:hover {
-    transform: none;
-    border-color: rgba(255, 255, 255, .2);
-    background: rgba(255, 255, 255, .12);
-    color: #fff;
-    box-shadow: none;
-    opacity: 1;
-}
+
+
+
+
 .homepage-carousel-nav:focus-visible {
     transform: none;
     border-color: rgba(255, 255, 255, .28);
@@ -3470,7 +3410,7 @@ body.graduate-modal-open::-webkit-scrollbar {
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .homepage-carousel-nav { transition: none; }
+
 }
 
 
@@ -4611,53 +4551,24 @@ body.graduate-modal-open::-webkit-scrollbar {
     border-color: #0079c2;
     color: #0079c2;
 }
-.homepage-carousel-nav {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    cursor: pointer;
-}
-.homepage-carousel-dots button {
-    min-width: 24px;
-    min-height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    background: transparent;
-}
-.homepage-carousel-dots button::before {
-    content: "";
-    display: block;
-    width: 8px;
-    height: 8px;
-    border-radius: 99px;
-    background: rgba(255,255,255,.62);
-    transition: width .2s ease, background-color .2s ease;
-}
-.homepage-carousel-dots button.is-active::before {
-    width: 22px;
-    background: #fff;
-}
-.homepage-carousel-dots button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
-    border-radius: 99px;
-}
+
+
+
+
+
 @media (max-width: 640px) {
     .homepage-about-card { padding: 1.15rem; }
     .homepage-about-card:hover,
     .homepage-location-card:hover { transform: none; }
     .homepage-schemas [data-preview-image] { max-height: 260px; }
-    .homepage-carousel-nav { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+
     .homepage-carousel-caption { max-width: calc(100% - 5.5rem); }
 }
 @media (prefers-reduced-motion: reduce) {
     .homepage-about-card,
     .homepage-location-card,
     .homepage-scroll-cue,
-    .homepage-carousel-dots button::before { transition: none !important; }
+
     .homepage-about-card:hover,
     .homepage-location-card:hover,
     .homepage-scroll-cue:hover { transform: none; }
