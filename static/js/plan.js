@@ -680,16 +680,20 @@ function professors() {
             this.$nextTick(() => {
                 let attempts = 0;
                 const focusClose = () => {
-                    if (this.selectedProfessor !== index || attempts >= 12) return;
-                    const closeButton = this.$el.querySelector('.professor-modal-close');
-                    if (closeButton?.getClientRects().length) {
+                    if (this.selectedProfessor !== index || attempts >= 20) return;
+                    const closeButton = document.querySelector('#professor-modal-dialog .professor-modal-close');
+                    const visible = closeButton
+                        && closeButton.getClientRects().length > 0
+                        && getComputedStyle(closeButton).display !== 'none'
+                        && getComputedStyle(closeButton).visibility !== 'hidden';
+                    if (visible) {
                         closeButton.focus({ preventScroll: true });
-                        return;
+                        if (document.activeElement === closeButton) return;
                     }
                     attempts += 1;
-                    requestAnimationFrame(focusClose);
+                    window.setTimeout(focusClose, 25);
                 };
-                requestAnimationFrame(focusClose);
+                window.setTimeout(focusClose, 25);
             });
         },
         closeProfessor() {
