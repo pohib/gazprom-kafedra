@@ -3110,10 +3110,6 @@ body.graduate-modal-open::-webkit-scrollbar {
         font-size: .7rem;
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    
-}
-
 .homepage-carousel-nav:focus-visible {
     transform: none;
     border-color: rgba(255, 255, 255, .28);

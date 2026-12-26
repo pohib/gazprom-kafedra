@@ -153,7 +153,7 @@ main{overflow:clip}
 .news-page{width:min(100% - 2rem,1320px);margin:0 auto 5rem}
 .news-page-header{display:flex;align-items:end;justify-content:space-between;gap:2rem;padding:clamp(3rem,7vw,6rem) 0 2.4rem;border-bottom:1px solid #CBDCE7}
 .news-page-heading{max-width:760px}.news-page-kicker{display:inline-block;margin-bottom:1rem;color:var(--editorial-blue);font-size:.74rem;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
-.news-page-title{margin:0;color:var(--editorial-navy);font-size:clamp(2.6rem,6vw,5rem);font-weight:900;letter-spacing:-.065em;line-height:.98}
+.news-page-title{margin:0;color:var(--editorial-navy);font-size:clamp(2.6rem,6vw,5rem);font-weight:900;letter-spacing:-.065em;line-height:.98;white-space:nowrap;max-width:100%;font-size:clamp(2rem,6vw,5rem)}
 .news-page-intro{max-width:560px;margin:1.2rem 0 0;color:var(--editorial-muted);font-size:1.08rem;line-height:1.7}
 .news-calendar-link{display:inline-flex;align-items:center;gap:.7rem;flex:none;padding:.9rem 1.1rem;border:1px solid #C7DCE9;border-radius:12px;background:#fff;color:#07517F;font-weight:800;transition:transform .25s var(--editorial-ease),box-shadow .25s ease}
 .news-calendar-link:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(7,48,78,.1)}
@@ -309,18 +309,43 @@ main{overflow:clip}
 .professor-card-photo{width:100%;height:220px;object-fit:cover}
 .professor-modal-backdrop{background:rgba(3,24,41,.72)!important;backdrop-filter:blur(13px)}
 .professor-modal{border:1px solid rgba(255,255,255,.7)!important;border-radius:22px!important;box-shadow:0 35px 90px rgba(0,0,0,.3)!important}
-/* CONTACT — contact details become a purposeful split contact desk. */
-.contact-page{max-width:1280px!important;margin:clamp(2rem,5vw,4rem) auto!important}
-.contact-page-title{margin:0 0 2.2rem!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--editorial-navy)!important;text-align:left!important;font-size:clamp(2.8rem,6vw,5rem)!important;font-weight:900;letter-spacing:-.065em}
+
+/* Contact — editorial contact desk with clear primary and secondary routes. */
+.contact-page{width:min(1280px,calc(100% - 3rem));margin:clamp(2rem,5vw,4rem) auto}
+.contact-page-title{margin:0 0 2.2rem;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--editorial-navy);text-align:left;font-size:clamp(2.8rem,6vw,5rem);font-weight:900;letter-spacing:-.065em;line-height:1}
+.contact-page-title:before{content:"БАЗОВАЯ КАФЕДРА · ГАЗПРОМ ВНИИГАЗ";display:block;margin-bottom:1.1rem;color:var(--editorial-blue);font-size:.76rem;font-weight:850;letter-spacing:.16em}
 .contact-panel{padding:clamp(1rem,3vw,2rem);border:1px solid var(--editorial-line);border-radius:24px;background:#fff;box-shadow:var(--editorial-shadow)}
 .contact-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:1.3rem}
-.contact-primary{display:grid;gap:1rem}.contact-card{padding:clamp(1.2rem,3vw,2rem)!important;border:1px solid var(--editorial-line);border-radius:18px!important;background:#F9FBFC;box-shadow:none!important}
+.contact-primary{display:grid;gap:1rem}
+.contact-card{display:flex;align-items:center;gap:clamp(1rem,2.4vw,2rem);min-width:0;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--editorial-line);border-radius:18px;background:#F9FBFC}
 .contact-card--department{background:linear-gradient(130deg,#F0F8FC,#fff)}
 .contact-card--lead{background:linear-gradient(130deg,#fff,#F6F9FB)}
-.contact-card h2{color:var(--editorial-navy);font-size:1.35rem;font-weight:850}
-.contact-links-heading h2{color:var(--editorial-navy);font-size:1.8rem;font-weight:900}
-.contact-qr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
-.contact-qr-link{min-width:0;padding:1rem;border:1px solid var(--editorial-line);border-radius:14px;background:#fff}
+.contact-brandmark{flex:none}
+.contact-brandmark-gazprom{display:grid;place-items:center;width:clamp(110px,13vw,160px);min-height:84px;padding:.8rem;border:1px solid #E1E9EF;border-radius:14px;background:#fff}
+.contact-brandmark-gazprom img{display:block;width:100%;height:auto;max-height:62px;object-fit:contain}
+.contact-lead-photo{flex:none;width:clamp(92px,11vw,132px);height:clamp(112px,13vw,156px);border:4px solid #fff;border-radius:17px;object-fit:cover;box-shadow:0 10px 24px rgba(7,48,78,.13)}
+.contact-card-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;min-width:0;gap:.45rem}
+.contact-eyebrow{color:var(--editorial-blue);font-size:.7rem;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.contact-card-title{margin:0;color:var(--editorial-navy);font-size:clamp(1.15rem,2vw,1.5rem);font-weight:900;line-height:1.25}
+.contact-role{margin:0 0 .4rem;color:var(--editorial-muted);font-size:.9rem;font-weight:650}
+.contact-method{display:flex;align-items:center;gap:.7rem;max-width:100%;color:#315B76;font-size:.95rem;font-weight:750;line-height:1.5;text-decoration:none;overflow-wrap:anywhere;transition:color .2s ease}
+.contact-method:hover{color:#0079C2}
+.contact-method img{display:block;flex:none;width:21px;height:21px;object-fit:contain}
+.contact-method--primary{font-size:1rem}
+.contact-links-panel{display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;min-width:0;padding:clamp(1.2rem,3vw,2rem);border:1px solid #D6E8F2;border-radius:20px;background:linear-gradient(145deg,#F0F8FC,#E3F0F7)}
+.contact-links-heading h2{margin:.5rem 0;color:var(--editorial-navy);font-size:clamp(1.5rem,2.5vw,2rem);font-weight:900;letter-spacing:-.035em}
+.contact-links-heading p{margin:0;color:#58748A;font-size:.9rem;line-height:1.65}
+.contact-qr-list{display:grid;grid-template-columns:1fr;gap:.8rem}
+.contact-qr-link{display:flex;align-items:center;gap:1rem;min-width:0;padding:.85rem;border:1px solid #D9E7EF;border-radius:14px;background:#fff;text-decoration:none;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.contact-qr-link:hover{transform:translateY(-2px);border-color:#A9CDE1;box-shadow:0 10px 22px rgba(7,48,78,.08)}
+.contact-qr-link img{display:block;flex:none;width:66px;height:66px;padding:4px;border:1px solid #E7EDF2;border-radius:9px;background:#fff;object-fit:contain}
+.contact-qr-link span{display:grid;gap:.3rem;min-width:0}
+.contact-qr-link strong{color:var(--editorial-navy);font-size:.9rem;line-height:1.35}
+.contact-qr-link small{color:#6A8294;font-size:.76rem;line-height:1.45}
+@media(max-width:900px){.contact-layout{grid-template-columns:1fr}.contact-links-panel{gap:1.2rem}}
+@media(max-width:640px){.contact-page{width:calc(100% - 1rem);margin:1.5rem auto 2.5rem}.contact-page-title{margin-bottom:1.4rem;font-size:clamp(2.5rem,12vw,3.5rem)}.contact-panel{padding:.75rem;border-radius:18px}.contact-card{align-items:flex-start;flex-direction:column;gap:1rem;padding:1.1rem}.contact-brandmark-gazprom{width:126px;min-height:70px}.contact-lead-photo{width:88px;height:104px}.contact-qr-list{grid-template-columns:1fr}.contact-qr-link img{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){.contact-method,.contact-qr-link{transition:none}.contact-qr-link:hover{transform:none}}
+
 /* RESPONSIVE art direction */
 @media(max-width:900px){.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
  .homepage-hero{min-height:680px}.homepage-hero-copy{width:100%!important;padding:3rem 1.5rem!important}.homepage-hero-visual{inset:0;width:100%!important;opacity:.55;mask-image:linear-gradient(0deg,transparent 0%,#000 70%)}
@@ -328,7 +353,7 @@ main{overflow:clip}
  .plan-explorer{grid-template-columns:1fr}.plan-semester-rail{position:relative;top:auto}.professor-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .contact-layout{grid-template-columns:1fr}
 }
-@media(max-width:640px){.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
+@media(max-width:640px){.news-page-title{font-size:clamp(1.9rem,8vw,2.6rem)}.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
  .homepage-hero{min-height:650px;border-radius:0 0 22px 22px}.homepage-hero-title{font-size:clamp(2.4rem,11vw,3.5rem)!important}
  .homepage-hero-facts{width:100%}.homepage-hero-facts>div{flex:1;min-width:0;padding:.85rem}.homepage-carousel-shell{padding:0 .6rem}.homepage-carousel-viewport,.homepage-carousel-slide{min-height:420px;height:420px;border-radius:17px}
  .homepage-carousel-caption{left:1.2rem;right:1.2rem;bottom:3.7rem}.homepage-carousel-caption h2{font-size:2rem}.homepage-carousel-nav{width:54px;font-size:2.4rem}.homepage-carousel-dots{right:1rem;bottom:.8rem}
@@ -399,42 +424,23 @@ main{overflow:clip}
 
 
 
-@media(max-width:640px){}
-@media(prefers-reduced-motion:reduce){}
 
-/* News modal: never allow a gallery or long unbroken content to widen the dialog. */
-.news-modal-overlay { overflow-x:hidden; }
-.news-modal-panel {
-    box-sizing:border-box;min-width:0;width:min(100%,1080px);
-    overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-}
-.news-modal-gallery {
-    box-sizing:border-box;width:100%;min-width:0;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    overflow:hidden;
-}
-.news-modal-gallery-item { min-width:0;width:100%;max-width:100%;height:clamp(150px,22vw,250px); }
-.news-modal-gallery-item img { min-width:0;width:100%;max-width:100%;height:100%;object-fit:cover; }
-.news-modal-gallery.is-single {
-    display:flex;align-items:center;justify-content:center;
-    padding:clamp(12px,2.4vw,24px);
-}
-.news-modal-gallery.is-single .news-modal-gallery-item {
-    width:min(100%,900px);height:clamp(220px,48vh,480px);
-    border-radius:17px;background:#EAF2F8;
-}
-.news-modal-gallery.is-single .news-modal-gallery-item img {
-    object-fit:contain;background:linear-gradient(145deg,#F5F9FC,#EAF2F8);
-}
-.news-modal-content,.news-modal-body,.news-modal-title { min-width:0;max-width:100%;overflow-wrap:anywhere; }
-.news-modal-body { word-break:normal; }
-.news-modal-vk { max-width:100%; }
-@media(max-width:640px) {
- .news-modal-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
- .news-modal-gallery.is-single { display:flex; }
- .news-modal-gallery.is-single .news-modal-gallery-item { width:100%;height:clamp(190px,42vh,360px); }
-}
-
+/* News dialog — consolidated responsive component. */
+.news-modal-overlay{box-sizing:border-box;overflow-x:hidden;padding:clamp(.5rem,3vw,2rem);background:rgba(3,24,41,.76);backdrop-filter:blur(14px)}
+.news-modal-panel{box-sizing:border-box;min-width:0;width:min(100%,1080px);max-height:min(92vh,1000px);overflow-x:hidden;overflow-y:auto;border:1px solid rgba(255,255,255,.65);border-radius:22px;background:#F8FBFD;box-shadow:0 35px 100px rgba(0,0,0,.35);overscroll-behavior:contain}
+.news-modal-gallery{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;width:100%;min-width:0;max-height:520px;overflow:auto;padding:clamp(.5rem,2.4vw,1rem);background:#E8F1F6}
+.news-modal-gallery-item{box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;height:clamp(150px,22vw,250px);overflow:hidden;border-radius:10px;background:#EAF2F8}
+.news-modal-gallery-item img{display:block;min-width:0;width:100%;max-width:100%;height:100%;object-fit:cover}
+.news-modal-gallery.is-single{display:flex;align-items:center;justify-content:center;max-height:560px;padding:clamp(12px,2.4vw,24px)}
+.news-modal-gallery.is-single .news-modal-gallery-item{width:min(100%,900px);height:clamp(220px,48vh,480px);border-radius:17px}
+.news-modal-gallery.is-single .news-modal-gallery-item img{object-fit:contain;background:linear-gradient(145deg,#F5F9FC,#EAF2F8)}
+.news-modal-content,.news-modal-body,.news-modal-title{box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.news-modal-content{padding:clamp(1.1rem,4vw,2.8rem)}
+.news-modal-title{color:var(--editorial-navy);font-size:clamp(1.7rem,4vw,2.7rem);font-weight:900;line-height:1.08;letter-spacing:-.045em}
+.news-modal-body{max-width:76ch;color:#35566D;font-size:1rem;line-height:1.85;overflow-wrap:anywhere;word-break:normal}
+.news-modal-close{position:sticky;top:.7rem;z-index:3;float:right;margin:.7rem .7rem -3.2rem 0;border:1px solid rgba(255,255,255,.6);background:rgba(6,45,73,.8);color:#fff;backdrop-filter:blur(14px)}
+.news-modal-vk{max-width:100%}
+@media(max-width:640px){.news-modal-overlay{padding:.35rem}.news-modal-panel{max-height:96vh;border-radius:15px}.news-modal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.news-modal-gallery.is-single{display:flex}.news-modal-gallery.is-single .news-modal-gallery-item{width:100%;height:clamp(190px,42vh,360px)}.news-modal-content{padding:1.1rem}}
 
 /* Editorial news gallery: contain single images and keep every axis inside the dialog. */
 .news-modal-overlay{overflow-x:hidden}
