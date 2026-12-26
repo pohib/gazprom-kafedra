@@ -12,6 +12,17 @@ async function check(condition, message) {
     if (!condition) throw new Error(message);
 }
 
+async function revealForVisualCapture(page) {
+    await page.evaluate(() => {
+        document.querySelectorAll(".wow").forEach(element => {
+            element.classList.remove("wow");
+            element.style.setProperty("visibility", "visible", "important");
+            element.style.setProperty("opacity", "1", "important");
+            element.style.setProperty("transform", "none", "important");
+        });
+    });
+}
+
 async function assertCloseAnchored(page, panelSelector, closeSelector, label) {
     const metrics = await page.evaluate(({ panelSelector, closeSelector }) => {
         const panel = document.querySelector(panelSelector);
@@ -198,12 +209,7 @@ async function testRuntimeOriginInventory() {
                 const images = Array.from(document.querySelectorAll('img[loading="eager"]'));
                 return images.every(image => image.complete && image.naturalWidth > 0);
             }, null, { timeout: 10000 });
-            await page.evaluate(() => {
-                document.querySelectorAll(".wow").forEach(element => {
-                    element.classList.remove("wow");
-                    element.style.removeProperty("visibility");
-                });
-            });
+            await revealForVisualCapture(page);
             await page.screenshot({
                 path: outputDir + "/" + item.name + "-page-desktop.png",
                 fullPage: true,
@@ -1763,12 +1769,7 @@ async function testHomepageResponsiveBreakpoints() {
             await locationMap.evaluate(frame => frame.setAttribute("loading", "eager"));
             await locationMap.scrollIntoViewIfNeeded();
             await page.waitForTimeout(1200);
-            await page.evaluate(() => {
-                document.querySelectorAll(".wow").forEach(element => {
-                    element.classList.remove("wow");
-                    element.style.removeProperty("visibility");
-                });
-            });
+            await revealForVisualCapture(page);
             await page.screenshot({
                 path: outputDir + (width === 390 ? "/homepage-full-mobile.png" : "/homepage-full-desktop.png"),
                 fullPage: true,
