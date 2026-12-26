@@ -2933,7 +2933,6 @@ body.graduate-modal-open::-webkit-scrollbar {
 }
 
 
-.homepage-content #targetSection .homepage-carousel-shell,
 .homepage-content .feature-card,
 .homepage-content .task-container,
 .homepage-content #places-block > div,
@@ -3139,15 +3138,6 @@ body.graduate-modal-open::-webkit-scrollbar {
         transition: none;
     }
 }
-
-/* Slightly softer corners on the homepage curriculum call-to-action. */
-
-
-
-/* Restore the original full-height, edge-mounted homepage carousel controls. */
-
-
-
 
 .homepage-carousel-nav:focus-visible {
     transform: none;

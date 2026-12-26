@@ -1663,9 +1663,9 @@ async function testHomepageResponsiveBreakpoints() {
         });
         await check(heroFacts.count === 2 && heroFacts.display === "flex" && heroFacts.widthDifference <= 2,
             "homepage hero: the two programme facts must form a balanced two-column row: " + JSON.stringify(heroFacts));
-        await check(heroImageFit.objectFit === "contain" && heroImageFit.naturalWidth > 0
+        await check(heroImageFit.objectFit === "cover" && heroImageFit.naturalWidth > 0
             && heroImageFit.renderedHeight > 0,
-        "homepage hero: full image must load and fit without cropping: " + JSON.stringify(heroImageFit));
+        "homepage hero: the editorial cover image must load and fill its frame: " + JSON.stringify(heroImageFit));
         const brand = await page.locator(".brand-collaboration").evaluate(element => ({
             gazprom: element.querySelector('img[alt*="Газпром"]')?.getAttribute("src"),
             tiu: element.querySelector('img[alt*="ТИУ"]')?.getAttribute("src"),
