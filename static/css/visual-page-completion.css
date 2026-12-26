@@ -291,7 +291,7 @@ main{overflow:clip}
 @media(max-width:640px){.partners-map-toolbar{align-items:flex-start;flex-direction:column;gap:.55rem}
  .homepage-hero{min-height:650px;border-radius:0 0 22px 22px}.homepage-hero-title{font-size:clamp(2.4rem,11vw,3.5rem)!important}
  .homepage-hero-facts{width:100%}.homepage-hero-facts>div{flex:1;min-width:0;padding:.85rem}.homepage-carousel-shell{padding:0 .6rem}.homepage-carousel-viewport,.homepage-carousel-slide{min-height:420px;height:420px;border-radius:17px}
- .homepage-carousel-caption{left:1.2rem;right:1.2rem;bottom:3.7rem}.homepage-carousel-caption h2{font-size:2rem}.homepage-carousel-nav{width:42px;font-size:2.4rem}.homepage-carousel-dots{right:1rem;bottom:.8rem}
+ .homepage-carousel-caption{left:1.2rem;right:1.2rem;bottom:3.7rem}.homepage-carousel-caption h2{font-size:2rem}.homepage-carousel-nav{width:54px;font-size:2.4rem}.homepage-carousel-dots{right:1rem;bottom:.8rem}
  .homepage-task-list{grid-template-columns:1fr}
  .admission-page{width:calc(100% - 1rem);padding:1rem!important;border-radius:18px!important}.admission-stats{grid-template-columns:1fr;gap:.7rem;margin-bottom:2.5rem}
  .admission-step{gap:.65rem}.admission-step>div:first-child{width:46px!important;height:46px!important;font-size:1.15rem!important}.admission-steps:before{left:22px}.admission-step>div:nth-child(2){padding:1rem!important}

@@ -1585,6 +1585,7 @@ async function testHomepageCarousel() {
     const mobileContext = await browserInstance.newContext({ viewport: { width: 390, height: 844 } });
     const mobilePage = await mobileContext.newPage();
     await mobilePage.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    await revealForVisualCapture(mobilePage);
     await mobilePage.waitForFunction(() =>
         document.querySelectorAll(".homepage-carousel-track [data-carousel-slide]").length > 0,
     );
