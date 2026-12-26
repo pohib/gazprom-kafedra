@@ -19,6 +19,7 @@ function openModal(index) {
 
     imagesContainer.replaceChildren();
     imagesContainer.classList.toggle('is-empty', validImages.length === 0);
+    imagesContainer.classList.toggle('is-single', validImages.length === 1);
     validImages.forEach((src, idx) => {
         const imageButton = document.createElement('button');
         imageButton.type = 'button';
