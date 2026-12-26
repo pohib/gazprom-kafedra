@@ -403,7 +403,7 @@ main{overflow:clip}
 /* Achievement details: bespoke award markers and readable project records. */
 
 /* News dialog — consolidated responsive component. */
-.news-modal-overlay{box-sizing:border-box;z-index:12000;overflow-x:hidden;padding:clamp(.5rem,3vw,2rem);background:rgba(3,24,41,.76);backdrop-filter:blur(14px)}
+.news-modal-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;z-index:12000;overflow-x:hidden;overflow-y:auto;padding:clamp(.5rem,3vw,2rem);background:rgba(3,24,41,.76);backdrop-filter:blur(14px)}
 .news-modal-panel{box-sizing:border-box;min-width:0;width:min(100%,1080px);max-height:min(92vh,1000px);overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8BAFC3 #E8F1F6;border:1px solid rgba(255,255,255,.65);border-radius:22px;background:#F8FBFD;box-shadow:0 35px 100px rgba(0,0,0,.35);overscroll-behavior:contain}
 .news-modal-gallery{box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;width:100%;min-width:0;max-height:520px;overflow:auto;padding:clamp(.5rem,2.4vw,1rem);background:#E8F1F6;border-bottom:1px solid #E1EAF2}
 .news-modal-gallery-item{box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;height:clamp(150px,22vw,250px);overflow:hidden;background:#EAF2F8;border:1px solid rgba(0,63,125,.13);border-radius:16px;box-shadow:0 5px 16px rgba(0,63,125,.09)}
