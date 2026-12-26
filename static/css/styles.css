@@ -2400,7 +2400,7 @@ input:focus,select:focus,textarea:focus{border-color:#0072CE;box-shadow:0 0 0 3p
  
  .news-modal-vk{margin-top:26px}.achievements-page{padding-inline:.75rem}
 }
-@media(prefers-reduced-motion:reduce){}
+
 
 
 /* Shared visual corrections: soft glass navigation, event modal cards and neutral page canvas. */
