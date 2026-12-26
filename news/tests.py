@@ -454,7 +454,7 @@ class EventsCalendarTests(TestCase):
         current_month_event = Event.objects.create(
             title="Мероприятие текущего месяца",
             description="Описание",
-            event_date_start=date(today.year, today.month, min(10, __import__("calendar").monthrange(today.year, today.month)[1])),
+            event_date_start=date(today.year, today.month, 1),
         )
         other_month = 1 if today.month != 1 else 2
         other_year = today.year if today.month != 1 else today.year - 1
@@ -496,7 +496,7 @@ class EventsCalendarTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             list(response.context["events"].object_list),
-            [selected_event] if selected_event.event_date_start.month == today.month else [],
+            [selected_event],
         )
         self.assertNotIn(another_event, response.context["events"].object_list)
 
