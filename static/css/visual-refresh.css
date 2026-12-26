@@ -129,3 +129,31 @@ input[type="submit"] {
 @media(max-width:960px){.site-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 2.5rem}.site-footer-brand{justify-content:center}}
 @media(max-width:560px){.site-footer{margin-top:2.5rem;padding-top:2.25rem}.site-footer-grid{grid-template-columns:1fr;gap:1.5rem}.site-footer-column{padding-bottom:1.25rem;border-bottom:1px solid rgba(216,236,248,.13)}.site-footer-heading{margin-bottom:.75rem}.site-footer-subheading{margin-top:1.25rem}.site-footer-brand{align-items:center;text-align:center}.site-footer-logo{max-width:170px;object-position:center}.site-footer-bottom{margin-top:1.5rem}}
 @media(prefers-reduced-motion:reduce){.site-footer a{transition:none}}
+
+
+/* One restrained, progressive-enhancement reveal system for page sections. */
+[data-site-reveal] { opacity: 1; transform: none; }
+
+.site-motion-ready [data-site-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 420ms cubic-bezier(.2, .65, .25, 1),
+                transform 520ms cubic-bezier(.2, .65, .25, 1);
+    will-change: opacity, transform;
+}
+
+.site-motion-ready [data-site-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-site-reveal],
+    .site-motion-ready [data-site-reveal]:not(.is-revealed),
+    .site-motion-ready [data-site-reveal].is-revealed {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        will-change: auto;
+    }
+}

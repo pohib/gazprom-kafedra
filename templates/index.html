@@ -5,8 +5,8 @@
 
 {% block content %}
 <div class="container mx-auto no-horizontal-scroll homepage-content">
-    <section class="homepage-hero shadow-xl animate__animated animate__fadeInUp"><div class="container mx-auto px-4 flex flex-col lg:flex-row items-center homepage-hero-layout"><div class="homepage-hero-copy w-full lg:w-7/12"><span class="homepage-hero-kicker">Программа магистратуры по направлению 21.04.01 Нефтегазовое дело</span><h1 class="homepage-hero-title">Инжиниринг геологоразведки и разработки газовых месторождений</h1><p class="homepage-hero-description">На базе ФГБОУ ВО «Тюменский индустриальный университет»</p><div class="homepage-hero-facts"><div><span>Срок обучения</span><strong>2 года</strong></div><div><span>Форма обучения</span><strong>очная</strong></div></div><a class="homepage-hero-link" href="{% url 'plan' %}">Посмотреть учебный план</a></div><div class="homepage-hero-visual"><img src="{% static 'img/header/factory-hero.png' %}" alt="Промышленный объект нефтегазовой отрасли" fetchpriority="high" decoding="async"></div></div><button type="button" class="homepage-scroll-cue" id="scrollIcon" aria-label="Перейти к фотогалерее">↓</button></section>
-    <section class="container mt-8 mx-auto wow animate__animated animate__fadeInUp" id="targetSection">
+    <section class="homepage-hero shadow-xl" data-site-reveal><div class="container mx-auto px-4 flex flex-col lg:flex-row items-center homepage-hero-layout"><div class="homepage-hero-copy w-full lg:w-7/12"><span class="homepage-hero-kicker">Программа магистратуры по направлению 21.04.01 Нефтегазовое дело</span><h1 class="homepage-hero-title">Инжиниринг геологоразведки и разработки газовых месторождений</h1><p class="homepage-hero-description">На базе ФГБОУ ВО «Тюменский индустриальный университет»</p><div class="homepage-hero-facts"><div><span>Срок обучения</span><strong>2 года</strong></div><div><span>Форма обучения</span><strong>очная</strong></div></div><a class="homepage-hero-link" href="{% url 'plan' %}">Посмотреть учебный план</a></div><div class="homepage-hero-visual"><img src="{% static 'img/header/factory-hero.png' %}" alt="Промышленный объект нефтегазовой отрасли" fetchpriority="high" decoding="async"></div></div><button type="button" class="homepage-scroll-cue" id="scrollIcon" aria-label="Перейти к фотогалерее">↓</button></section>
+    <section class="container mt-8 mx-auto" data-site-reveal id="targetSection">
         {{ carousel_items|json_script:"homepage-carousel-data" }}
         <div class="homepage-carousel-shell"
              x-data="homepageCarousel(JSON.parse(document.getElementById('homepage-carousel-data').textContent))"
@@ -58,7 +58,7 @@
             </h2>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 homepage-about-grid">
-            <div class="feature-card homepage-about-card p-6 wow animate__slideInUp">
+            <div class="feature-card homepage-about-card p-6" data-site-reveal>
                 <img alt="Материалы учебного плана магистратуры" class="feature-image" loading="lazy" decoding="async" src="{% static 'img/header/header-plan.png' %}">
                 <div class="feature-icon">
                     <i class="fas fa-bullseye"></i>
@@ -72,7 +72,7 @@
                     </p>
                 </div>
             </div>
-            <div class="feature-card homepage-about-card p-6 wow animate__slideInUp">
+            <div class="feature-card homepage-about-card p-6" data-site-reveal>
                 <img alt="Миссия и направления деятельности базовой кафедры" class="feature-image" loading="lazy" decoding="async" src="{% static 'img/header/header-1.png' %}">
                 <div class="feature-icon">
                     <i class="fas fa-user-graduate"></i>
@@ -92,7 +92,7 @@
     <section class="container mt-16 mx-auto relative homepage-tasks-section" aria-labelledby="homepage-tasks-title">
         <img alt="Logo" class="homepage-gazprom-watermark absolute top-0 right-0"
             src="{% static 'img/gazprom-logo-transparent.svg' %}">
-        <div class="task-container homepage-task-panel bg-white shadow-md p-6 rounded-lg wow animate__fadeIn">
+        <div class="task-container homepage-task-panel bg-white shadow-md p-6 rounded-lg" data-site-reveal>
             <div class="task-title homepage-task-heading flex items-center mb-6">
                 <div class="feature-icon text-3xl mr-4">
                     <i class="fas fa-tasks"></i>
@@ -149,17 +149,17 @@
     <section class="mobile-gallery homepage-schemas" aria-labelledby="homepage-schemas-title">
         <div class="homepage-section-intro"><span class="homepage-section-kicker">Формат обучения</span><h2 class="home-section-heading" id="homepage-schemas-title">Как устроена программа</h2><p>Схемы учебного процесса и концептуального инжиниринга.</p></div>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div class="wow fadeInDown">
+            <div data-site-reveal>
                 <img alt="Схема учебного процесса — вариант 1" loading="lazy" decoding="async" role="button" tabindex="0" aria-label="Открыть схему 1" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_1.png' %}" loading="lazy" decoding="async">
                 <span class="homepage-schema-caption">Схема 1</span>
             </div>
-            <div class="wow animate__fadeInDown">
+            <div data-site-reveal>
                 <img alt="Схема учебного процесса — вариант 2" loading="lazy" decoding="async" role="button" tabindex="0" aria-label="Открыть схему 2" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_2.png' %}" loading="lazy" decoding="async">
                 <span class="homepage-schema-caption">Схема 2</span>
             </div>
-            <div class="wow animate__fadeInDown">
+            <div data-site-reveal>
                 <img alt="Схема концептуального инжиниринга" loading="lazy" decoding="async" role="button" tabindex="0" aria-label="Открыть схему 3" class="h-auto max-w-full rounded-lg cursor-pointer shadow-lg" data-preview-image
                     src="{% static 'img/schemas/schema_3.png' %}" loading="lazy" decoding="async">
                 <span class="homepage-schema-caption">Схема 3</span>
@@ -176,7 +176,7 @@
         </div>
     </div>
     <section class="container mx-auto mt-16 p-4 homepage-places-section" id="places-block" aria-labelledby="homepage-places-title">
-        <div class="homepage-places-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
+        <div class="homepage-places-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center" data-site-reveal>
             <h2 class="home-section-title" id="homepage-places-title">Количество мест БК ООО Газпром ВНИИГАЗ</h2>
             <div class="flex flex-col lg:flex-row justify-center gap-8 homepage-seat-layout">
                 <div class="flex flex-col sm:flex-row justify-center items-center gap-6 sm:gap-96 w-full homepage-seat-grid">
@@ -203,7 +203,7 @@
         </div>
     </section>
     <section class="container mx-auto mt-16 p-4 homepage-location-section" id="location-block" aria-labelledby="homepage-location-title">
-        <div class="homepage-location-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center wow animate__fadeIn">
+        <div class="homepage-location-panel bg-gray-100 p-8 rounded-lg shadow-lg text-center" data-site-reveal>
             <h2 class="home-section-title" id="homepage-location-title">Где будет проходить обучение</h2>
             <div class="flex flex-col md:flex-row items-center justify-around mb-8 homepage-location-grid">
                 <div class="flex flex-col items-center mb-4 md:mb-0 homepage-location-card">

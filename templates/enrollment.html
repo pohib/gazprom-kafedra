@@ -4,22 +4,22 @@
 {% block title %}Поступление{% endblock %}
 
 {% block content %}
-<section class="admission-page overflow-hidden max-w-7xl w-full mx-auto p-10 bg-white shadow-2xl rounded-2xl mt-6 animate__animated animate__fadeIn" id="admission-info">
+<section class="admission-page overflow-hidden max-w-7xl w-full mx-auto p-10 bg-white shadow-2xl rounded-2xl mt-6" data-site-reveal id="admission-info">
     
     <header class="admission-heading text-center">
         <p class="admission-kicker">Поступление · целевое обучение</p>
-        <h1 class="admission-hero-title text-4xl md:text-4xl font-extrabold text-white mt-12 mb-8 p-8 bg-gradient-to-r from-blue-500 to-blue-700 rounded-2xl shadow-xl animate__animated animate__fadeInDown leading-tight">
+        <h1 class="admission-hero-title text-4xl md:text-4xl font-extrabold text-white mt-12 mb-8 p-8 bg-gradient-to-r from-blue-500 to-blue-700 rounded-2xl shadow-xl leading-tight" data-site-reveal>
             Порядок заключения целевого обучения на базовой кафедре ООО "Газпром ВНИИГАЗ"
         </h1>
         <p class="admission-intro">От первого знакомства с работодателем до начала работы над собственным проектом.</p>
     </header>
 
     <div class="admission-stats mt-16 flex flex-wrap justify-center gap-60 items-start" role="group" aria-label="Количество мест и стоимость обучения">
-        <div class="number-container animate__animated animate__fadeInLeft scale-110">
+        <div class="number-container scale-110" data-site-reveal>
             <div class="hexagon">14</div>
             <p class="number-text text-xl font-semibold mt-8">Бюджетных мест</p>
         </div>
-        <div class="number-container animate__animated animate__fadeInRight scale-110">
+        <div class="number-container scale-110" data-site-reveal>
             <div class="hexagon">6</div>
             <p class="number-text text-xl font-semibold mt-8">Договорных мест<span class="text-blue-500">*</span></p>
             <div class="mt-4 space-y-1">
@@ -32,13 +32,13 @@
         </div>
     </div>
 
-    <div class="mt-16 p-2 rounded-lg animate__animated animate__zoomIn">
+    <div class="mt-16 p-2 rounded-lg" data-site-reveal>
         <div class="text-center mb-10">
             <div class="rounded-full border-4 border-blue-400 p-4 mx-auto w-28 h-28 flex items-center justify-center bg-blue-50 shadow-inner">
                 <img alt="" aria-hidden="true" class="w-auto h-16" src="{% static 'img/icons/candidate.png' %}">
             </div>
             <p class="text-xl font-bold text-blue-800 mt-4 uppercase tracking-widest">Шаги поступления</p>
-            <i class="fas fa-arrow-down text-3xl text-blue-400 mt-4 animate-bounce"></i>
+            <i class="fas fa-arrow-down text-3xl text-blue-400 mt-4"></i>
         </div>
 
         <div class="admission-steps relative pt-4 pb-10 flex flex-col items-center" role="list" aria-label="Этапы поступления">
@@ -142,7 +142,7 @@
     </div>
 </section>
 
-<section class="admission-documents max-w-7xl mx-auto p-10 bg-gray-50 shadow-xl rounded-2xl mt-10 mb-16 animate__animated animate__fadeIn" id="documents" aria-labelledby="admission-documents-title">
+<section class="admission-documents max-w-7xl mx-auto p-10 bg-gray-50 shadow-xl rounded-2xl mt-10 mb-16" data-site-reveal id="documents" aria-labelledby="admission-documents-title">
     <div class="content-block">
         <h2 id="admission-documents-title" class="text-3xl font-bold mb-10 text-gray-800 border-b-2 border-blue-500 pb-4 inline-block">
             Перечень необходимых документов:

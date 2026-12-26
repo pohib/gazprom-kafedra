@@ -8,7 +8,7 @@
 <div class="achievements-page flex flex-col items-center min-h-screen"
     x-data="{ tab: '2022-2024', open: false, imageUrl: '' }">
 <header class="achievements-page-header">
-<h1 class="achievements-page-title text-4xl w-full font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg animate__animated animate__fadeInDown">
+<h1 class="achievements-page-title text-4xl w-full font-bold text-center text-white mt-8 mb-4 p-4 bg-gradient-to-r from-blue-400 to-blue-500 rounded-lg shadow-lg" data-site-reveal>
     Достижения
 </h1>
 <p class="achievements-page-intro">Научные результаты, профессиональные проекты и достижения студентов кафедры.</p>
@@ -23,11 +23,11 @@
         </li>
     </ul>
 </div>
-<div class="achievements-content w-full max-w-4xl mx-auto animate__animated animate__fadeIn">
-    <div id="achievements-panel-2022" class="animate__animated animate__fadeIn achievements-year-panel achievements-year-panel-2022" role="tabpanel" aria-labelledby="achievements-tab-2022" tabindex="0" x-show="tab === '2022-2024'">
-        <div class="bg-white p-6 rounded-lg shadow-lg mb-4 wow animate__animated animate__fadeIn achievement-section achievement-awards">
+<div class="achievements-content w-full max-w-4xl mx-auto" data-site-reveal>
+    <div id="achievements-panel-2022" class="achievements-year-panel achievements-year-panel-2022" role="tabpanel" aria-labelledby="achievements-tab-2022" tabindex="0" x-show="tab === '2022-2024'">
+        <div class="bg-white p-6 rounded-lg shadow-lg mb-4" data-site-reveal achievement-section achievement-awards">
             <h2 class="text-2xl font-bold mb-6">Медалисты</h2>
-            <div class="bg-yellow-100 p-4 rounded-lg shadow-md mb-4 wow animate__animated animate__fadeInUp">
+            <div class="bg-yellow-100 p-4 rounded-lg shadow-md mb-4" data-site-reveal">
                 <div class="flex items-center mb-2">
                     <div class="achievement-medal achievement-medal--gold" aria-hidden="true"><i class="fas fa-medal"></i></div>
                     <div class="ml-4">
@@ -37,7 +37,7 @@
                     </div>
                 </div>
             </div>
-            <div class="bg-yellow-100 p-4 rounded-lg shadow-md wow animate__animated animate__fadeInUp">
+            <div class="bg-yellow-100 p-4 rounded-lg shadow-md" data-site-reveal">
                 <div class="flex items-center mb-2">
                     <div class="achievement-medal achievement-medal--bronze" aria-hidden="true"><i class="fas fa-medal"></i></div>
                     <div class="ml-4">
@@ -74,7 +74,7 @@
         <div class="bg-white p-6 rounded-lg shadow-lg mb-6 achievement-section achievement-professional">
             <h2 class="text-2xl font-bold text-accent-color mb-6">Достижения профессиональной деятельности</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-project-diagram"></i> БЛОК ГРР</h3>
                     <p>Махнёв Станислав</p>
                     <ul class="list-disc pl-5">
@@ -83,7 +83,7 @@
                         <li>Формирование глав проектных документов ГИН</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-flask"></i> БЛОК ГДМ</h3>
                     <p>Айнитдинов Руслан, Сулимов Сергей</p>
                     <ul class="list-disc pl-5">
@@ -97,7 +97,7 @@
                         <li>Участие в подготовке показателей разработки по ряду месторождений</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-layer-group"></i> БЛОК ГМ</h3>
                     <p>Ревнивых Владислав</p>
                     <ul class="list-disc pl-5">
@@ -106,7 +106,7 @@
                         <li>Проведение фациального анализа по 28 пластам ачимовской толщи по комплексу методов ГИС Ямбургского НГКМ</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-tasks"></i> БЛОК ГДИ</h3>
                     <p>Егорова Анжелика</p>
                     <ul class="list-disc pl-5">
@@ -115,7 +115,7 @@
                         <li>Участие в подготовке отчетов и сопроводительной документации в фонд НИОКР</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-digital-tachograph"></i> БЛОК цифровизация</h3>
                     <p>Метальникова Валерия</p>
                     <ul class="list-disc pl-5">
@@ -215,7 +215,7 @@
         </div>
 
     </div>
-    <div id="achievements-panel-2023" class="animate__animated animate__fadeIn achievements-year-panel achievements-year-panel-2023" role="tabpanel" aria-labelledby="achievements-tab-2023" tabindex="0" x-show="tab === '2023-2025'">
+    <div id="achievements-panel-2023" class="achievements-year-panel achievements-year-panel-2023" role="tabpanel" aria-labelledby="achievements-tab-2023" tabindex="0" x-show="tab === '2023-2025'">
         <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-research">
             <h2 class="text-2xl font-bold mb-2 ">Научная деятельность</h2>
             <div class="flex justify-between items-center mb-4">
@@ -240,9 +240,9 @@
             </div>
         </div>
         <div class="bg-white p-6 rounded-lg shadow-lg mb-6 achievement-section achievement-professional">
-            <h2 class="text-2xl font-bold text-accent-color wow animate__fadeInDown mb-6">Достижения профессиональной деятельности</h2>
+            <h2 class="text-2xl font-bold text-accent-color" data-site-revealDown mb-6">Достижения профессиональной деятельности</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-project-diagram"></i> БЛОК ГРП ГММ</h3>
                     <p>Вологдин Семен, Мокина Дарья, Изосимов Игорь</p>
                     <ul class="list-disc pl-5">
@@ -252,7 +252,7 @@
                         <li>Участие в написании глав по Авторскому надзору</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-chart-line"></i> БЛОК ТЭП</h3>
                     <p>Теребенина Екатерина, Кряжев Андрей</p>
                     <ul class="list-disc pl-5">
@@ -262,7 +262,7 @@
                         <li>Разработка комплексных сценариев освоения для двух новых центров газодобычи</li>
                     </ul>
                 </div>
-                <div class="bg-gradient-to-r-block p-4 rounded-lg wow animate__fadeIn">
+                <div class="bg-gradient-to-r-block p-4 rounded-lg" data-site-reveal">
                     <h3 class="text-lg font-bold"><i class="fas fa-tools"></i> БЛОК наземного обустройства</h3>
                     <p>Шевченко Павел, Яковленко Александр</p>
                     <ul class="list-disc pl-5">
