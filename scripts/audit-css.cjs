@@ -102,7 +102,7 @@ const { PurgeCSS } = require(path.join(toolsRoot, "node_modules", "purgecss"));
     for (const result of results) {
         const rejected = (result.rejected || [])
             .map((selector) => selector.trim())
-            .filter((selector) => !reviewedSelectors.has(selector));
+            .filter((selector) => !selector.startsWith("@") && !reviewedSelectors.has(selector));
         count += rejected.length;
         console.log("\\nPotentially unused selectors in " + result.file + ":");
         if (rejected.length === 0) {

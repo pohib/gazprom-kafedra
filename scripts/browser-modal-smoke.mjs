@@ -1604,7 +1604,7 @@ async function testHomepageResponsiveBreakpoints() {
             const image = document.querySelector(".homepage-hero-visual img");
             return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
         }, null, { timeout: 10000 });
-        const heroText = await page.locator(".homepage-hero").innerText();
+        const heroText = (await page.locator(".homepage-hero").innerText()).replace(/\s+/g, " ").trim();
         await check(heroText.includes("Программа магистратуры по направлению 21.04.01 Нефтегазовое дело")
             && heroText.includes("Инжиниринг геологоразведки и разработки газовых месторождений")
             && heroText.includes("На базе ФГБОУ ВО «Тюменский индустриальный университет»")
