@@ -894,3 +894,23 @@ img,video,iframe{max-width:100%}
 .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.58!important}
 @keyframes homepageFeatureImageIn{from{opacity:.18;transform:scale(1.07) translateX(12px)}to{opacity:.42;transform:scale(1.015) translateX(0)}}
 .news-page-header{height:auto!important;min-height:0!important;flex:0 0 auto!important;justify-content:center!important;align-content:center!important;border-bottom:0!important;margin-top:clamp(2rem,4vw,3.5rem)!important;margin-bottom:1.25rem!important}
+
+
+/* Final proportion and photography treatment for the homepage feature cards. */
+.homepage-content>.homepage-hero{min-height:clamp(480px,38vw,600px)!important}
+.homepage-hero-layout{padding:clamp(1.75rem,4vw,4rem)!important}
+.homepage-about-card.feature-card .feature-image{opacity:.52!important}
+.homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.68!important}
+@keyframes homepageFeatureImageIn{from{opacity:.22;transform:scale(1.07) translateX(12px)}to{opacity:.52;transform:scale(1.015) translateX(0)}}
+@media(max-width:640px){
+ .homepage-about-card.feature-card{min-height:0!important;padding:1.15rem!important;background:rgba(255,255,255,.78)!important}
+ .homepage-about-card.feature-card .feature-image{
+  position:relative!important;top:auto!important;right:auto!important;display:block!important;z-index:0!important;
+  width:100%!important;height:clamp(125px,38vw,160px)!important;max-width:none!important;margin:0 0 1rem!important;
+  opacity:1!important;object-fit:cover!important;object-position:center;border-radius:14px!important;
+  mask-image:none!important;filter:saturate(1.05)!important;transform:none!important;
+  animation:homepageFeatureImageMobileIn .65s ease both!important
+ }
+ .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:1!important;filter:saturate(1.12)!important;transform:scale(1.015)!important}
+}
+@keyframes homepageFeatureImageMobileIn{from{opacity:1;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
