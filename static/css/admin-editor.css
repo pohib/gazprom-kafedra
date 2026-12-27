@@ -82,3 +82,40 @@ body.change-form .submit-row input { min-height:42px; padding:0 18px; border-rad
 @media (max-width: 800px) {
     .admin-editor-section .form-row .flex-container > label { padding-bottom: 7px; }
 }
+
+
+/* Django wraps label and widget in an additional .form-row > div.
+   Use a vertical field layout so that wrapper cannot trap the widget in the label column. */
+.admin-editor-section .form-row {
+    display: block !important;
+    min-width: 0;
+}
+.admin-editor-section .form-row > div,
+.admin-editor-section .form-row .flex-container,
+.admin-editor-section .form-row .fieldBox,
+.admin-editor-section .form-row .related-widget-wrapper {
+    display: block !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+.admin-editor-section .form-row > div > label,
+.admin-editor-section .form-row > label,
+.admin-editor-section .form-row label {
+    display: block;
+    float: none;
+    width: auto !important;
+    max-width: 100%;
+    padding: 0 0 8px !important;
+}
+.admin-editor-section .form-row textarea,
+.admin-editor-section .form-row .vLargeTextField,
+.admin-editor-section .form-row input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.admin-editor-section .form-row select {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
