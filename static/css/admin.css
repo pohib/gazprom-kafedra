@@ -1220,3 +1220,35 @@ body:not(.admin-login-page) .admin-breadcrumbs {
     .admin-brand-stat:hover,.admin-sidebar-group li a:hover,.admin-dashboard-action:hover,
     .admin-app-card:hover,#changelist .paginator a:hover { transform:none!important; }
 }
+
+
+/* Workspace geometry and final contrast corrections found in the Chromium screenshots. */
+body:not(.admin-login-page) #content.colM,
+body:not(.admin-login-page) #content.colMS {
+    margin-right:26px!important;
+}
+@media(max-width:1100px) {
+    body:not(.admin-login-page) #content.colM,
+    body:not(.admin-login-page) #content.colMS { margin-right:20px!important; }
+}
+@media(max-width:800px) {
+    body:not(.admin-login-page) #content.colM,
+    body:not(.admin-login-page) #content.colMS { margin-right:0!important; }
+}
+#toggle-nav-sidebar { display:none!important;visibility:hidden!important; }
+#changelist .sortoptions { display:none!important; }
+.admin-user-tools #logout-form .admin-logout-button {
+    border-color:#d6e4ec!important;
+    background:linear-gradient(135deg,#fff,#f2f7fa)!important;
+    color:#31536c!important;
+    box-shadow:0 3px 10px rgba(13,49,73,.045),inset 0 1px rgba(255,255,255,.95);
+}
+.admin-user-tools #logout-form .admin-logout-button:hover {
+    border-color:#a9cde0!important;
+    background:#edf6fb!important;
+    color:#07517d!important;
+}
+.admin-app-grid { align-items:start; }
+@media(prefers-reduced-motion:reduce) {
+    .admin-user-tools #logout-form .admin-logout-button { transition:none!important; }
+}
