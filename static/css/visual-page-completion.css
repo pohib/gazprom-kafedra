@@ -928,3 +928,6 @@ img,video,iframe{max-width:100%}
 .news-modal-close{margin:12px 12px 0 auto!important;order:0;align-self:flex-end}
 .news-modal-gallery{position:relative;z-index:2;order:1;flex:0 0 auto!important;pointer-events:auto}
 .news-modal-content{position:relative;z-index:1;order:2;flex:0 0 auto!important}
+
+.news-modal-gallery{max-height:none!important;overflow:visible!important}
+.news-modal-gallery-item{height:auto!important}
