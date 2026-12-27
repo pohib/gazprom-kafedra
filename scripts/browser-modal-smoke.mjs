@@ -1180,6 +1180,126 @@ async function testContactResponsive() {
     return { label: "contact-responsive", status: "passed", widths: [320, 390, 768, 1440] };
 }
 
+async function testGraduatesEditorialResponsive() {
+    const widths = [320, 360, 390, 430, 768, 1024, 1440];
+    const snapshots = [];
+    for (const width of widths) {
+        const context = await browserInstance.newContext({
+            viewport: { width, height: 900 },
+            reducedMotion: width === 360 ? "reduce" : "no-preference",
+        });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", error => pageErrors.push(error.message));
+        const response = await page.goto(baseURL + "/graduates/", { waitUntil: "networkidle" });
+        await check(Boolean(response) && response.status() === 200,
+            "graduates editorial: page did not load at " + width + "px");
+        const metrics = await page.evaluate(() => {
+            const root = document.querySelector(".graduates-section");
+            const container = document.querySelector(".graduates-container");
+            const heading = document.querySelector(".graduates-header h1");
+            const grid = document.querySelector(".graduates-grid");
+            const cards = Array.from(document.querySelectorAll(".graduate-card"));
+            const rect = element => {
+                const value = element.getBoundingClientRect();
+                return { left: value.left, right: value.right, width: value.width, height: value.height };
+            };
+            return {
+                viewport: document.documentElement.clientWidth,
+                documentWidth: document.documentElement.scrollWidth,
+                heading: heading ? rect(heading) : null,
+                container: container ? rect(container) : null,
+                gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0,
+                cards: cards.map(card => ({
+                    bounds: rect(card),
+                    clientWidth: card.clientWidth,
+                    scrollWidth: card.scrollWidth,
+                    name: (card.querySelector(".graduate-name")?.textContent || "").trim(),
+                    action: card.querySelector(".read-more-link")?.getBoundingClientRect().toJSON() || null,
+                })),
+                filter: (() => {
+                    const element = document.querySelector(".filter-section");
+                    if (!element) return null;
+                    const style = getComputedStyle(element);
+                    return { overflowX: style.overflowX, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+                })(),
+            };
+        });
+        await check(metrics.documentWidth <= metrics.viewport,
+            "graduates editorial: page has horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.heading && metrics.heading.width > 0
+            && metrics.heading.left >= -1 && metrics.heading.right <= metrics.viewport + 1,
+            "graduates editorial: heading escapes the content grid at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.cards.length > 0 && metrics.cards.every(card =>
+            card.name && card.bounds.width > 0 && card.bounds.left >= -1
+            && card.bounds.right <= metrics.viewport + 1
+            && card.scrollWidth <= card.clientWidth + 1
+            && card.action && card.action.width > 0),
+            "graduates editorial: profile card content is clipped or outside the viewport at "
+                + width + "px: " + JSON.stringify(metrics));
+        if (width <= 640) {
+            await check(metrics.gridColumns === 1,
+                "graduates editorial: mobile archive should use a single editorial column at "
+                    + width + "px: " + JSON.stringify(metrics));
+            await check(metrics.filter && metrics.filter.overflowX === "auto",
+                "graduates editorial: year filters should remain horizontally scrollable on mobile");
+        } else if (width <= 980) {
+            await check(metrics.gridColumns === 2,
+                "graduates editorial: tablet archive should use two columns at "
+                    + width + "px: " + JSON.stringify(metrics));
+        } else {
+            await check(metrics.gridColumns === 3,
+                "graduates editorial: desktop archive should use three columns at "
+                    + width + "px: " + JSON.stringify(metrics));
+        }
+        if (width === 390 || width === 1440) {
+            await page.screenshot({
+                path: outputDir + "/graduates-editorial-" + width + ".png",
+                fullPage: true,
+            });
+        }
+        if (width === 390) {
+            const action = page.locator(".graduate-card .read-more-link").first();
+            await action.hover();
+            const hover = await action.evaluate(element => {
+                const style = getComputedStyle(element);
+                const parse = value => {
+                    const match = value.match(/[\\d.]+/g) || [];
+                    return match.map(Number);
+                };
+                const foreground = parse(style.color);
+                const background = parse(style.backgroundColor);
+                const luminance = values => {
+                    const channels = values.slice(0, 3).map(value => {
+                        const channel = value / 255;
+                        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+                    });
+                    return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+                };
+                const first = luminance(foreground);
+                const second = luminance(background);
+                return {
+                    color: style.color,
+                    background: style.backgroundColor,
+                    contrast: (Math.max(first, second) + .05) / (Math.min(first, second) + .05),
+                    transform: style.transform,
+                };
+            });
+            await check(hover.contrast >= 4.5,
+                "graduates editorial: profile action hover contrast is below WCAG AA: " + JSON.stringify(hover));
+            await page.keyboard.press("Tab");
+            await check(await page.locator(".filter-btn-1").first().evaluate(element =>
+                element === document.activeElement),
+                "graduates editorial: year filters are not reachable by keyboard");
+        }
+        await check(pageErrors.length === 0,
+            "graduates editorial: browser errors at " + width + "px: " + pageErrors.join(" | "));
+        snapshots.push({ width, ...metrics });
+        await context.close();
+    }
+    return { label: "graduates-editorial-responsive", status: "passed", widths: snapshots };
+}
+
 async function testPartnerMapInteractions(viewport, suffix) {
     const context = await browserInstance.newContext({ viewport });
     const page = await context.newPage();
@@ -2186,6 +2306,7 @@ try {
     results.push(await testGraduateModal({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testNewsModal({ width: 390, height: 844 }, "mobile"));
     results.push(await testGraduateModal({ width: 390, height: 844 }, "mobile"));
+    results.push(await testGraduatesEditorialResponsive());
     results.push(await testContactResponsive());
     if (failures.length) throw new Error(failures.join("\n"));
     console.log(JSON.stringify({ status: "passed", results }, null, 2));
