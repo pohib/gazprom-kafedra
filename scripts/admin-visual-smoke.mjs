@@ -94,6 +94,25 @@ try {
     await page.waitForURL(url => !url.pathname.endsWith("/login/"), { timeout: 10000 });
     await check(await page.locator(".admin-dashboard").count() === 1, "Custom dashboard did not render after login.");
     await check(await page.locator(".admin-sidebar").count() === 1, "Custom sidebar did not render.");
+    const dashboardSurface = await page.evaluate(() => {
+        const content = document.querySelector("#content");
+        const breadcrumb = document.querySelector(".breadcrumbs");
+        const nav = breadcrumb?.querySelector(".admin-breadcrumbs");
+        const contentStyle = getComputedStyle(content);
+        return {
+            viewport: document.documentElement.clientWidth,
+            contentWidth: content.getBoundingClientRect().width,
+            contentLeft: content.getBoundingClientRect().left,
+            contentPaddingLeft: Number.parseFloat(contentStyle.paddingLeft),
+            breadcrumbLeft: nav?.getBoundingClientRect().left ?? -1,
+            breadcrumbBackground: breadcrumb ? getComputedStyle(breadcrumb).backgroundColor : "missing",
+        };
+    });
+    await check(dashboardSurface.contentWidth >= dashboardSurface.viewport - 350,
+        "Admin dashboard does not use the available desktop width: " + JSON.stringify(dashboardSurface));
+    await check(dashboardSurface.breadcrumbBackground === "rgba(0, 0, 0, 0)"
+        && Math.abs(dashboardSurface.breadcrumbLeft - dashboardSurface.contentLeft - dashboardSurface.contentPaddingLeft) <= 3,
+        "Admin breadcrumb bar must be transparent and aligned with the content column: " + JSON.stringify(dashboardSurface));
     await page.screenshot({ path: outputDir + "/dashboard-desktop.png", fullPage: true });
 
     const viewports = [
@@ -126,6 +145,11 @@ try {
         await check(metrics.document <= metrics.viewport + 1, "Dashboard horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Body horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.sidebar > 0, "Custom sidebar is hidden at " + viewport.width + "px.");
+        if (viewport.width > 800) {
+            await check(metrics.content >= viewport.width - 350,
+                "Admin desktop content column is unnecessarily narrow at " + viewport.width + "px: "
+                    + JSON.stringify(metrics));
+        }
         results.push({ label: "dashboard-responsive", viewport, metrics });
         if (viewport.width === 390 || viewport.width === 320) {
             await page.screenshot({ path: outputDir + "/dashboard-" + viewport.width + ".png", fullPage: true });
@@ -137,6 +161,15 @@ try {
     await check(await page.locator("#changelist").count() === 1, "Native Django changelist was not preserved.");
     await check(await page.locator("#changelist-search input[name=q]").count() === 1, "Changelist search is missing.");
     await check(await page.locator("#changelist-filter").count() === 1, "Changelist filters are missing.");
+    const changelistLayout = await page.evaluate(() => ({
+        content: document.querySelector("#content").getBoundingClientRect().width,
+        changelist: document.querySelector("#changelist").getBoundingClientRect().width,
+        results: document.querySelector("#changelist .results").getBoundingClientRect().width,
+        filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
+    }));
+    await check(changelistLayout.content >= 1100 && changelistLayout.changelist >= 1000
+        && changelistLayout.results >= 650 && changelistLayout.filter >= 200,
+        "Admin changelist does not use the expanded desktop workspace: " + JSON.stringify(changelistLayout));
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
 
     for (const viewport of [{ width: 800, height: 900 }, { width: 430, height: 932 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
