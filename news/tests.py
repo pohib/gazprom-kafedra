@@ -670,3 +670,20 @@ class NewsAdminCacheTests(TestCase):
 
         news.refresh_from_db()
         self.assertTrue(news.is_images_edited)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class EventDetailPresentationTests(TestCase):
+    def test_event_without_photo_renders_a_designed_cover_fallback(self):
+        event = Event.objects.create(
+            title="Мероприятие без фотографии",
+            description="Описание мероприятия.",
+            event_date_start=timezone.localdate(),
+        )
+
+        response = self.client.get(reverse("news:event_detail", kwargs={"pk": event.pk}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="event-detail-image event-detail-image-placeholder')
+        self.assertContains(response, "СОБЫТИЕ КАФЕДРЫ")
+        self.assertNotContains(response, 'src=""')
