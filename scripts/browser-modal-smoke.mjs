@@ -1335,6 +1335,13 @@ async function testGraduatesEditorialResponsive() {
                 documentWidth: document.documentElement.scrollWidth,
                 heading: heading ? rect(heading) : null,
                 container: container ? rect(container) : null,
+                emptyState: (() => {
+                    const element = document.querySelector(".empty-state");
+                    const art = element?.querySelector(".empty-state-art");
+                    return element ? { bounds: rect(element), pillars: document.querySelectorAll(".empty-state-pillar").length,
+                        artVisible: Boolean(art && art.getBoundingClientRect().width > 0),
+                        title: element.querySelector("h2")?.textContent.trim() || "" } : null;
+                })(),
                 gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0,
                 cards: cards.map(card => ({
                     bounds: rect(card),
@@ -1356,18 +1363,26 @@ async function testGraduatesEditorialResponsive() {
         await check(metrics.heading && metrics.heading.width > 0
             && metrics.heading.left >= -1 && metrics.heading.right <= metrics.viewport + 1,
             "graduates editorial: heading escapes the content grid at " + width + "px: " + JSON.stringify(metrics));
-        await check(metrics.cards.length > 0 && metrics.cards.every(card =>
-            card.name && card.bounds.width > 0 && card.bounds.left >= -1
-            && card.bounds.right <= metrics.viewport + 1
-            && card.scrollWidth <= card.clientWidth + 1
-            && card.action && card.action.width > 0),
-            "graduates editorial: profile card content is clipped or outside the viewport at "
-                + width + "px: " + JSON.stringify(metrics));
+        if (metrics.cards.length) {
+            await check(metrics.cards.every(card =>
+                card.name && card.bounds.width > 0 && card.bounds.left >= -1
+                && card.bounds.right <= metrics.viewport + 1
+                && card.scrollWidth <= card.clientWidth + 1
+                && card.action && card.action.width > 0),
+                "graduates editorial: profile card content is clipped or outside the viewport at "
+                    + width + "px: " + JSON.stringify(metrics));
+        } else {
+            await check(metrics.emptyState && metrics.emptyState.bounds.width >= metrics.viewport * .78
+                && metrics.emptyState.bounds.height >= 320 && metrics.emptyState.pillars === 3
+                && metrics.emptyState.artVisible && metrics.emptyState.title.length > 20,
+                "graduates editorial: empty archive must retain a full editorial composition, not a small placeholder: "
+                    + JSON.stringify(metrics));
+        }
         if (width <= 640) {
-            await check(metrics.gridColumns === 1,
+            if (metrics.cards.length) await check(metrics.gridColumns === 1,
                 "graduates editorial: mobile archive should use a single editorial column at "
                     + width + "px: " + JSON.stringify(metrics));
-            await check(metrics.filter && metrics.filter.overflowX === "auto",
+            if (metrics.cards.length) await check(metrics.filter && metrics.filter.overflowX === "auto",
                 "graduates editorial: year filters should remain horizontally scrollable on mobile");
         } else if (metrics.cards.length === 1) {
             const card = metrics.cards[0].bounds;
@@ -1375,11 +1390,11 @@ async function testGraduatesEditorialResponsive() {
                 && Math.abs((card.left + card.right) / 2 - metrics.viewport / 2) <= 3,
                 "graduates editorial: a single graduate profile must be centered on wider screens: "
                     + JSON.stringify(metrics));
-        } else if (width <= 980) {
+        } else if (metrics.cards.length > 1 && width <= 980) {
             await check(metrics.gridColumns === 2,
                 "graduates editorial: tablet archive should use two columns at "
                     + width + "px: " + JSON.stringify(metrics));
-        } else {
+        } else if (metrics.cards.length > 1) {
             await check(metrics.gridColumns === 3,
                 "graduates editorial: desktop archive should use three columns at "
                     + width + "px: " + JSON.stringify(metrics));
@@ -1391,7 +1406,7 @@ async function testGraduatesEditorialResponsive() {
                 fullPage: true,
             });
         }
-        if (width === 390) {
+        if (width === 390 && metrics.cards.length) {
             const action = page.locator(".graduate-card .read-more-link").first();
             await action.hover();
             const hover = await action.evaluate(element => {
