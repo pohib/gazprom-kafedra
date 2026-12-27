@@ -360,7 +360,7 @@ main{overflow:clip}
 /* GRADUATES — an editorial alumni archive with portrait-led profiles and restrained controls. */
 .graduates-section{position:relative;padding:clamp(2.5rem,5vw,5rem) 0 6rem!important;background:linear-gradient(180deg,#F3F7FA 0%,#EDF3F7 100%)!important}
 .graduates-glass{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
-.graduates-container{width:min(100% - 3rem,1320px);margin:0 auto;padding:0!important}
+.graduates-container{width:min(calc(100% - 3rem),1320px);margin:0 auto;padding:0!important}
 .graduates-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.55fr);align-items:end;column-gap:2rem;margin:0 0 2.4rem!important;padding:0 0 1.65rem;border-bottom:1px solid #D4E1E9;text-align:left!important}
 .graduates-header:before{content:"СООБЩЕСТВО КАФЕДРЫ";grid-column:1/-1;margin:0 0 .85rem;color:#0876B5;font-size:.7rem;font-weight:850;letter-spacing:.17em}
 .graduates-header h1{grid-column:1;margin:0!important;color:#082E4B!important;font-size:clamp(2.65rem,5.5vw,5rem)!important;font-weight:900;letter-spacing:-.065em;line-height:.98}
