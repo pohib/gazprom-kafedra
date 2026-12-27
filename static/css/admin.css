@@ -108,6 +108,10 @@ body:not(.toggle-nav-sidebar) #nav-sidebar {
 .admin-sidebar-group li a[aria-current="page"] { box-shadow: inset 3px 0 var(--admin-blue); font-weight: 750; }
 .admin-sidebar-add { color: var(--admin-blue); font-size: 17px; font-weight: 600; }
 .admin-sidebar-public { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding: 12px 10px 4px; border-top: 1px solid var(--admin-line); color: var(--admin-blue-deep)!important; font-size: 11px; font-weight: 750; text-decoration: none; }
+.admin-sidebar-toggle-input,
+.admin-sidebar-toggle-label { display: none; }
+.admin-sidebar-content { display: block; }
+
 #content {
     box-sizing: border-box;
     width: auto;
