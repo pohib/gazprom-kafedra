@@ -177,11 +177,12 @@ try {
         filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
     }));
     await check(changelistLayout.content >= 780
-        && changelistLayout.contentMain >= changelistLayout.content - 90
+        && changelistLayout.contentMain >= changelistLayout.content - 8
         && changelistLayout.changelist >= changelistLayout.contentMain - 8
         && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
         && changelistLayout.results >= changelistLayout.contentMain - 280,
-        "Admin changelist does not use the expanded desktop workspace: " + JSON.stringify(changelistLayout));
+        "Admin changelist does not fill the desktop workspace: " + JSON.stringify(changelistLayout));
+    results.push({ label: "changelist-desktop-layout", viewport: 1440, metrics: changelistLayout });
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
 
     for (const viewport of [{ width: 800, height: 900 }, { width: 430, height: 932 }, { width: 390, height: 844 }, { width: 320, height: 720 }]) {
