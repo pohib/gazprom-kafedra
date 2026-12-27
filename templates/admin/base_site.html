@@ -51,25 +51,31 @@
         <nav id="nav-sidebar" class="admin-sidebar" aria-label="Разделы управления">
             <button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" type="button" hidden aria-hidden="true" tabindex="-1"></button>
             <input type="search" id="nav-filter" hidden aria-hidden="true" tabindex="-1">
-            <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
-                <span aria-hidden="true">⌂</span><span>Рабочая панель</span>
-            </a>
-            {% for app in available_apps %}
-                <section class="admin-sidebar-group">
-                    <h2>{{ app.name }}</h2>
-                    <ul>
-                        {% for model in app.models %}
-                            <li>
-                                <a href="{{ model.admin_url|default:'#' }}" {% if model.admin_url and request.path == model.admin_url %}aria-current="page"{% endif %}>
-                                    <span>{{ model.name }}</span>
-                                    {% if model.add_url %}<span class="admin-sidebar-add" aria-label="Добавить {{ model.name }}">+</span>{% endif %}
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                </section>
-            {% endfor %}
-            <a class="admin-sidebar-public" href="/" target="_blank" rel="noopener noreferrer">Открыть публичный сайт <span aria-hidden="true">↗</span></a>
+            <input class="admin-sidebar-toggle-input" type="checkbox" id="admin-sidebar-toggle" aria-label="Показать разделы управления">
+            <label class="admin-sidebar-toggle-label" for="admin-sidebar-toggle">
+                <span>Разделы управления</span><span class="admin-sidebar-toggle-icon" aria-hidden="true">⌄</span>
+            </label>
+            <div class="admin-sidebar-content">
+                <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
+                    <span aria-hidden="true">⌂</span><span>Рабочая панель</span>
+                </a>
+                {% for app in available_apps %}
+                    <section class="admin-sidebar-group">
+                        <h2>{{ app.name }}</h2>
+                        <ul>
+                            {% for model in app.models %}
+                                <li>
+                                    <a href="{{ model.admin_url|default:'#' }}" {% if model.admin_url and request.path == model.admin_url %}aria-current="page"{% endif %}>
+                                        <span>{{ model.name }}</span>
+                                        {% if model.add_url %}<span class="admin-sidebar-add" aria-label="Добавить {{ model.name }}">+</span>{% endif %}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endfor %}
+                <a class="admin-sidebar-public" href="/" target="_blank" rel="noopener noreferrer">Открыть публичный сайт <span aria-hidden="true">↗</span></a>
+            </div>
         </nav>
     {% endif %}
 {% endblock %}

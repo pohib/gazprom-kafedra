@@ -158,6 +158,18 @@ try {
                 "Admin desktop content column is unnecessarily narrow at " + viewport.width + "px: "
                     + JSON.stringify(metrics));
         }
+        if (viewport.width === 390) {
+            const toggle = page.locator("label[for='admin-sidebar-toggle']");
+            await check(await toggle.isVisible(), "Mobile admin sidebar toggle is not visible.");
+            await check(await page.locator(".admin-sidebar-content").isHidden(), "Mobile admin sidebar should start collapsed.");
+            await toggle.click();
+            await check(await page.locator(".admin-sidebar-content").isVisible()
+                && await page.locator(".admin-sidebar-group").count() >= 3,
+                "Mobile admin sidebar did not expand to show all sections.");
+            await toggle.click();
+            await check(await page.locator(".admin-sidebar-content").isHidden(),
+                "Mobile admin sidebar did not collapse after selection.");
+        }
         results.push({ label: "dashboard-responsive", viewport, metrics });
         if (viewport.width === 390 || viewport.width === 320) {
             await page.screenshot({ path: outputDir + "/dashboard-" + viewport.width + ".png", fullPage: true });
@@ -263,7 +275,10 @@ try {
         }));
         await check(metrics.document <= metrics.viewport + 1, "Admin form horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Admin form body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
-        results.push({ label: "admin-form-responsive", viewport, metrics });
+        const submitPosition = await page.locator(".submit-row").evaluate(node => getComputedStyle(node).position);
+        await check(submitPosition === "static",
+            "Mobile admin save controls must not cover form fields at " + viewport.width + "px: " + submitPosition);
+        results.push({ label: "admin-form-responsive", viewport, metrics: { ...metrics, submitPosition } });
         await page.screenshot({ path: outputDir + "/news-form-" + viewport.width + ".png", fullPage: true });
     }
     await page.goto(baseURL + "/admin/core/homepageslide/", { waitUntil: "domcontentloaded" });

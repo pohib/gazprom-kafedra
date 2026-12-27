@@ -290,16 +290,27 @@ fieldset.module { margin-bottom: 17px; }
 @media (max-width: 800px) {
     #header { display: grid !important; grid-template-columns: minmax(0, 1fr); min-height: 72px; align-items: start; gap: 8px; padding: 10px 16px; }
     #header #branding, #header #user-tools { grid-column: 1; float: none !important; width: 100% !important; min-width: 0; justify-self: stretch; }
-    #header #user-tools { position: static !important; justify-content: flex-start; margin: 0; }
-    #user-tools form { flex: 0 0 auto; }
+    #header #user-tools { position: static !important; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-content: stretch; gap: 5px 12px; margin: 0; }
+    .admin-user-greeting { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 5px; font-size: 10px; line-height: 1.35; }
+    .admin-user-greeting strong { overflow-wrap: anywhere; }
+    .admin-user-tools > a { justify-self: start; font-size: 10px; }
+    #user-tools form { justify-self: end; }
     #toggle-nav-sidebar { display: none; }
     #main { display: flex; flex-direction: column; }
-    #main #nav-sidebar { position: static !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; flex: 0 0 auto !important; width: auto !important; max-height: 260px; margin: 12px 14px 0 !important; transform: none !important; }
+    #main #nav-sidebar { position: static !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; flex: 0 0 auto !important; width: auto !important; max-height: none; margin: 12px 14px 0 !important; overflow: visible; transform: none !important; }
+    .admin-sidebar-toggle-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .admin-sidebar-toggle-label { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 11px; border: 1px solid var(--admin-line); border-radius: 7px; background: #f7fafc; color: var(--admin-ink); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .admin-sidebar-toggle-icon { color: var(--admin-blue); font-size: 18px; transition: transform .18s ease; }
+    .admin-sidebar-toggle-input:checked + .admin-sidebar-toggle-label .admin-sidebar-toggle-icon { transform: rotate(180deg); }
+    .admin-sidebar-toggle-input:focus-visible + .admin-sidebar-toggle-label { outline: 3px solid rgba(0,121,194,.28); outline-offset: 2px; }
+    .admin-sidebar-content { display: none; padding-top: 10px; }
+    .admin-sidebar-toggle-input:checked ~ .admin-sidebar-content { display: block; }
     #main #content-start { flex: 1 1 auto; width: auto !important; max-width: 100%; margin: 0 !important; }
     #content, #content.colMS, .admin-footer { margin: 0; padding-right: 16px; padding-left: 16px; }
     #content.colMS, #content.colM { float: none !important; width: auto !important; max-width: 100%; }
     #content { padding-top: 22px; }
     #content-related { float: none; width: 100%; margin: 18px 0 0; }
+    .submit-row { position: static; }
     #changelist-filter { float: none; width: auto; border-top: 1px solid var(--admin-line); border-left: 0; border-radius: 0 0 10px 10px; }
     .admin-footer { padding-top: 14px; padding-bottom: 18px; }
     .admin-app-grid { grid-template-columns: 1fr; }
