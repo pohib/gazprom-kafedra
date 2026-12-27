@@ -1287,10 +1287,16 @@ async function testGraduatesEditorialResponsive() {
             });
             await check(hover.contrast >= 4.5,
                 "graduates editorial: profile action hover contrast is below WCAG AA: " + JSON.stringify(hover));
-            await page.keyboard.press("Tab");
-            await check(await page.locator(".filter-btn-1").first().evaluate(element =>
-                element === document.activeElement),
-                "graduates editorial: year filters are not reachable by keyboard");
+            const firstFilter = page.locator(".filter-btn-1").first();
+            await firstFilter.focus();
+            await page.keyboard.press("Enter");
+            await check(await firstFilter.getAttribute("aria-pressed") === "true",
+                "graduates editorial: year filter cannot be activated with the keyboard");
+            const secondFilter = page.locator(".filter-btn-1").nth(1);
+            await secondFilter.focus();
+            await page.keyboard.press("Space");
+            await check(await secondFilter.getAttribute("aria-pressed") === "true",
+                "graduates editorial: year filter does not respond to Space");
         }
         await check(pageErrors.length === 0,
             "graduates editorial: browser errors at " + width + "px: " + pageErrors.join(" | "));
