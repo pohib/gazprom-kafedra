@@ -2077,10 +2077,11 @@ async function testHomepageResponsiveBreakpoints() {
             background: getComputedStyle(element).backgroundColor,
             arrow: getComputedStyle(element, "::after").content,
         }));
-        await heroAction.hover();
+        await heroAction.scrollIntoViewIfNeeded();
+        await heroAction.hover({ force: true });
         await page.waitForFunction(() => {
             const element = document.querySelector(".homepage-hero-link");
-            if (!element) return false;
+            if (!element || !element.matches(":hover")) return false;
             const style = getComputedStyle(element);
             const color = style.color.match(/[\d.]+/g)?.map(Number);
             const background = style.backgroundColor.match(/[\d.]+/g)?.map(Number);
@@ -2088,7 +2089,17 @@ async function testHomepageResponsiveBreakpoints() {
                 && color.every(channel => channel >= 250)
                 && background[2] > background[0] * 1.4
                 && background[2] > background[1] * 1.2;
-        }, null, { timeout: 2000 });
+        }, null, { timeout: 5000 }).catch(async error => {
+            const actual = await heroAction.evaluate(element => ({
+                hovered: element.matches(":hover"),
+                color: getComputedStyle(element).color,
+                background: getComputedStyle(element).backgroundColor,
+                viewport: { width: innerWidth, height: innerHeight },
+                rect: (() => { const r = element.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height }; })(),
+            }));
+            throw new Error("homepage hero action did not reach its high-contrast hover state: "
+                + JSON.stringify(actual) + " | " + error.message);
+        });
         const heroActionHover = await heroAction.evaluate(element => {
             const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
             const luminance = channels => {
