@@ -1669,6 +1669,43 @@ async function testHomepageResponsiveBreakpoints() {
         await check(heroImageFit.objectFit === "cover" && heroImageFit.naturalWidth > 0
             && heroImageFit.renderedHeight > 0,
         "homepage hero: the editorial cover image must load and fill its frame: " + JSON.stringify(heroImageFit));
+        const heroGeometry = await page.locator(".homepage-hero").evaluate(element => {
+            const hero = element.getBoundingClientRect();
+            const title = element.querySelector(".homepage-hero-title");
+            const titleRect = title.getBoundingClientRect();
+            const copy = element.querySelector(".homepage-hero-copy").getBoundingClientRect();
+            return {
+                height: hero.height,
+                width: hero.width,
+                titleWidth: title.clientWidth,
+                titleScrollWidth: title.scrollWidth,
+                titleTop: titleRect.top - hero.top,
+                titleBottom: titleRect.bottom - hero.top,
+                copyLeft: copy.left - hero.left,
+                copyRight: copy.right - hero.left,
+            };
+        });
+        const heroHeightLimit = width >= 1024 ? 660 : width >= 641 ? 700 : 760;
+        await check(heroGeometry.height <= heroHeightLimit,
+            "homepage hero: first screen is taller than the editorial layout allows at " + width + "px: "
+                + JSON.stringify(heroGeometry));
+        await check(heroGeometry.titleScrollWidth <= heroGeometry.titleWidth + 1
+            && heroGeometry.titleTop >= -1 && heroGeometry.titleBottom <= heroGeometry.height + 1
+            && heroGeometry.copyLeft >= -1 && heroGeometry.copyRight <= heroGeometry.width + 1,
+        "homepage hero: title or copy escapes its frame at " + width + "px: " + JSON.stringify(heroGeometry));
+        const featureImageState = await page.locator(".homepage-about-card .feature-image").first().evaluate(image => ({
+            position: getComputedStyle(image).position,
+            opacity: Number(getComputedStyle(image).opacity),
+            height: image.getBoundingClientRect().height,
+        }));
+        await check(featureImageState.position === "relative" && featureImageState.opacity >= .95
+            && featureImageState.height > 100,
+        "homepage about: feature photography must render as full-opacity content, not a faded background: "
+            + JSON.stringify(featureImageState));
+        const taskMarkerDisplay = await page.locator(".homepage-task-item").first().evaluate(element =>
+            getComputedStyle(element, "::before").display);
+        await check(taskMarkerDisplay === "none",
+            "homepage tasks: legacy numbered markers must not leak into the editorial task grid");
         const brand = await page.locator(".brand-collaboration").evaluate(element => ({
             gazprom: element.querySelector('img[alt*="Газпром"]')?.getAttribute("src"),
             tiu: element.querySelector('img[alt*="ТИУ"]')?.getAttribute("src"),

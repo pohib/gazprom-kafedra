@@ -107,7 +107,7 @@ img,video,iframe{max-width:100%}
  .homepage-scroll-cue{bottom:.65rem;width:34px;height:34px}.homepage-content #targetSection{width:100%;margin-bottom:3.5rem!important}
  .homepage-carousel-shell{margin-bottom:3.5rem;border-radius:14px}.homepage-carousel-viewport,.homepage-carousel-slide{min-height:360px;height:360px;border-radius:14px}
  .homepage-carousel-caption{left:1.1rem;right:1.1rem;bottom:3.2rem}.homepage-carousel-caption h2{font-size:1.85rem}.homepage-carousel-caption p{font-size:.88rem}
- .homepage-carousel-nav{width:42px;font-size:1.9rem}.homepage-carousel-dots{right:.75rem;bottom:.65rem}
+ .homepage-carousel-nav{width:52px;font-size:1.9rem}.homepage-carousel-dots{right:.75rem;bottom:.65rem}
  .homepage-about-section,.homepage-tasks-section,.homepage-partners-section{width:100%;margin-bottom:3.5rem!important}
  .homepage-about-grid{gap:1rem!important}.homepage-task-list{grid-template-columns:1fr}.homepage-task-panel{padding:1rem!important}
  .homepage-task-item{align-items:flex-start;padding:.85rem!important}.homepage-task-item .icon{margin-top:.15rem}
@@ -393,7 +393,7 @@ img,video,iframe{max-width:100%}
 .graduates-container{width:min(calc(100% - 3rem),1320px);margin:0 auto;padding:0!important}
 .graduates-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.55fr);align-items:end;column-gap:2rem;margin:0 0 2.4rem!important;padding:0 0 1.65rem;border-bottom:1px solid #D4E1E9;text-align:left!important}
 .graduates-header:before{content:"СООБЩЕСТВО КАФЕДРЫ";grid-column:1/-1;margin:0 0 .85rem;color:#0876B5;font-size:.7rem;font-weight:850;letter-spacing:.17em}
-.graduates-header h1{grid-column:1;margin:0!important;color:#082E4B!important;font-size:clamp(2.65rem,5.5vw,5rem)!important;font-weight:900;letter-spacing:-.065em;line-height:.98}
+.graduates-header h1{grid-column:1;margin:0!important;color:#082E4B!important;font-size:clamp(2.65rem,5.5vw,5rem)!important;font-weight:900;letter-spacing:-.065em;line-height:.98;text-align:left!important}
 .graduates-header .subtitle{grid-column:2;grid-row:2;justify-self:end;max-width:390px;margin:0!important;color:#627D90!important;font-size:clamp(.95rem,1.3vw,1.1rem);line-height:1.65;text-align:left}
 .graduates-header .header-underline{display:none!important}
 .statistics-section{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin:0 0 2.25rem!important;padding:1.15rem 0;border-top:1px solid #DCE6EC;border-bottom:1px solid #DCE6EC}
@@ -422,9 +422,10 @@ img,video,iframe{max-width:100%}
 .graduates-section .read-more-link{min-height:40px;margin-top:auto!important;padding:.55rem .85rem!important;border:1px solid #D5E4EC!important;border-radius:8px!important;background:#F7FAFC!important;color:#075B91!important;font-size:.8rem!important;font-weight:850;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
 .graduates-section .read-more-link:hover{transform:translateY(-1px);border-color:#075B91!important;background:#075B91!important;color:#fff!important;box-shadow:none!important}
 .graduates-section .graduate-photo-placeholder{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,#E7F0F5,#D7E5ED);color:#7C9BAE;font-size:3rem}
-.graduates-section .empty-state{max-width:760px;margin:2rem auto;padding:clamp(2rem,5vw,4rem);border:1px solid #DCE6EC;border-radius:16px;background:#fff;text-align:center;box-shadow:0 12px 32px rgba(7,48,78,.06)}
-.graduates-section .empty-state h2{color:#082E4B;font-size:clamp(1.35rem,2.5vw,1.8rem);font-weight:850}
-.graduates-section .empty-state p{color:#6C8292;line-height:1.7}
+.graduates-section .empty-state{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:.2rem 1rem;max-width:760px;margin:1.6rem auto 0;padding:1.35rem 1.5rem;border:1px solid #DCE6EC;border-left:4px solid #0079C2;border-radius:12px;background:#fff;text-align:left;box-shadow:0 10px 24px rgba(7,48,78,.055)}
+.graduates-section .empty-state-icon{grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;margin:0;border-radius:12px;background:#EAF4FA;color:#0079C2;font-size:1.25rem}
+.graduates-section .empty-state h2{margin:0;color:#082E4B;font-size:clamp(1.15rem,2vw,1.45rem);font-weight:850}
+.graduates-section .empty-state p{margin:0;color:#6C8292;font-size:.88rem;line-height:1.55}
 @media(max-width:980px){
  .graduates-header{grid-template-columns:minmax(0,1fr) minmax(210px,.65fr)}
  .graduates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -444,6 +445,7 @@ img,video,iframe{max-width:100%}
  .filter-section{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-inline:contain;padding:0 0 .35rem;scrollbar-width:thin}
  .filter-section .filter-btn-1{flex:0 0 auto;min-height:39px;padding:.5rem .72rem!important;font-size:.76rem!important}
  .graduates-grid{grid-template-columns:minmax(0,1fr);gap:.9rem!important}
+ .graduates-section .empty-state{grid-template-columns:1fr;gap:.55rem;padding:1.1rem}.graduates-section .empty-state-icon{grid-row:auto;width:42px;height:42px}
  .graduates-section .graduate-card{display:grid;grid-template-columns:minmax(108px,.38fr) minmax(0,1fr);min-height:190px}
  .graduates-section .graduate-photo-container{height:100%!important;min-height:190px}
  .graduates-section .graduate-info{padding:1rem!important;gap:.48rem}
