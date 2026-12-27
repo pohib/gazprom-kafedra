@@ -626,3 +626,13 @@ img,video,iframe{max-width:100%}
 @media(max-width:760px){.software-library>.bg-white>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.software-library .software-card{min-height:300px}}
 @media(max-width:480px){.plan-direction-callout,.software-library{width:calc(100% - 2rem)}.plan-direction-card{align-items:flex-start;padding:1rem!important}.plan-direction-card svg{width:30px;height:30px}.plan-direction-card a{font-size:.86rem}.software-library{margin-top:3rem!important}.software-library>.bg-white>.grid{grid-template-columns:minmax(0,1fr)!important;gap:.8rem!important}.software-library .software-card{min-height:0}.software-library .software-card>div:nth-child(2){padding:1rem!important}}
 @media(prefers-reduced-motion:reduce){.software-library .software-card{transition:none!important}.software-library .software-card:hover{transform:none!important}}
+
+
+
+/* Homepage primary action: keep text contrast stable in every interactive state. */
+.homepage-hero-link{color:#06436C!important;transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,color .22s ease}
+.homepage-hero-link::after{content:none!important;display:none!important}
+.homepage-hero-link:hover,.homepage-hero-link:focus-visible,.homepage-hero-link:active{background:#005F9E!important;color:#fff!important}
+.homepage-hero-link:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.2)}
+.homepage-hero-link:focus-visible{outline:3px solid #65BCEB;outline-offset:3px}
+.homepage-hero-link:active{transform:translateY(0)}

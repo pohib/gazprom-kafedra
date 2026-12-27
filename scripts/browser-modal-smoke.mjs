@@ -1693,6 +1693,25 @@ async function testHomepageResponsiveBreakpoints() {
             && heroGeometry.titleTop >= -1 && heroGeometry.titleBottom <= heroGeometry.height + 1
             && heroGeometry.copyLeft >= -1 && heroGeometry.copyRight <= heroGeometry.width + 1,
         "homepage hero: title or copy escapes its frame at " + width + "px: " + JSON.stringify(heroGeometry));
+        const heroAction = page.locator(".homepage-hero-link");
+        const heroActionDefault = await heroAction.evaluate(element => ({
+            color: getComputedStyle(element).color,
+            background: getComputedStyle(element).backgroundColor,
+            arrow: getComputedStyle(element, "::after").content,
+        }));
+        await heroAction.hover();
+        const heroActionHover = await heroAction.evaluate(element => ({
+            color: getComputedStyle(element).color,
+            background: getComputedStyle(element).backgroundColor,
+            arrow: getComputedStyle(element, "::after").content,
+        }));
+        await check(heroActionDefault.color === "rgb(6, 67, 108)"
+            && heroActionHover.color === "rgb(255, 255, 255)"
+            && heroActionHover.background === "rgb(0, 95, 158)"
+            && (heroActionHover.arrow === "none" || heroActionHover.arrow === "normal"),
+        "homepage hero action: hover text must remain readable and the decorative arrow must be absent: "
+            + JSON.stringify({heroActionDefault, heroActionHover}));
+        await page.mouse.move(0, 0);
         const featureImageState = await page.locator(".homepage-about-card .feature-image").first().evaluate(image => ({
             position: getComputedStyle(image).position,
             opacity: Number(getComputedStyle(image).opacity),
