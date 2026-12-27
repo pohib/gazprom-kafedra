@@ -817,18 +817,21 @@ img,video,iframe{max-width:100%}
 .achievements-year-panel-2022 .achievement-professional,
 .achievements-year-panel-2022 .achievement-gallery,
 .achievements-year-panel-2022 .achievement-student-slider,
+.achievements-year-panel-2023 .achievement-research,
 .achievements-year-panel-2023 .achievement-professional,
 .achievements-year-panel-2023 .achievement-gallery{grid-column:1/-1}
 .achievements-year-panel .achievement-research{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
 .achievements-year-panel .achievement-research>h2{grid-column:1/-1;margin-bottom:.5rem!important}
-.achievements-year-panel .achievement-research>div{
+.achievements-page .achievements-year-panel .achievement-research>div{
  display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:.55rem;
  min-height:150px;padding:1rem!important;border:1px solid #e0eaf1;border-radius:14px;
  background:linear-gradient(145deg,#fff,#f4f9fc)
 }
-.achievements-year-panel .achievement-research>div>div:first-child{font-size:clamp(2.2rem,4vw,3.6rem)!important}
-.achievements-year-panel .achievement-research>div>div:last-child{margin:0!important}
-.achievements-year-panel .achievement-research>div>div:last-child p{overflow-wrap:anywhere}
+.achievements-page .achievements-year-panel .achievement-research>div>div:first-child{font-size:clamp(2.2rem,4vw,3.6rem)!important}
+.achievements-page .achievements-year-panel .achievement-research>div>div:last-child{margin:0!important}
+.achievements-page .achievements-year-panel .achievement-research>div>div:last-child p{overflow-wrap:anywhere}
+.achievements-page .achievements-year-panel .achievement-research>div{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.achievements-page .achievements-year-panel .achievement-research>div:hover{transform:translateY(-3px);border-color:#b9d8e9;box-shadow:0 12px 24px rgba(7,48,78,.09)}
 @media(max-width:760px){
  .achievements-year-panel-2022,.achievements-year-panel-2023{grid-template-columns:minmax(0,1fr)}
  .achievements-year-panel .achievement-research{grid-template-columns:repeat(3,minmax(0,1fr))}
