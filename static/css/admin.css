@@ -1330,3 +1330,34 @@ body:not(.admin-login-page) .breadcrumbs a {
     box-shadow:none!important;
     transform:none!important;
 }
+
+
+/* Changelist search is a primary action, not a low-contrast native form control. */
+#changelist-search input[type="submit"],
+#changelist-search button {
+    min-height:40px!important;
+    padding:0 16px!important;
+    border:1px solid #0067a5!important;
+    border-radius:8px!important;
+    background:#0079c2!important;
+    color:#fff!important;
+    font:inherit!important;
+    font-size:11px!important;
+    font-weight:800!important;
+    box-shadow:0 5px 13px rgba(0,105,169,.16)!important;
+    cursor:pointer;
+    transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#changelist-search input[type="submit"]:hover,
+#changelist-search button:hover {
+    transform:translateY(-1px);
+    border-color:#005b91!important;
+    background:#005b91!important;
+    box-shadow:0 8px 18px rgba(0,91,145,.2)!important;
+}
+@media(prefers-reduced-motion:reduce) {
+    #changelist-search input[type="submit"],
+    #changelist-search button { transition:none!important; }
+    #changelist-search input[type="submit"]:hover,
+    #changelist-search button:hover { transform:none!important; }
+}
