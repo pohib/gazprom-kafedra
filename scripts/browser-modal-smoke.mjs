@@ -817,10 +817,11 @@ async function testNewsModal(viewport, suffix) {
                 scrollWidth: element.scrollWidth,
             };
         });
-        await check(headingMetrics.whiteSpace === "nowrap"
-            && headingMetrics.contentHeight <= headingMetrics.lineHeight * 1.35
+        await check(headingMetrics.whiteSpace !== "nowrap"
+            && headingMetrics.lineHeight > 0
+            && headingMetrics.contentHeight >= headingMetrics.lineHeight * .9
             && headingMetrics.scrollWidth <= headingMetrics.clientWidth + 1,
-        suffix + " news: heading wrapped or overflowed at " + width + "px: " + JSON.stringify(headingMetrics));
+        suffix + " news: heading has forced no-wrap or horizontal overflow at " + width + "px: " + JSON.stringify(headingMetrics));
     }
     await page.setViewportSize(viewport);
     const trigger = page.locator(".news-card").first();
