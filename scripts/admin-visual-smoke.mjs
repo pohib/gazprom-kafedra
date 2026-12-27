@@ -222,20 +222,28 @@ try {
         return {
             viewport: document.documentElement.clientWidth,
             content: content.getBoundingClientRect().width,
+            contentLeft: content.getBoundingClientRect().left,
+            contentRight: content.getBoundingClientRect().right,
             contentInner: content.getBoundingClientRect().width - paddingLeft - paddingRight,
             contentMain: contentMain.getBoundingClientRect().width,
+            contentStart: document.querySelector("#content-start")?.getBoundingClientRect().width ?? 0,
             changelist: document.querySelector("#changelist").getBoundingClientRect().width,
             results: document.querySelector("#changelist .results").getBoundingClientRect().width,
             filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
+            logoutColor: getComputedStyle(document.querySelector("#logout-form button")).color,
+            nativeSidebarToggle: getComputedStyle(document.querySelector("#toggle-nav-sidebar")).display,
             paddingLeft,
             paddingRight,
         };
     });
-    await check(changelistLayout.content >= 780
+    await check(changelistLayout.content >= changelistLayout.viewport - 350
+        && changelistLayout.contentRight >= changelistLayout.viewport - 40
         && changelistLayout.contentMain >= changelistLayout.contentInner - 8
         && changelistLayout.changelist >= changelistLayout.contentMain - 8
         && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
-        && changelistLayout.results >= changelistLayout.contentMain - 280,
+        && changelistLayout.results >= changelistLayout.contentMain - 280
+        && changelistLayout.nativeSidebarToggle === "none"
+        && changelistLayout.logoutColor === "rgb(49, 83, 108)",
         "Admin changelist does not fill the desktop workspace: " + JSON.stringify(changelistLayout));
     results.push({ label: "changelist-desktop-layout", viewport: 1440, metrics: changelistLayout });
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
