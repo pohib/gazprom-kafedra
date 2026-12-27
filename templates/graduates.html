@@ -98,12 +98,32 @@
                 {% endfor %}
             </div>
             {% else %}
-            <div class="empty-state">
-                <div class="empty-state-icon">
-                    <i class="fas fa-inbox"></i>
+            <section class="empty-state" aria-labelledby="graduates-empty-title">
+                <div class="empty-state-copy">
+                    <span class="empty-state-kicker"><i class="fas fa-award" aria-hidden="true"></i> Доска почёта · Истории выпускников</span>
+                    <h2 id="graduates-empty-title">Следующая история успеха может начаться здесь</h2>
+                    <p>Раздел готовится к публикации. Здесь будут представлены выпускники базовой кафедры, их учебный путь, профессиональные достижения и развитие в нефтегазовой отрасли. Мы добавим персональные истории после получения и проверки материалов.</p>
                 </div>
-                <h2>Выпускники ещё не добавлены</h2>
-                <p>Вскоре здесь появятся наши успешные выпускники!</p>
+                <div class="empty-state-art" aria-hidden="true">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+            </section>
+            <div class="empty-state-pillars" aria-label="Что будет в историях выпускников">
+                <article class="empty-state-pillar">
+                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    <h3>Учебный путь</h3>
+                    <p>Направление подготовки, выпуск и темы выпускных работ.</p>
+                </article>
+                <article class="empty-state-pillar">
+                    <i class="fas fa-industry" aria-hidden="true"></i>
+                    <h3>Профессиональный старт</h3>
+                    <p>Практика, специализация и дальнейшая карьера.</p>
+                </article>
+                <article class="empty-state-pillar">
+                    <i class="fas fa-trophy" aria-hidden="true"></i>
+                    <h3>Достижения</h3>
+                    <p>Научные результаты, проекты и профессиональные успехи.</p>
+                </article>
             </div>
             {% endif %}
         </div>
