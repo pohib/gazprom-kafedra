@@ -293,7 +293,7 @@ main{overflow:clip}
 .achievements-page .achievement-section>h2:before{width:4px;height:1.35em;border-radius:4px;background:#0079C2;content:""}
 .achievements-page .achievement-awards>div:not(:first-child){position:relative;padding:1.2rem 1.35rem!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .achievements-page .achievement-awards>div:not(:first-child):hover{transform:translateY(-3px);border-color:#D8C68E;box-shadow:0 12px 24px rgba(87,67,23,.08)}
-.achievements-page .achievement-medal{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid rgba(151,117,43,.18);border-radius:14px;background:rgba(255,255,255,.72);font-size:1.2rem}
+.achievements-page .achievement-medal{display:grid;place-items:center;flex:none;width:56px;height:56px;border:1px solid rgba(151,117,43,.18);border-radius:14px;background:rgba(255,255,255,.72);font-size:1.2rem}
 .achievements-page .achievement-awards h3{color:#243F55;font-size:1.02rem;line-height:1.4}
 .achievements-page .achievement-awards p{color:#64798A;font-size:.9rem;line-height:1.55}
 .achievements-page .achievement-research>div{display:grid;grid-template-columns:minmax(76px,.22fr) minmax(0,1fr);align-items:center;gap:1.1rem;padding:1rem 0;border-bottom:1px solid #E6EDF2}
