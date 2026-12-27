@@ -134,12 +134,26 @@ async function testRuntimeOriginInventory() {
         );
         const revealItems = await page.locator("[data-site-reveal]:visible").all();
         for (const revealItem of revealItems) {
-            await revealItem.scrollIntoViewIfNeeded();
-            await page.waitForTimeout(90);
-            await check(
-                await revealItem.evaluate(element => element.classList.contains("is-revealed")),
-                item.name + ": scroll-reveal content stayed hidden after entering the viewport",
-            );
+            await revealItem.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+            try {
+                await revealItem.evaluate(async element => {
+                    if (element.classList.contains("is-revealed")) return;
+                    await new Promise((resolve, reject) => {
+                        const started = performance.now();
+                        const inspect = () => {
+                            if (element.classList.contains("is-revealed")) return resolve();
+                            if (performance.now() - started > 1200) return reject(new Error("IntersectionObserver did not reveal the element"));
+                            requestAnimationFrame(inspect);
+                        };
+                        requestAnimationFrame(inspect);
+                    });
+                });
+            } catch {
+                await check(
+                    false,
+                    item.name + ": scroll-reveal content stayed hidden after being centered in the viewport",
+                );
+            }
         }
         await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
         if (item.name === "home") {
