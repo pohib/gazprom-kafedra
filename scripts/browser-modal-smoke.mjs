@@ -755,8 +755,8 @@ async function testAdmissionAndEventDetail() {
         && eventMetaVisual.color !== "rgb(255, 255, 255)" && eventMetaVisual.icon,
         "Event detail: metadata should use readable light surfaces and proper icons: "
             + JSON.stringify(eventMetaVisual));
-    await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "left",
-        "Event detail: editorial title should be left aligned");
+    await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "center",
+        "Event detail: editorial title should be centered");
     const eventEditorialStyle = await page.locator(".event-detail-description").evaluate(element => ({
         background: getComputedStyle(element).backgroundColor,
         lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
