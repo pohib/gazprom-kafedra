@@ -1227,12 +1227,6 @@ html body #modal {
     animation: fadeInDown 0.8s ease-out;
 }
 
-.graduates-header h1 {
-    font-weight: 800;
-    color: #1A1A1A;
-    margin-bottom: 15px;
-}
-
 .graduates-header .subtitle {
     color: #0072CE;
     font-weight: 500;
@@ -2314,7 +2308,6 @@ body,main{background:#FFF} main{min-height:55vh}
 .news-full-image-nav{display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.4);background:rgba(0,45,90,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .graduates-section{background-image:none !important}
 .graduates-glass{border-color:#E4EDF5;}
-.graduates-header h1{color:#003F7D}
 .statistics-section{background:#F7FAFD;border:1px solid #E2EBF3;border-radius:20px}
 .graduate-card{border:1px solid #E2EBF3;border-radius:20px;box-shadow:0 8px 26px rgba(0,63,125,.075)}
 .graduate-card:hover{transform:translateY(-6px);border-color:rgba(0,114,206,.38);box-shadow:0 18px 38px rgba(0,63,125,.14)}
@@ -2327,7 +2320,7 @@ body,main{background:#FFF} main{min-height:55vh}
 .modal-info-side{background:#FFF;animation:none}
 .modal-detail-box,.contacts-box{border:1px solid #E2EBF3;border-left:3px solid #0072CE;border-radius:13px;background:#F7FAFD}
 .achievements-page{color:#17324D;padding:0 1.25rem 3rem}
-.achievements-page>h1{width:min(100%,1200px);margin:2.25rem auto 1.5rem !important;padding:1.2rem 1.5rem !important;border-radius:18px;background:linear-gradient(110deg,#003F7D,#0072CE) !important;box-shadow:0 12px 30px rgba(0,63,125,.16)}
+
 .achievements-page .bg-white{border:1px solid #E2EBF3;border-radius:18px;box-shadow:0 8px 26px rgba(0,63,125,.065)}
 .achievements-page ul a{color:#31536F;border:1px solid transparent}
 .achievements-page ul a:hover{border-color:rgba(0,114,206,.18);background:#EAF4FC}
@@ -2634,15 +2627,7 @@ body.graduate-modal-open::-webkit-scrollbar {
 .news-card-image[data-crop-position="95%"] { object-position: center 95%; }
 .news-card-image[data-crop-position="100%"] { object-position: center 100%; }
 
-/* Calendar hero and event detail backdrop, formerly inline presentation. */
-
-.calendar-hero-title {
-    color: #FFFFFF;
-    text-shadow: 3px 3px 6px rgba(0,0,0,0.9), 0 0 30px rgba(255,255,255,0.4);
-}
-.calendar-hero-subtitle {
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.3);
-}
+/* Event detail backdrop decoration. */
 .event-detail-backdrop {
     background:
         radial-gradient(circle at 20% 0%, rgba(0,94,184,0.4), transparent 55%),

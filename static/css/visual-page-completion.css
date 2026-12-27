@@ -172,7 +172,7 @@ img,video,iframe{max-width:100%}
 .admission-document-label{min-width:0;color:#35566F;font-size:.98rem;font-weight:750;line-height:1.45}
 .admission-document-label--muted{color:#718394;font-style:italic;font-weight:600}
 .admission-documents-cta{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:2.5rem;padding:1.5rem 1.7rem;border-radius:16px;background:linear-gradient(110deg,#06436C,#0079C2);box-shadow:0 12px 28px rgba(7,48,78,.16)}
-.admission-documents-cta-copy{margin:0;color:#fff;font-size:1.2rem;font-weight:800;line-height:1.35}
+.admission-documents-cta-copy{margin:0;color:#fff!important;font-size:1.2rem;font-weight:800;line-height:1.35}
 .admission-documents-cta-link{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:.8rem 1.4rem;border-radius:999px;background:#fff;color:#075B91;font-size:.95rem;font-weight:850;text-decoration:none;transition:transform .2s ease,background .2s ease}
 .admission-documents-cta-link:hover{transform:translateY(-2px);background:#EAF5FB}
 @media(max-width:720px){.admission-stats{grid-template-columns:1fr}.admission-stats .number-container:nth-child(2){grid-template-columns:64px minmax(0,1fr)}.admission-dates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admission-step{gap:.7rem}.admission-step-number{width:50px;height:50px;border-width:4px;font-size:1.25rem}.admission-steps:before{left:24px}.admission-step-content{padding:1rem 1.1rem}.admission-documents-grid{grid-template-columns:1fr}.admission-document-item--wide{grid-column:auto}.admission-documents-cta{align-items:flex-start;flex-direction:column}.admission-documents-cta-link{width:100%}}
@@ -682,4 +682,50 @@ img,video,iframe{max-width:100%}
 @media(prefers-reduced-motion:reduce){
  .event-detail-back-link,.event-meta-card,.event-detail-image img,.event-detail-nav-link{transition:none!important}
  .event-detail-back-link:hover,.event-meta-card:hover,.event-detail-nav-link:hover{transform:none!important}
+}
+
+
+/* Sparse-content states: keep one publication or one graduate visually intentional. */
+.news-grid:has(> .news-card:only-child){
+    width:min(calc(100% - 2.5rem),1120px);
+    grid-template-columns:minmax(0,1fr);
+}
+.news-grid:has(> .news-card:only-child)>.news-card:only-child{
+    display:grid;
+    grid-column:1;
+    grid-row:auto;
+    grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+    min-height:360px;
+}
+.news-grid:has(> .news-card:only-child)>.news-card:only-child .news-card-media{
+    height:100%;
+    min-height:360px;
+}
+.news-grid:has(> .news-card:only-child)>.news-card:only-child .news-card-content{
+    justify-content:center;
+    padding:clamp(1.35rem,3vw,2.4rem);
+}
+.graduates-grid:has(> .graduate-card:only-child){
+    grid-template-columns:minmax(0,460px)!important;
+    justify-content:center;
+}
+@media(max-width:820px){
+    .news-grid:has(> .news-card:only-child){
+        width:min(calc(100% - 2rem),560px);
+        grid-template-columns:minmax(0,1fr);
+    }
+    .news-grid:has(> .news-card:only-child)>.news-card:only-child{
+        display:flex;
+        flex-direction:column;
+        min-height:410px;
+    }
+    .news-grid:has(> .news-card:only-child)>.news-card:only-child .news-card-media{
+        height:205px;
+        min-height:205px;
+    }
+}
+@media(max-width:640px){
+    .graduates-grid:has(> .graduate-card:only-child){
+        grid-template-columns:minmax(0,1fr)!important;
+    }
 }

@@ -178,6 +178,25 @@ async function testRuntimeOriginInventory() {
             await check(await page.locator(".homepage-about-card img[alt]").count() === 2, "home: feature imagery is missing alternative text");
             await check(await page.locator(".homepage-schemas img[alt]").count() === 3, "home: schema images are missing alternative text");
         }
+        if (item.name === "events") {
+            const newsLayout = await page.locator(".news-grid").evaluate(grid => {
+                const card = grid.querySelector(":scope > .news-card");
+                if (!card) return { count: 0 };
+                const rect = card.getBoundingClientRect();
+                const style = getComputedStyle(card);
+                return {
+                    count: grid.querySelectorAll(":scope > .news-card").length,
+                    width: rect.width,
+                    display: style.display,
+                    columns: style.gridTemplateColumns.split(" ").length,
+                };
+            });
+            if (newsLayout.count === 1) {
+                await check(newsLayout.width >= 900 && newsLayout.display === "grid" && newsLayout.columns === 2,
+                    "news: a single publication must use the wide featured editorial layout on desktop: "
+                        + JSON.stringify(newsLayout));
+            }
+        }
         if (item.name === "achievements") {
             const headingClasses = await page.locator(".achievements-page-title").evaluate(element =>
                 Array.from(element.classList).filter(className => className !== "is-revealed").join(" "),
@@ -632,6 +651,14 @@ async function testAdmissionAndEventDetail() {
     await check(admissionVisual.background === "none" && admissionVisual.radius === "0px"
         && admissionVisual.color === "rgb(8, 46, 75)" && admissionVisual.alignment === "left",
         "Admission page: editorial masthead contract is not applied: " + JSON.stringify(admissionVisual));
+    const admissionCtaVisual = await page.locator(".admission-documents-cta-copy").evaluate(element => ({
+        color: getComputedStyle(element).color,
+        background: getComputedStyle(element.parentElement).backgroundImage,
+    }));
+    await check(admissionCtaVisual.color === "rgb(255, 255, 255)"
+        && admissionCtaVisual.background.includes("gradient"),
+        "Admission page: CTA copy must remain white and readable over its branded gradient: "
+            + JSON.stringify(admissionCtaVisual));
     const admissionWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -1312,6 +1339,12 @@ async function testGraduatesEditorialResponsive() {
                     + width + "px: " + JSON.stringify(metrics));
             await check(metrics.filter && metrics.filter.overflowX === "auto",
                 "graduates editorial: year filters should remain horizontally scrollable on mobile");
+        } else if (metrics.cards.length === 1) {
+            const card = metrics.cards[0].bounds;
+            await check(metrics.gridColumns === 1
+                && Math.abs((card.left + card.right) / 2 - metrics.viewport / 2) <= 3,
+                "graduates editorial: a single graduate profile must be centered on wider screens: "
+                    + JSON.stringify(metrics));
         } else if (width <= 980) {
             await check(metrics.gridColumns === 2,
                 "graduates editorial: tablet archive should use two columns at "
