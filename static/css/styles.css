@@ -3875,3 +3875,25 @@ body.graduate-modal-open::-webkit-scrollbar {
     .news-modal-gallery-item img { height:clamp(170px,54vw,250px); }
     .news-modal-content { padding:1.1rem; }
 }
+
+
+/* Centered page-title system and featured first publication layout. */
+.admission-heading,.admission-page-header,.event-detail-header,.calendar-page-header { text-align:center; }
+.admission-heading h1,.admission-hero-title,.event-detail-title,.calendar-hero-title { width:100%; margin-inline:auto; text-align:center; text-wrap:balance; }
+.admission-heading p,.event-detail-intro,.calendar-hero-intro { margin-inline:auto; text-align:center; }
+.news-grid {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(1.25rem,2.4vw,2rem);
+    grid-auto-rows:auto; align-items:start;
+}
+.news-grid > .news-card:only-child {
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    min-height:420px; height:auto; align-self:start;
+}
+.news-grid > .news-card:only-child .news-card-media { min-width:0; min-height:420px; height:100%; flex:auto; }
+.news-grid > .news-card:only-child .news-card-content { min-width:0; padding:clamp(1.4rem,3vw,2.5rem); }
+@media (max-width:760px) {
+    .news-grid { grid-template-columns:minmax(0,1fr); }
+    .news-grid > .news-card:only-child { grid-template-columns:minmax(0,1fr); min-height:0; }
+    .news-grid > .news-card:only-child .news-card-media { min-height:220px; height:220px; }
+    .news-grid > .news-card:only-child .news-card-content { padding:1.25rem; }
+}
