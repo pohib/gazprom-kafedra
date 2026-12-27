@@ -897,8 +897,7 @@ img,video,iframe{max-width:100%}
 
 
 /* Final proportion and photography treatment for the homepage feature cards. */
-.homepage-content>.homepage-hero{min-height:clamp(480px,38vw,600px)!important}
-.homepage-hero-layout{padding:clamp(1.75rem,4vw,4rem)!important}
+@media(min-width:641px){.homepage-content>.homepage-hero{min-height:clamp(480px,38vw,600px)!important}.homepage-hero-layout{padding:clamp(1.75rem,4vw,4rem)!important}}
 .homepage-about-card.feature-card .feature-image{opacity:.52!important}
 .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.68!important}
 @keyframes homepageFeatureImageIn{from{opacity:.22;transform:scale(1.07) translateX(12px)}to{opacity:.52;transform:scale(1.015) translateX(0)}}
