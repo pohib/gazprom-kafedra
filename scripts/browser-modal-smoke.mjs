@@ -155,7 +155,7 @@ async function testRuntimeOriginInventory() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== "none";
         }).map(element => ({
-            title: element.textContent.trim().replace(/\\s+/g, " ").slice(0, 72),
+            title: element.textContent.trim().replace(/\s+/g, " ").slice(0, 72),
             alignment: getComputedStyle(element).textAlign,
         })).filter(item => item.alignment !== "center"));
         await check(mastheadAlignment.length === 0,
