@@ -222,7 +222,7 @@ async function testRuntimeOriginInventory() {
                     top: rect.top,
                     gridTop: gridRect.top,
                     display: style.display,
-                    columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+                    columns: style.gridTemplateColumns.split(" ").length,
                 };
             });
             await check(newsLayout.count === 0 || newsLayout.top <= newsLayout.gridTop + 8,
