@@ -132,7 +132,7 @@ class PageTemplateSmokeTests(TestCase):
     def test_graduates_empty_state_renders_the_full_editorial_composition(self):
         self.assertEqual(Graduate.objects.count(), 0)
 
-        response = self.client.get(reverse("graduates"))
+        response = self.client.get(reverse("halloffame:graduates"))
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["total_graduates"], 0)
