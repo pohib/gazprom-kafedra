@@ -177,20 +177,44 @@ async function testRuntimeOriginInventory() {
             await check((await heroImage.getAttribute("alt"))?.trim().length > 8, "home: hero image has no useful alternative text");
             await check(await page.locator(".homepage-about-card img[alt]").count() === 2, "home: feature imagery is missing alternative text");
             await check(await page.locator(".homepage-schemas img[alt]").count() === 3, "home: schema images are missing alternative text");
+            const featureVisuals = await page.locator(".homepage-about-card .feature-image").evaluateAll(images => images.map(image => {
+                const style = getComputedStyle(image);
+                const card = image.closest(".feature-card");
+                const cardStyle = getComputedStyle(card);
+                return { loaded: image.complete && image.naturalWidth > 0, zIndex: style.zIndex, opacity: Number(style.opacity),
+                    filter: style.filter, cardRadius: cardStyle.borderRadius, backdrop: cardStyle.backdropFilter || cardStyle.webkitBackdropFilter };
+            }));
+            await check(featureVisuals.length === 2 && featureVisuals.every(item => item.loaded && Number(item.zIndex) >= 0
+                && item.opacity >= .18 && item.cardRadius !== "0px" && item.backdrop !== "none"),
+                "home: feature cards lost their image/glass depth treatment: " + JSON.stringify(featureVisuals));
+            const heroGeometry = await page.locator(".homepage-hero").evaluate(element => {
+                const rect = element.getBoundingClientRect();
+                const style = getComputedStyle(element);
+                const header = document.querySelector(".site-header")?.getBoundingClientRect();
+                return { top: rect.top, height: rect.height, radius: style.borderRadius, headerBottom: header?.bottom ?? 0 };
+            });
+            await check(heroGeometry.height >= 480 && parseFloat(heroGeometry.radius) >= 18
+                && heroGeometry.top >= heroGeometry.headerBottom + 8,
+                "home: hero is clipped, not rectangular, or lacks breathing room below the header: " + JSON.stringify(heroGeometry));
         }
         if (item.name === "events") {
             const newsLayout = await page.locator(".news-grid").evaluate(grid => {
                 const card = grid.querySelector(":scope > .news-card");
                 if (!card) return { count: 0 };
                 const rect = card.getBoundingClientRect();
+                const gridRect = grid.getBoundingClientRect();
                 const style = getComputedStyle(card);
                 return {
                     count: grid.querySelectorAll(":scope > .news-card").length,
                     width: rect.width,
+                    top: rect.top,
+                    gridTop: gridRect.top,
                     display: style.display,
-                    columns: style.gridTemplateColumns.split(" ").length,
+                    columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
                 };
             });
+            await check(newsLayout.count === 0 || newsLayout.top <= newsLayout.gridTop + 8,
+                "news: first event card is displaced below the grid start: " + JSON.stringify(newsLayout));
             if (newsLayout.count === 1) {
                 await check(newsLayout.width >= 900 && newsLayout.display === "grid" && newsLayout.columns === 2,
                     "news: a single publication must use the wide featured editorial layout on desktop: "
@@ -649,8 +673,8 @@ async function testAdmissionAndEventDetail() {
         alignment: getComputedStyle(element).textAlign,
     }));
     await check(admissionVisual.background === "none" && admissionVisual.radius === "0px"
-        && admissionVisual.color === "rgb(8, 46, 75)" && admissionVisual.alignment === "left",
-        "Admission page: editorial masthead contract is not applied: " + JSON.stringify(admissionVisual));
+        && admissionVisual.color === "rgb(8, 46, 75)" && admissionVisual.alignment === "center",
+        "Admission page: centered editorial masthead contract is not applied: " + JSON.stringify(admissionVisual));
     const admissionCtaVisual = await page.locator(".admission-documents-cta-copy").evaluate(element => ({
         color: getComputedStyle(element).color,
         background: getComputedStyle(element.parentElement).backgroundImage,
@@ -970,9 +994,15 @@ async function testNewsModal(viewport, suffix) {
     const metrics = await assertCloseAnchored(page, ".news-modal-panel", ".news-modal-close", suffix + " news");
     const scrollbar = await panel.evaluate(element => {
         const style = getComputedStyle(element);
-        return { width: style.scrollbarWidth, color: style.scrollbarColor };
+        const gallery = element.querySelector(".news-modal-gallery");
+        return { width: style.scrollbarWidth, color: style.scrollbarColor,
+            overflowX: style.overflowX, clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+            galleryClientWidth: gallery?.clientWidth ?? 0, galleryScrollWidth: gallery?.scrollWidth ?? 0 };
     });
     await check(scrollbar.width === "thin", suffix + " news: scrollbar is not styled thin");
+    await check(scrollbar.overflowX === "hidden" && scrollbar.scrollWidth <= scrollbar.clientWidth + 1
+        && scrollbar.galleryScrollWidth <= scrollbar.galleryClientWidth + 1,
+        suffix + " news: horizontal gallery overflow escaped the modal panel: " + JSON.stringify(scrollbar));
     await page.screenshot({ path: outputDir + "/news-" + suffix + ".png", fullPage: false });
     const galleryTrigger = page.locator(".news-modal-gallery-item").first();
     await galleryTrigger.click();
@@ -1149,9 +1179,9 @@ async function testAchievementsEditorial() {
             color: style.color,
         };
     });
-    await check(headingStyle.alignment === "left" && headingStyle.background === "none"
+    await check(headingStyle.alignment === "center" && headingStyle.background === "none"
         && headingStyle.radius === "0px" && headingStyle.color === "rgb(8, 46, 75)",
-        "achievements: masthead regressed to a generic banner: " + JSON.stringify(headingStyle));
+        "achievements: centered editorial masthead contract is not applied: " + JSON.stringify(headingStyle));
 
     const tabs = page.locator(".achievements-period-tabs [role='tab']");
     const firstPanel = page.locator("#achievements-panel-2022");
