@@ -830,6 +830,29 @@ img,video,iframe{max-width:100%}
 .achievements-page .achievements-year-panel .achievement-research>div>div:first-child{font-size:clamp(2.2rem,4vw,3.6rem)!important}
 .achievements-page .achievements-year-panel .achievement-research>div>div:last-child{margin:0!important}
 .achievements-page .achievements-year-panel .achievement-research>div>div:last-child p{overflow-wrap:anywhere}
+
+/* The student carousel used to sit in a max-w-4xl wrapper whose intrinsic width
+   escaped the narrow achievements grid; make that wrapper a full-width grid item. */
+.achievements-page .achievements-year-panel-2022>.max-w-4xl{
+ grid-column:1/-1;width:100%;max-width:100%;min-width:0;margin-inline:0!important;padding-inline:0!important
+}
+.achievements-page .achievement-awards .bg-yellow-100>.flex{
+ width:100%;min-width:0;align-items:flex-start!important;gap:.75rem!important
+}
+.achievements-page .achievement-awards .bg-yellow-100>.flex>.ml-4{
+ flex:1 1 0;min-width:0;margin-left:0!important;overflow-wrap:anywhere;word-break:normal
+}
+.achievements-page .achievement-section>h2{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:520px){
+ .achievements-page .achievement-section>h2{font-size:clamp(1.15rem,4.6vw,1.35rem)!important;line-height:1.25}
+ .achievements-page .achievement-awards .bg-yellow-100>.flex{flex-direction:column;align-items:flex-start!important}
+ .achievements-page .achievement-awards .bg-yellow-100>.flex>.ml-4{width:100%;margin-left:0!important}
+ .achievements-page .achievement-student-slider>div:first-child{align-items:flex-start!important;flex-direction:column!important}
+ .achievements-page .achievement-student-slider>div:first-child>div:last-child{width:100%;min-width:0;margin-left:0!important}
+ .achievements-page .achievement-student-slider>div:first-child h2{font-size:1.3rem!important;overflow-wrap:anywhere}
+ .achievements-page .achievement-student-slider>div:first-child p{font-size:.92rem!important}
+}
+
 .achievements-page .achievements-year-panel .achievement-research>div{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
 .achievements-page .achievements-year-panel .achievement-research>div:hover{transform:translateY(-3px);border-color:#b9d8e9;box-shadow:0 12px 24px rgba(7,48,78,.09)}
 @media(max-width:760px){
