@@ -876,3 +876,20 @@ img,video,iframe{max-width:100%}
  .homepage-about-card.feature-card,.homepage-about-card.feature-card .feature-image,.homepage-hero-visual img{animation:none!important;transition:none!important}
  .homepage-about-card.feature-card:hover{transform:none!important}
 }
+
+
+/* Final responsive corrections from Chromium screenshots. */
+@media(max-width:640px){
+ .homepage-content{padding-top:calc(72px + 1.25rem)!important}
+ .homepage-content>.homepage-hero{width:calc(100% - .5rem)!important;min-height:0!important;margin-inline:auto!important;border-radius:22px!important}
+ .homepage-hero-layout{padding:1.35rem 1.1rem 1.6rem!important}
+ .homepage-hero-title{font-size:clamp(2rem,8.5vw,2.6rem)!important;line-height:1.06!important;letter-spacing:-.045em!important}
+}
+@media(max-width:360px){
+ .homepage-hero-title{font-size:clamp(1.75rem,8.5vw,2rem)!important;line-height:1.08!important}
+ .homepage-hero-kicker{font-size:.64rem!important}
+}
+.homepage-about-card.feature-card .feature-image{opacity:.42!important}
+.homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.58!important}
+@keyframes homepageFeatureImageIn{from{opacity:.18;transform:scale(1.07) translateX(12px)}to{opacity:.42;transform:scale(1.015) translateX(0)}}
+.news-page-header{height:auto!important;min-height:0!important;justify-content:center!important;align-content:center!important;margin-top:clamp(2rem,4vw,3.5rem)!important;margin-bottom:1.25rem!important}
