@@ -179,6 +179,11 @@ async function testRuntimeOriginInventory() {
             await check(await page.locator(".homepage-schemas img[alt]").count() === 3, "home: schema images are missing alternative text");
         }
         if (item.name === "achievements") {
+            const headingClasses = await page.locator(".achievements-page-title").getAttribute("class");
+            await check(
+                headingClasses === "achievements-page-title",
+                "achievements: legacy utility classes must not override the editorial heading component: " + headingClasses,
+            );
             const galleryImages = page.locator(".achievements-page .achievements-year-panel img");
             const awards = page.locator(".achievement-awards .achievement-medal");
             await check(await awards.count() === 2, "achievements: first and third place awards must use the branded medal icon treatment");
