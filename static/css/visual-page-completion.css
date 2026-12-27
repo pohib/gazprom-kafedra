@@ -913,3 +913,9 @@ img,video,iframe{max-width:100%}
  .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:1!important;filter:saturate(1.12)!important;transform:scale(1.015)!important}
 }
 @keyframes homepageFeatureImageMobileIn{from{opacity:1;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+@media(min-width:641px){
+ .homepage-about-card.feature-card .feature-image{opacity:.72!important;filter:contrast(1.04) saturate(1.12)!important}
+ .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.86!important}
+}
+@keyframes homepageFeatureImageIn{from{opacity:.72;transform:scale(1.07) translateX(12px)}to{opacity:.72;transform:scale(1.015) translateX(0)}}
