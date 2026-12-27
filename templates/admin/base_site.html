@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
-{% block title %}{{ title }} | Газпром ВНИИГАЗ — управление сайтом{% endblock %}
+{% block title %}{{ title }} | Панель управления{% endblock %}
 
 {% block dark-mode-vars %}{% endblock %}
 
@@ -23,16 +23,16 @@
 {% block branding %}
     <div class="admin-brand">
         <a class="admin-brand-link" href="{% url 'admin:index' %}" aria-label="На главную панель управления">
-            <span class="admin-brand-mark" aria-hidden="true">Г</span>
+            <span class="admin-brand-mark" aria-hidden="true">П</span>
             <span class="admin-brand-copy">
-                <strong>Газпром ВНИИГАЗ</strong>
-                <small>Управление сайтом кафедры</small>
+                <strong>Панель управления</strong>
+                <small>Администрирование сайта</small>
             </span>
         </a>
         <div class="admin-brand-stats" aria-label="Статистика посещений">
-            <div class="admin-brand-stat"><strong>{{ admin_total_visits|default:0 }}</strong><span>Всего</span></div>
-            <div class="admin-brand-stat"><strong>{{ admin_today_visits|default:0 }}</strong><span>Сегодня</span></div>
-            <div class="admin-brand-stat"><strong>{{ admin_week_visits|default:0 }}</strong><span>За неделю</span></div>
+            <div class="admin-brand-stat"><strong>{{ admin_total_visits|default:0 }}</strong><span>Посетители · всего</span></div>
+            <div class="admin-brand-stat"><strong>{{ admin_today_visits|default:0 }}</strong><span>Посетители · сегодня</span></div>
+            <div class="admin-brand-stat"><strong>{{ admin_week_visits|default:0 }}</strong><span>Посетители · 7 дней</span></div>
         </div>
     </div>
 {% endblock %}
@@ -40,13 +40,13 @@
 {% block usertools %}
     <div id="user-tools" class="admin-user-tools">
         {% if user.is_active and user.is_staff %}
-            <span class="admin-user-greeting">Вы вошли как <strong>{{ user.get_username }}</strong></span>
+            <span class="admin-user-greeting"><span class="admin-user-label">Учётная запись</span><strong class="admin-user-name">{{ user.get_username }}</strong></span>
             {% if user.has_usable_password %}
-                <a href="{% url 'admin:password_change' %}">Сменить пароль</a>
+                <a href="{% url 'admin:password_change' %}">Пароль и безопасность</a>
             {% endif %}
             <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
                 {% csrf_token %}
-                <button type="submit" class="admin-logout-button">Выйти</button>
+                <button type="submit" class="admin-logout-button">Завершить сеанс</button>
             </form>
         {% endif %}
     </div>
@@ -59,7 +59,7 @@
             <input type="search" id="nav-filter" hidden aria-hidden="true" tabindex="-1">
             <input class="admin-sidebar-toggle-input" type="checkbox" id="admin-sidebar-toggle" aria-label="Показать разделы управления">
             <label class="admin-sidebar-toggle-label" for="admin-sidebar-toggle">
-                <span>Разделы управления</span><span class="admin-sidebar-toggle-icon" aria-hidden="true">⌄</span>
+                <span>Разделы управления</span><span class="admin-sidebar-toggle-icon" aria-hidden="true">+</span>
             </label>
             <div class="admin-sidebar-content">
                 <a class="admin-sidebar-home" href="{% url 'admin:index' %}">
@@ -80,7 +80,7 @@
                         </ul>
                     </section>
                 {% endfor %}
-                <a class="admin-sidebar-public" href="/" target="_blank" rel="noopener noreferrer">Открыть публичный сайт <span aria-hidden="true">↗</span></a>
+                <a class="admin-sidebar-public" href="/" target="_blank" rel="noopener noreferrer">Открыть публичный сайт</a>
             </div>
         </nav>
     {% endif %}
@@ -97,7 +97,7 @@
 
 {% block footer %}
     <div class="admin-footer">
-        <span>Газпром ВНИИГАЗ × Тюменский индустриальный университет</span>
-        <a href="/" target="_blank" rel="noopener noreferrer">Перейти на сайт <span aria-hidden="true">↗</span></a>
+        <span>Панель управления сайтом</span>
+        <a href="/" target="_blank" rel="noopener noreferrer">Перейти на сайт</a>
     </div>
 {% endblock %}

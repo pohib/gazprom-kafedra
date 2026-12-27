@@ -27,11 +27,10 @@ try {
     await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
     const loginHeaderDisplay = await page.locator("#header").evaluate(element => getComputedStyle(element).display);
     await check(loginHeaderDisplay === "none", "Custom admin header must be hidden on the login page.");
-    const loginAsideHeadingColor = await page.locator(".admin-login-aside h1")
-        .evaluate(element => getComputedStyle(element).color);
-    await check(loginAsideHeadingColor === "rgb(255, 255, 255)",
-        "Admin login heading must remain white on the blue panel: " + loginAsideHeadingColor);
-    await check(await page.locator(".admin-login-security").count() === 1, "Login security notice is missing.");
+    await check(await page.locator(".admin-login-card h1").textContent() === "Панель входа", "Minimal login panel heading is missing.");
+    await check(await page.locator(".admin-login-aside, .admin-login-security, .admin-login-back").count() === 0, "Unnecessary login content is still visible.");
+    await check(await page.locator("#login-form .admin-login-field").count() === 2, "Login panel must contain only username and password fields.");
+    await check(await page.locator(".admin-login-submit").textContent() === "Войти", "Login button must not contain decorative arrows.");
     await check((loginResponse.headers()["x-robots-tag"] || "").includes("noindex"), "Admin login must not be indexed.");
     await check((loginResponse.headers()["cache-control"] || "").includes("no-store"), "Admin login response must not be cached.");
     await check((loginResponse.headers()["referrer-policy"] || "") === "strict-origin-when-cross-origin", "Admin login must use the strict cross-origin referrer policy.");
@@ -70,7 +69,7 @@ try {
     const stylesheetResponse = await page.request.get(new URL(stylesheetPath, baseURL).toString());
     await check(stylesheetResponse.status() === 200, "Admin stylesheet returned HTTP " + stylesheetResponse.status());
     const stylesheetText = await stylesheetResponse.text();
-    await check(stylesheetText.includes(".admin-login-layout") && stylesheetText.includes(".admin-sidebar"), "Admin stylesheet is incomplete.");
+    await check(stylesheetText.includes(".admin-login-card") && stylesheetText.includes(".admin-sidebar"), "Admin stylesheet is incomplete.");
     const loginContext = await page.evaluate(() => {
         const form = document.querySelector("#login-form");
         return {
@@ -121,6 +120,10 @@ try {
     await check(dashboardSurface.breadcrumbBackground === "rgba(0, 0, 0, 0)"
         && Math.abs(dashboardSurface.breadcrumbTextLeft - dashboardSurface.contentLeft - dashboardSurface.contentPaddingLeft) <= 3,
         "Admin breadcrumb bar must be transparent and aligned with the content column: " + JSON.stringify(dashboardSurface));
+    await check(await page.locator(".admin-brand-copy strong").textContent() === "Панель управления", "Neutral admin branding is missing.");
+    await check(await page.locator("#header").innerText().then(value => !value.includes("Газпром ВНИИГАЗ")), "Organization-specific branding remains in admin header.");
+    await check(await page.locator(".admin-user-label").textContent() === "Учётная запись", "Account identity label is missing.");
+    await check(await page.locator("body").innerText().then(value => !/[←→↗↘↑↓⇢➜➝⌄]/u.test(value)), "Decorative arrows remain in the admin interface.");
     await page.screenshot({ path: outputDir + "/dashboard-desktop.png", fullPage: true });
 
     const viewports = [
