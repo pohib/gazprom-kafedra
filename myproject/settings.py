@@ -123,6 +123,12 @@ GEOIP_PATH = BASE_DIR / "geoip" / "GeoLite2-City.mmdb"
 
 WSGI_APPLICATION = "myproject.wsgi.application"
 
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    # Keep PBKDF2 available so existing hashes can be verified and upgraded on login.
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
