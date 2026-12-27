@@ -10,7 +10,7 @@ EVENTS_PAGE_CACHE_KEY = 'events_page_data_v4'
 def invalidate_events_page_cache():
     cache.delete(EVENTS_PAGE_CACHE_KEY)
 
-class NewsImageInline(admin.TabularInline):
+class NewsImageInline(admin.StackedInline):
     model = NewsImage
     extra = 1
     fields = ('image_url', 'crop_position', 'image_preview')
@@ -100,15 +100,19 @@ class EventAdmin(admin.ModelAdmin):
     readonly_fields = ('created_at',)
     fieldsets = (
         ('Основное', {
+            'description': 'Название, обложка и состояние публикации мероприятия.',
             'fields': ('title', 'image', 'is_active')
         }),
         ('Даты и время', {
+            'description': 'Укажите начало, окончание и крайний срок регистрации. Необязательные даты можно оставить пустыми.',
             'fields': ('event_date_start', 'event_date_end', 'registration_deadline')
         }),
         ('Место', {
+            'description': 'Место проведения и конкретная площадка, если они известны.',
             'fields': ('location', 'venue')
         }),
         ('Описание', {
+            'description': 'Подробный текст и ключевые теги через запятую.',
             'fields': ('description', 'tags')
         }),
         ('Системное', {

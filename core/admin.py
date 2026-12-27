@@ -49,15 +49,15 @@ class PlanEventAdmin(admin.ModelAdmin):
     form = PlanEventAdminForm
     
     fieldsets = (
-        ('Настройки года', {
+        ('Год собеседований', {
+            'description': 'Можно автоматически использовать текущий год или указать год вручную.',
             'fields': ('use_current_year', 'myyear')
         }),
-        ('Дата 1', {'fields': ('day1', 'month1')}),
-        ('Дата 2', {'fields': ('day2', 'month2')}),
-        ('Дата 3', {'fields': ('day3', 'month3')}),
-        ('Дата 4', {'fields': ('day4', 'month4')}),
-        ('Дата 5', {'fields': ('day5', 'month5')}),
-        ('Дата 6', {'fields': ('day6', 'month6')}),
+        ('Даты собеседований', {
+            'description': 'Заполните до шести дат. Для каждой даты выберите день и месяц в одной строке.',
+            'fields': (('day1', 'month1'), ('day2', 'month2'), ('day3', 'month3'),
+                       ('day4', 'month4'), ('day5', 'month5'), ('day6', 'month6'))
+        }),
     )
 
 class HomepageSlideAdminForm(forms.ModelForm):

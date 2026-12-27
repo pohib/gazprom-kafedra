@@ -1,7 +1,7 @@
 from django.contrib import admin
 from .models import Graduate, GraduateContact
 
-class ContactInline(admin.TabularInline):
+class ContactInline(admin.StackedInline):
     model = GraduateContact
     extra = 1
     class Media:
@@ -15,13 +15,16 @@ class GraduateAdmin(admin.ModelAdmin):
     search_fields = ('full_name', 'group', 'current_work_place', 'vkr_theme')
     
     fieldsets = (
-        ('Основная информация', {
-            'fields': ('full_name', 'photo', 'short_info', 'description',)
+        ('Профиль выпускника', {
+            'description': 'Имя, фотография и текст, который увидят посетители сайта.',
+            'fields': ('full_name', 'photo', 'short_info', 'description')
         }),
-        ('Учёба и выпуск', {
+        ('Образование', {
+            'description': 'Год и месяц выпуска, учебная группа и тема выпускной работы.',
             'fields': (('graduation_year', 'graduation_month'), 'group', 'vkr_theme', 'scientific_supervisor')
         }),
-        ('Карьера и навыки', {
-            'fields': ('specialization', 'status', 'key_skills', 'achievements')
+        ('Карьера и достижения', {
+            'description': 'Заполняйте только подтверждённые сведения о профессиональном пути выпускника.',
+            'fields': ('specialization', 'status', 'current_work_place', 'key_skills', 'achievements')
         }),
     )

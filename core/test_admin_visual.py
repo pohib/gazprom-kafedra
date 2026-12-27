@@ -75,6 +75,20 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, "admin-editor.")
         self.assertContains(response, "admin-editor.js")
 
+    def test_event_and_graduate_forms_use_the_custom_editor_and_stacked_records(self):
+        event_response = self.client.get(reverse("admin:news_event_add"))
+        self.assertEqual(event_response.status_code, 200)
+        self.assertContains(event_response, 'data-admin-editor')
+        self.assertContains(event_response, "Даты и время")
+        self.assertContains(event_response, 'type="file"')
+
+        graduate_response = self.client.get(reverse("admin:halloffame_graduate_add"))
+        self.assertEqual(graduate_response.status_code, 200)
+        self.assertContains(graduate_response, 'data-admin-editor')
+        self.assertContains(graduate_response, "Образование")
+        self.assertContains(graduate_response, "Карьера и достижения")
+        self.assertContains(graduate_response, "inline-related")
+
     def test_admin_visual_fuzz_titles_are_escaped_and_layout_hooks_survive(self):
         payloads = [
             "<script>alert(1)</script>",

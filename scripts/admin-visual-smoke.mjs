@@ -304,6 +304,22 @@ try {
         results.push({ label: "admin-form-responsive", viewport, metrics: { ...metrics, submitPosition } });
         await page.screenshot({ path: outputDir + "/news-form-" + viewport.width + ".png", fullPage: true });
     }
+    await page.goto(baseURL + "/admin/news/event/add/", { waitUntil: "domcontentloaded" });
+    await check(await page.locator("[data-admin-editor]").count() === 1,
+        "Event editor does not use the custom form surface.");
+    await check(await page.locator(".admin-editor-section").count() >= 4,
+        "Event editor is missing its semantic sections.");
+    await check(await page.locator("input[type=file]").count() === 1,
+        "Event cover upload control is missing.");
+    results.push({ label: "event-custom-editor", status: "passed" });
+
+    await page.goto(baseURL + "/admin/halloffame/graduate/add/", { waitUntil: "domcontentloaded" });
+    await check(await page.locator("[data-admin-editor]").count() === 1,
+        "Graduate editor does not use the custom form surface.");
+    await check(await page.locator(".inline-group .inline-related").count() >= 1,
+        "Graduate contact editor is not rendered as a stacked record.");
+    results.push({ label: "graduate-custom-editor-and-stacked-contacts", status: "passed" });
+
     await page.goto(baseURL + "/admin/core/homepageslide/", { waitUntil: "domcontentloaded" });
     await check(await page.locator("#changelist").count() === 1, "Homepage carousel administration list is missing.");
     const slideRows = page.locator("#result_list tbody tr");
