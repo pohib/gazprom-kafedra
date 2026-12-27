@@ -619,21 +619,17 @@ fieldset.module.aligned > .description {
     width: 100% !important;
     max-width: none !important;
 }
-#main {
-    width: 100% !important;
-    max-width: none !important;
-}
 body:not(.admin-login-page) #content.colM,
 body:not(.admin-login-page) #content.colMS {
     float: none !important;
-    width: calc(100% - 318px) !important;
-    max-width: calc(100% - 318px) !important;
+    width: calc(100vw - 318px) !important;
+    max-width: calc(100vw - 318px) !important;
 }
 @media (max-width: 1100px) {
     body:not(.admin-login-page) #content.colM,
     body:not(.admin-login-page) #content.colMS {
-        width: calc(100% - 284px) !important;
-        max-width: calc(100% - 284px) !important;
+        width: calc(100vw - 284px) !important;
+        max-width: calc(100vw - 284px) !important;
     }
 }
 @media (max-width: 800px) {
