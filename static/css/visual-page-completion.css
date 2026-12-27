@@ -978,3 +978,10 @@ img,video,iframe{max-width:100%}
  display:block;width:100%!important;max-width:100%!important;min-width:0!important;
  white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal
 }
+
+@media(max-width:640px){
+ .homepage-about-card.feature-card:nth-child(2) .feature-image{
+  object-fit:contain!important;object-position:center!important;
+  background:linear-gradient(145deg,rgba(228,239,247,.72),rgba(255,255,255,.92))!important
+ }
+}
