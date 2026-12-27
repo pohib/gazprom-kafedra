@@ -160,15 +160,18 @@ try {
         }
         if (viewport.width === 390) {
             const toggle = page.locator("label[for='admin-sidebar-toggle']");
-            await check(await toggle.isVisible(), "Mobile admin sidebar toggle is not visible.");
+            const toggleInput = page.locator("#admin-sidebar-toggle");
+            await check(await toggle.isVisible() && await toggleInput.isVisible(),
+                "Mobile admin sidebar toggle is not visible or keyboard-focusable.");
             await check(await page.locator(".admin-sidebar-content").isHidden(), "Mobile admin sidebar should start collapsed.");
-            await toggle.click();
+            await toggleInput.focus();
+            await page.keyboard.press("Space");
             await check(await page.locator(".admin-sidebar-content").isVisible()
                 && await page.locator(".admin-sidebar-group").count() >= 3,
-                "Mobile admin sidebar did not expand to show all sections.");
-            await toggle.click();
+                "Keyboard activation did not expand the mobile admin sidebar.");
+            await page.keyboard.press("Space");
             await check(await page.locator(".admin-sidebar-content").isHidden(),
-                "Mobile admin sidebar did not collapse after selection.");
+                "Keyboard activation did not collapse the mobile admin sidebar.");
         }
         results.push({ label: "dashboard-responsive", viewport, metrics });
         if (viewport.width === 390 || viewport.width === 320) {

@@ -302,7 +302,7 @@ fieldset.module { margin-bottom: 17px; }
     #toggle-nav-sidebar { display: none; }
     #main { display: flex; flex-direction: column; }
     #main #nav-sidebar { position: static !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important; flex: 0 0 auto !important; width: auto !important; max-height: none; margin: 12px 14px 0 !important; overflow: visible; transform: none !important; }
-    .admin-sidebar-toggle-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .admin-sidebar-toggle-input { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
     .admin-sidebar-toggle-label { display: flex; min-height: 42px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 11px; border: 1px solid var(--admin-line); border-radius: 7px; background: #f7fafc; color: var(--admin-ink); font-size: 12px; font-weight: 800; cursor: pointer; }
     .admin-sidebar-toggle-icon { color: var(--admin-blue); font-size: 18px; transition: transform .18s ease; }
     .admin-sidebar-toggle-input:checked + .admin-sidebar-toggle-label .admin-sidebar-toggle-icon { transform: rotate(180deg); }
