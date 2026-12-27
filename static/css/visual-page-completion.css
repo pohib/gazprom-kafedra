@@ -931,3 +931,19 @@ img,video,iframe{max-width:100%}
 
 .news-modal-gallery{max-height:none!important;overflow:visible!important}
 .news-modal-gallery-item{height:auto!important}
+
+
+/* Give the homepage about cards a real glass backdrop instead of flat white tiles. */
+.homepage-about-section{
+ position:relative;isolation:isolate;padding:clamp(1.25rem,3vw,2.5rem)!important;
+ border:1px solid rgba(255,255,255,.92);border-radius:30px;
+ background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.95),transparent 42%),linear-gradient(145deg,#F1F7FB 0%,#E6F0F7 52%,#F7FAFC 100%);
+ box-shadow:0 20px 52px rgba(0,55,94,.08),inset 0 1px 0 rgba(255,255,255,.96)
+}
+.homepage-about-card.feature-card{
+ background:rgba(255,255,255,.68)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.24)!important;backdrop-filter:blur(24px) saturate(1.24)!important
+}
+.homepage-about-card.feature-card:before{
+ background:linear-gradient(115deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.66) 42%,rgba(255,255,255,.16) 100%)!important
+}
