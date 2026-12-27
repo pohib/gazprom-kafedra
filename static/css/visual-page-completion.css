@@ -919,3 +919,7 @@ img,video,iframe{max-width:100%}
  .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.86!important}
 }
 @keyframes homepageFeatureImageIn{from{opacity:.72;transform:scale(1.07) translateX(12px)}to{opacity:.72;transform:scale(1.015) translateX(0)}}
+
+/* Keep the sticky close control above scrolling modal content. */
+.news-modal-panel{isolation:isolate}
+.news-modal-close{position:sticky!important;z-index:50!important;pointer-events:auto!important}
