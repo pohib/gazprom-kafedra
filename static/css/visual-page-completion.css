@@ -795,6 +795,48 @@ img,video,iframe{max-width:100%}
 .achievements-page-header:after,.partners-page-header:after,.news-page-header:after,.contact-page-header:after{
  content:"";display:block;width:76px;height:4px;margin:1.1rem auto 0;border-radius:99px;background:linear-gradient(90deg,#07527f,#4aa4d6);box-shadow:0 4px 14px rgba(0,91,151,.18)
 }
+
+/* Curriculum has a standalone title, so give it the same centered masthead system. */
+.plan-page-title{
+ position:relative;display:block;width:min(calc(100% - 2rem),1240px)!important;
+ margin:clamp(2rem,4vw,3.5rem) auto 1.5rem!important;padding:0 0 1.25rem!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ color:var(--editorial-navy)!important;font-size:clamp(2.4rem,5vw,4.2rem)!important;
+ font-weight:900!important;letter-spacing:-.06em!important;line-height:1.04!important;
+ text-align:center!important
+}
+.plan-page-title:before{display:block;margin:0 0 .85rem;color:var(--editorial-blue);content:"ОБРАЗОВАТЕЛЬНАЯ ПРОГРАММА";font-size:.72rem;font-weight:850;letter-spacing:.16em}
+.plan-page-title:after{display:block;width:76px;height:4px;margin:1.1rem auto 0;border-radius:99px;background:linear-gradient(90deg,#07527f,#4aa4d6);box-shadow:0 4px 14px rgba(0,91,151,.18);content:""}
+@media(max-width:640px){.plan-page-title{width:calc(100% - 1rem)!important;margin-top:1.5rem!important;font-size:clamp(2.1rem,9vw,3rem)!important}}
+/* Achievements are a wide editorial report: awards + research, then full-width project/gallery stories. */
+.achievements-year-panel-2022,.achievements-year-panel-2023{
+ display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+ gap:clamp(1rem,2vw,1.5rem);align-items:start;width:100%;max-width:100%
+}
+.achievements-year-panel .achievement-section{min-width:0;width:100%;margin:0!important}
+.achievements-year-panel-2022 .achievement-professional,
+.achievements-year-panel-2022 .achievement-gallery,
+.achievements-year-panel-2022 .achievement-student-slider,
+.achievements-year-panel-2023 .achievement-professional,
+.achievements-year-panel-2023 .achievement-gallery{grid-column:1/-1}
+.achievements-year-panel .achievement-research{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.achievements-year-panel .achievement-research>h2{grid-column:1/-1;margin-bottom:.5rem!important}
+.achievements-year-panel .achievement-research>div{
+ display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:.55rem;
+ min-height:150px;padding:1rem!important;border:1px solid #e0eaf1;border-radius:14px;
+ background:linear-gradient(145deg,#fff,#f4f9fc)
+}
+.achievements-year-panel .achievement-research>div>div:first-child{font-size:clamp(2.2rem,4vw,3.6rem)!important}
+.achievements-year-panel .achievement-research>div>div:last-child{margin:0!important}
+.achievements-year-panel .achievement-research>div>div:last-child p{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .achievements-year-panel-2022,.achievements-year-panel-2023{grid-template-columns:minmax(0,1fr)}
+ .achievements-year-panel .achievement-research{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .achievements-year-panel .achievement-research{grid-template-columns:minmax(0,1fr)}
+ .achievements-year-panel .achievement-research>div{min-height:0}
+}
 .news-page{width:min(calc(100% - 2rem),1440px)!important;margin-inline:auto!important}
 .news-page-header{align-items:center!important;padding:clamp(2rem,4vw,3.5rem) 0 1.5rem!important}
 .news-page-heading{width:100%;text-align:center!important}
@@ -832,6 +874,22 @@ img,video,iframe{max-width:100%}
 .empty-state-pillar i{display:grid;place-items:center;width:40px;height:40px;margin-bottom:.8rem;border-radius:12px;color:#fff;background:linear-gradient(145deg,#087fc1,#07527f);box-shadow:0 7px 16px rgba(0,91,151,.18)}
 .empty-state-pillar h3{margin:0 0 .4rem;color:#123e5d;font-size:1rem;font-weight:750}
 .empty-state-pillar p{margin:0;color:#61788a;font-size:.88rem;line-height:1.55}
+
+/* Scoped empty archive layout: the old .graduates-section .empty-state max-width
+   and 52px icon column had higher specificity than the generic editorial rules. */
+.graduates-section .empty-state{
+ display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)!important;
+ align-items:center!important;gap:clamp(1.5rem,4vw,4rem)!important;
+ width:100%!important;max-width:none!important;min-height:clamp(340px,38vw,480px)!important;
+ margin:0 auto 2.5rem!important;padding:clamp(1.5rem,4vw,4rem)!important;
+ border:1px solid rgba(255,255,255,.72)!important;border-left:1px solid rgba(255,255,255,.72)!important;
+ border-radius:26px!important;text-align:left!important;
+ background:radial-gradient(ellipse at 82% 18%,rgba(93,173,218,.2),transparent 38%),linear-gradient(120deg,#f8fbfe 0%,#edf5fb 58%,#e4f0f8 100%)!important;
+ box-shadow:0 22px 52px rgba(0,54,99,.12),inset 0 1px 0 #fff!important
+}
+.graduates-section .empty-state-copy{max-width:620px}
+.graduates-section .empty-state-art{min-height:250px}
+.graduates-section .empty-state-pillars{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 /* One featured news item is a deliberate two-column editorial block, not a pushed grid row. */
 .news-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-items:start!important;gap:clamp(1.25rem,2.4vw,2rem)!important}
@@ -873,6 +931,13 @@ img,video,iframe{max-width:100%}
  .empty-state-pillars{grid-template-columns:1fr}
  .empty-state-pillar{text-align:left}
 }
+@media(max-width:760px){
+ .graduates-section .empty-state{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;gap:1rem!important;text-align:center!important}
+ .graduates-section .empty-state-copy,.graduates-section .empty-state p{margin-inline:auto}
+ .graduates-section .empty-state-art{min-height:190px}
+ .graduates-section .empty-state-pillars{grid-template-columns:minmax(0,1fr)}
+}
+
 @media(prefers-reduced-motion:reduce){
  .homepage-about-card.feature-card,.homepage-about-card.feature-card .feature-image,.homepage-hero-visual img{animation:none!important;transition:none!important}
  .homepage-about-card.feature-card:hover{transform:none!important}
