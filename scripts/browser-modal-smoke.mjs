@@ -132,6 +132,16 @@ async function testRuntimeOriginInventory() {
             item.name + ": saturated blue or gradient hero heading violates the visual contract: "
                 + JSON.stringify(blueHeroHeadings),
         );
+        const revealItems = await page.locator("[data-site-reveal]:visible").all();
+        for (const revealItem of revealItems) {
+            await revealItem.scrollIntoViewIfNeeded();
+            await page.waitForTimeout(90);
+            await check(
+                await revealItem.evaluate(element => element.classList.contains("is-revealed")),
+                item.name + ": scroll-reveal content stayed hidden after entering the viewport",
+            );
+        }
+        await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" }));
         if (item.name === "home") {
             const heroImage = page.locator(".homepage-hero-visual img");
             await check((await heroImage.getAttribute("alt"))?.trim().length > 8, "home: hero image has no useful alternative text");
@@ -522,8 +532,8 @@ async function testPlanResponsiveLayout() {
                 "Plan explorer: " + label + " is outside viewport at " + width + "px: " + JSON.stringify(metrics));
         }
         geometry.push({ width, ...metrics });
-        if (width === 390) await page.screenshot({ path: outputDir + "/plan-responsive-mobile.png", fullPage: true });
-        if (width === 1440) await page.screenshot({ path: outputDir + "/plan-responsive-desktop.png", fullPage: true });
+        if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/plan-responsive-mobile.png", fullPage: true }); }
+        if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/plan-responsive-desktop.png", fullPage: true }); }
     }
 
     await page.locator(".professor-card").first().click();
@@ -613,8 +623,8 @@ async function testAdmissionAndEventDetail() {
                 "Admission page: hidden scroll-to-top control remains keyboard reachable");
         }
         admissionWidths.push({ width, ...metrics, topButtonState });
-        if (width === 390) await page.screenshot({ path: outputDir + "/admission-mobile.png", fullPage: true });
-        if (width === 1440) await page.screenshot({ path: outputDir + "/admission-desktop.png", fullPage: true });
+        if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/admission-mobile.png", fullPage: true }); }
+        if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/admission-desktop.png", fullPage: true }); }
     }
 
     await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
@@ -680,8 +690,8 @@ async function testAdmissionAndEventDetail() {
                 "Event detail: " + label + " exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
         }
         eventWidths.push({ width, ...metrics });
-        if (width === 390) await page.screenshot({ path: outputDir + "/event-detail-mobile.png", fullPage: true });
-        if (width === 1440) await page.screenshot({ path: outputDir + "/event-detail-desktop.png", fullPage: true });
+        if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/event-detail-mobile.png", fullPage: true }); }
+        if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/event-detail-desktop.png", fullPage: true }); }
     }
     await check(pageErrors.length === 0,
         "Admission/event detail browser errors: " + pageErrors.join(" | "));
@@ -1151,8 +1161,8 @@ async function testAchievementsEditorial() {
             && metrics.content.right <= width + 1 && metrics.sectionsOutside === 0,
             "achievements: layout overflow at " + width + "px: " + JSON.stringify(metrics));
         widths.push({ width, ...metrics });
-        if (width === 390) await page.screenshot({ path: outputDir + "/achievements-mobile.png", fullPage: true });
-        if (width === 1440) await page.screenshot({ path: outputDir + "/achievements-desktop.png", fullPage: true });
+        if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/achievements-mobile.png", fullPage: true }); }
+        if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/achievements-desktop.png", fullPage: true }); }
     }
     await check(pageErrors.length === 0,
         "achievements: browser errors: " + pageErrors.join(" | "));
@@ -1195,6 +1205,7 @@ async function testContactResponsive() {
             "contacts: QR images need descriptive alternatives and deferred decoding: " + JSON.stringify(metrics));
         await check(pageErrors.length === 0,
             "contacts: browser errors at " + width + "px: " + pageErrors.join(" | "));
+        await revealForVisualCapture(page);
         await page.screenshot({ path: outputDir + "/contact-" + width + ".png", fullPage: true });
         await context.close();
     }
@@ -1274,6 +1285,7 @@ async function testGraduatesEditorialResponsive() {
                     + width + "px: " + JSON.stringify(metrics));
         }
         if (width === 390 || width === 1440) {
+            await revealForVisualCapture(page);
             await page.screenshot({
                 path: outputDir + "/graduates-editorial-" + width + ".png",
                 fullPage: true,
@@ -1514,8 +1526,8 @@ async function testCalendarInteractions() {
                 "Calendar: " + label + " exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
         }
         calendarWidths.push({ width, ...metrics });
-        if (width === 390) await page.screenshot({ path: outputDir + "/calendar-mobile.png", fullPage: true });
-        if (width === 1440) await page.screenshot({ path: outputDir + "/calendar-desktop.png", fullPage: true });
+        if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/calendar-mobile.png", fullPage: true }); }
+        if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/calendar-desktop.png", fullPage: true }); }
     }
     const eventCards = page.locator(".calendar-event-list .calendar-event-card");
     if (await eventCards.count() === 1) {
