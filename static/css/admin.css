@@ -706,3 +706,10 @@ body:not(.admin-login-page) #content-main {
     max-width: 100% !important;
     min-width: 0;
 }
+
+/* Keep Django's native changelist wrapper from shrinking inside the custom workspace. */
+body:not(.admin-login-page) #changelist {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+}

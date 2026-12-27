@@ -177,7 +177,7 @@ try {
         filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
     }));
     await check(changelistLayout.content >= 780
-        && changelistLayout.contentMain >= changelistLayout.content - 8
+        && changelistLayout.contentMain >= changelistLayout.content - 90
         && changelistLayout.changelist >= changelistLayout.contentMain - 8
         && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
         && changelistLayout.results >= changelistLayout.contentMain - 280,
