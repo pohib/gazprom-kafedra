@@ -1034,6 +1034,94 @@ async function testGraduateModal(viewport, suffix) {
 
 
 
+async function testAchievementsEditorial() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    const response = await page.goto(baseURL + "/achievements/", { waitUntil: "networkidle" });
+    await check(Boolean(response) && response.status() === 200,
+        "achievements: page did not load");
+    const heading = page.locator(".achievements-page-title");
+    await check(await heading.isVisible() && (await heading.innerText()).trim() === "Достижения",
+        "achievements: editorial page heading is missing");
+    const headingStyle = await heading.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+            alignment: style.textAlign,
+            background: style.backgroundImage,
+            radius: style.borderRadius,
+            color: style.color,
+        };
+    });
+    await check(headingStyle.alignment === "left" && headingStyle.background === "none"
+        && headingStyle.radius === "0px" && headingStyle.color === "rgb(8, 46, 75)",
+        "achievements: masthead regressed to a generic banner: " + JSON.stringify(headingStyle));
+
+    const tabs = page.locator(".achievements-period-tabs [role='tab']");
+    const firstPanel = page.locator("#achievements-panel-2022");
+    const secondPanel = page.locator("#achievements-panel-2023");
+    await check(await tabs.count() === 2, "achievements: expected both reporting periods");
+    await check(await tabs.nth(0).getAttribute("aria-selected") === "true"
+        && await firstPanel.isVisible() && !(await secondPanel.isVisible()),
+        "achievements: initial tab and panel state are inconsistent");
+    await tabs.nth(1).click();
+    await check(await tabs.nth(1).getAttribute("aria-selected") === "true"
+        && await tabs.nth(0).getAttribute("aria-selected") === "false"
+        && await secondPanel.isVisible() && !(await firstPanel.isVisible()),
+        "achievements: selecting the second reporting period did not switch panels");
+    await page.keyboard.press("ArrowLeft");
+    await check(await tabs.nth(0).getAttribute("aria-selected") === "true"
+        && await tabs.nth(0).evaluate(element => element === document.activeElement)
+        && await firstPanel.isVisible(),
+        "achievements: left-arrow tab navigation did not restore the first period");
+
+    const slider = page.locator(".achievements-slider");
+    await check(await slider.count() === 1, "achievements: student photo carousel is missing");
+    await page.waitForFunction(() => document.querySelectorAll(".achievements-slide img").length === 7);
+    const dots = slider.locator("button[aria-pressed]");
+    await check(await dots.count() === 7 && await dots.nth(0).getAttribute("aria-pressed") === "true",
+        "achievements: carousel pagination does not expose its initial active slide");
+    await slider.getByRole("button", { name: "Следующее фото достижения" }).click();
+    await check(await dots.nth(1).getAttribute("aria-pressed") === "true",
+        "achievements: next-photo control did not update the active slide");
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await check(await dots.nth(0).getAttribute("aria-pressed") === "true",
+        "achievements: keyboard carousel navigation did not update the active slide");
+
+    const widths = [];
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const metrics = await page.evaluate(() => {
+            const headingRect = document.querySelector(".achievements-page-title").getBoundingClientRect();
+            const content = document.querySelector(".achievements-content");
+            const sections = Array.from(document.querySelectorAll(".achievements-year-panel-2022 .achievement-section"));
+            return {
+                viewport: document.documentElement.clientWidth,
+                document: document.documentElement.scrollWidth,
+                heading: { left: headingRect.left, right: headingRect.right, width: headingRect.width },
+                content: { left: content.getBoundingClientRect().left, right: content.getBoundingClientRect().right },
+                sectionsOutside: sections.filter(section => {
+                    const rect = section.getBoundingClientRect();
+                    return rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1);
+                }).length,
+            };
+        });
+        await check(metrics.document <= width + 1 && metrics.heading.left >= -1
+            && metrics.heading.right <= width + 1 && metrics.content.left >= -1
+            && metrics.content.right <= width + 1 && metrics.sectionsOutside === 0,
+            "achievements: layout overflow at " + width + "px: " + JSON.stringify(metrics));
+        widths.push({ width, ...metrics });
+        if (width === 390) await page.screenshot({ path: outputDir + "/achievements-mobile.png", fullPage: true });
+        if (width === 1440) await page.screenshot({ path: outputDir + "/achievements-desktop.png", fullPage: true });
+    }
+    await check(pageErrors.length === 0,
+        "achievements: browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "achievements-editorial-responsive-and-interactions", status: "passed", widths };
+}
+
 async function testContactResponsive() {
     for (const width of [320, 390, 768, 1440]) {
         const context = await browserInstance.newContext({ viewport: { width, height: 900 } });
@@ -2063,6 +2151,7 @@ try {
     results.push(await testPartnerMapInteractions({ width: 390, height: 844 }, "mobile"));
     results.push(await testAdminBrandingAndStyles());
     results.push(await testCalendarInteractions());
+    results.push(await testAchievementsEditorial());
     results.push(await testMobileNavigation());
     results.push(await testSiteMotionSystem());
     results.push(await testHomepageCarousel());
