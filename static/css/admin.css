@@ -695,3 +695,14 @@ body:not(.admin-login-page) .admin-breadcrumbs a {
         padding: 10px 16px;
     }
 }
+
+
+/* Django's changelist wrapper defaults to a 70% content column.
+   The custom admin workspace owns the full width already reserved by #content. */
+body:not(.admin-login-page) #content-main {
+    box-sizing: border-box;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+}

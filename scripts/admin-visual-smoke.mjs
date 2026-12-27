@@ -171,13 +171,16 @@ try {
     await check(await page.locator("#changelist-filter").count() === 1, "Changelist filters are missing.");
     const changelistLayout = await page.evaluate(() => ({
         content: document.querySelector("#content").getBoundingClientRect().width,
+        contentMain: document.querySelector("#content-main").getBoundingClientRect().width,
         changelist: document.querySelector("#changelist").getBoundingClientRect().width,
         results: document.querySelector("#changelist .results").getBoundingClientRect().width,
         filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
     }));
-    await check(changelistLayout.content >= 780 && changelistLayout.changelist >= changelistLayout.content - 8
+    await check(changelistLayout.content >= 780
+        && changelistLayout.contentMain >= changelistLayout.content - 8
+        && changelistLayout.changelist >= changelistLayout.contentMain - 8
         && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
-        && changelistLayout.results >= changelistLayout.content - 280,
+        && changelistLayout.results >= changelistLayout.contentMain - 280,
         "Admin changelist does not use the expanded desktop workspace: " + JSON.stringify(changelistLayout));
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
 
