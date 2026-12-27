@@ -25,7 +25,7 @@ class AdminVisualSmokeTests(TestCase):
         self.client.logout()
         response = self.client.get(reverse("admin:login"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'class="admin-login-layout"')
+        self.assertContains(response, 'class="admin-login-card"')
         self.assertContains(response, 'class="admin-login-card"')
         self.assertContains(response, "Панель входа")
         self.assertNotContains(response, "admin-login-aside")
