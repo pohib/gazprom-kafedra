@@ -1490,6 +1490,20 @@ async function testPartnerMapInteractions(viewport, suffix) {
     page.on("pageerror", error => pageErrors.push(error.message));
     const response = await page.goto(baseURL + "/partners/", { waitUntil: "domcontentloaded" });
     await check(Boolean(response) && response.status() === 200, suffix + " partners: page did not load");
+    const masthead = await page.locator(".partners-page-header").evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        const title = element.querySelector(".partners-page-title").getBoundingClientRect();
+        const intro = element.querySelector(".partners-page-intro").getBoundingClientRect();
+        return {
+            titleAlign: getComputedStyle(element.querySelector(".partners-page-title")).textAlign,
+            introAlign: getComputedStyle(element.querySelector(".partners-page-intro")).textAlign,
+            titleCenter: Math.abs((title.left + title.right) / 2 - (rect.left + rect.right) / 2),
+            introCenter: Math.abs((intro.left + intro.right) / 2 - (rect.left + rect.right) / 2),
+        };
+    });
+    await check(masthead.titleAlign === "center" && masthead.introAlign === "center"
+        && masthead.titleCenter <= 2 && masthead.introCenter <= 2,
+    suffix + " partners: page masthead is not centered: " + JSON.stringify(masthead));
     await page.waitForFunction(() => window.partnerMapReady === true, null, { timeout: 10000 });
     await page.waitForFunction(() => window.partnerMapTilesReady === true, null, { timeout: 20000 });
     const markers = page.locator("#partners-map .partner-map-marker");
@@ -2359,6 +2373,29 @@ async function testHomepageResponsiveBreakpoints() {
             && homepageComposition.aboutCardHeights.every(height => height > 0),
         "homepage editorial cards: both programme information panels must render with measurable geometry: "
             + JSON.stringify(homepageComposition));
+        const aboutVisuals = await page.locator(".homepage-about-card").evaluateAll(cards => cards.map(card => {
+            const image = card.querySelector(".feature-image");
+            const heading = card.querySelector("h3");
+            const copy = card.querySelector(".feature-text");
+            const imageStyle = getComputedStyle(image);
+            const copyStyle = getComputedStyle(copy);
+            const cardRect = card.getBoundingClientRect();
+            const imageRect = image.getBoundingClientRect();
+            return {
+                imageLoaded: image.complete && image.naturalWidth > 0,
+                imagePosition: imageStyle.position,
+                imageAnimation: imageStyle.animationName,
+                imageOpacity: Number(imageStyle.opacity),
+                imageCoversCard: imageRect.width >= cardRect.width - 2 && imageRect.height >= cardRect.height - 2,
+                copyBlur: copyStyle.backdropFilter || copyStyle.webkitBackdropFilter,
+                headingVisible: heading.getBoundingClientRect().height > 0,
+            };
+        }));
+        await check(aboutVisuals.every(item => item.imageLoaded && item.imagePosition === "absolute"
+            && item.imageCoversCard && item.headingVisible && item.copyBlur !== "none"
+            && (item.imageAnimation !== "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches)),
+        "homepage editorial cards: photographic background, glass content surface or entrance motion regressed: "
+            + JSON.stringify(aboutVisuals));
         await check(homepageComposition.locationCardCount === 2,
             "homepage locations: both learning venue panels must remain present");
         await check(homepageComposition.taskColumns === (width <= 760 ? 1 : 2),
