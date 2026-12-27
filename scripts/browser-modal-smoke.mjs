@@ -1700,6 +1700,7 @@ async function testHomepageResponsiveBreakpoints() {
             arrow: getComputedStyle(element, "::after").content,
         }));
         await heroAction.hover();
+        await page.waitForTimeout(260);
         const heroActionHover = await heroAction.evaluate(element => ({
             color: getComputedStyle(element).color,
             background: getComputedStyle(element).backgroundColor,
