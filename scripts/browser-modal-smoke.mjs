@@ -2203,10 +2203,12 @@ async function testHomepageResponsiveBreakpoints() {
             opacity: Number(getComputedStyle(image).opacity),
             height: image.getBoundingClientRect().height,
         }));
-        await check(featureImageState.position === "absolute" && featureImageState.opacity >= .38
-            && featureImageState.height > 100,
-        "homepage about: feature photography must remain visible as an animated glass-card layer: "
-            + JSON.stringify(featureImageState));
+        const expectedFeatureImagePosition = width <= 640 ? "relative" : "absolute";
+        const featureImageOpacityFloor = width <= 640 ? .95 : .38;
+        await check(featureImageState.position === expectedFeatureImagePosition
+            && featureImageState.opacity >= featureImageOpacityFloor && featureImageState.height > 100,
+        "homepage about: feature photography must remain visible in the responsive glass-card composition: "
+            + JSON.stringify({ width, expectedFeatureImagePosition, featureImageOpacityFloor, ...featureImageState }));
         const taskMarkerDisplay = await page.locator(".homepage-task-item").first().evaluate(element =>
             getComputedStyle(element, "::before").display);
         await check(taskMarkerDisplay === "none",
