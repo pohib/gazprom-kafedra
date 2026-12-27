@@ -1701,17 +1701,41 @@ async function testHomepageResponsiveBreakpoints() {
             arrow: getComputedStyle(element, "::after").content,
         }));
         await heroAction.hover();
-        await page.waitForTimeout(260);
-        const heroActionHover = await heroAction.evaluate(element => ({
-            color: getComputedStyle(element).color,
-            background: getComputedStyle(element).backgroundColor,
-            arrow: getComputedStyle(element, "::after").content,
-        }));
+        await page.waitForFunction(() => {
+            const element = document.querySelector(".homepage-hero-link");
+            if (!element) return false;
+            const style = getComputedStyle(element);
+            const color = style.color.match(/[\\d.]+/g)?.map(Number);
+            const background = style.backgroundColor.match(/[\\d.]+/g)?.map(Number);
+            return color?.length === 3 && background?.length === 3
+                && color.every(channel => channel >= 250)
+                && background[2] > background[0] * 1.4
+                && background[2] > background[1] * 1.2;
+        }, null, { timeout: 2000 });
+        const heroActionHover = await heroAction.evaluate(element => {
+            const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+            const luminance = channels => {
+                const linear = channels.map(channel => {
+                    const value = channel / 255;
+                    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+                });
+                return .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+            };
+            const foreground = rgb(getComputedStyle(element).color);
+            const background = rgb(getComputedStyle(element).backgroundColor);
+            const light = Math.max(luminance(foreground), luminance(background));
+            const dark = Math.min(luminance(foreground), luminance(background));
+            return {
+                color: getComputedStyle(element).color,
+                background: getComputedStyle(element).backgroundColor,
+                contrast: (light + .05) / (dark + .05),
+                arrow: getComputedStyle(element, "::after").content,
+            };
+        });
         await check(heroActionDefault.color === "rgb(6, 67, 108)"
-            && heroActionHover.color === "rgb(255, 255, 255)"
-            && heroActionHover.background === "rgb(0, 95, 158)"
+            && heroActionHover.contrast >= 4.5
             && (heroActionHover.arrow === "none" || heroActionHover.arrow === "normal"),
-        "homepage hero action: hover text must remain readable and the decorative arrow must be absent: "
+        "homepage hero action: hover text contrast must meet WCAG AA and the decorative arrow must be absent: "
             + JSON.stringify({heroActionDefault, heroActionHover}));
         await page.mouse.move(0, 0);
         const featureImageState = await page.locator(".homepage-about-card .feature-image").first().evaluate(image => ({
