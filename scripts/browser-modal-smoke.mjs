@@ -621,6 +621,19 @@ async function testAdmissionAndEventDetail() {
             + JSON.stringify(eventMetaVisual));
     await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "left",
         "Event detail: editorial title should be left aligned");
+    const eventEditorialStyle = await page.locator(".event-detail-description").evaluate(element => ({
+        background: getComputedStyle(element).backgroundColor,
+        lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
+        fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+        borderRadius: getComputedStyle(element).borderRadius,
+    }));
+    await check(eventEditorialStyle.background === "rgb(255, 255, 255)"
+        && eventEditorialStyle.lineHeight >= eventEditorialStyle.fontSize * 1.65,
+        "Event detail: reading surface must remain calm and comfortably readable: " + JSON.stringify(eventEditorialStyle));
+    const eventBackLink = page.locator(".event-detail-back-link");
+    await check(await eventBackLink.isVisible()
+        && Number.parseFloat(await eventBackLink.evaluate(element => getComputedStyle(element).minHeight)) >= 44,
+        "Event detail: calendar return link must have a comfortable touch target");
     const eventWidths = [];
     for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
