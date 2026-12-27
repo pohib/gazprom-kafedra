@@ -123,7 +123,33 @@ try {
     await check(await page.locator(".admin-brand-copy strong").textContent() === "Панель управления", "Neutral admin branding is missing.");
     await check(await page.locator("#header").innerText().then(value => !value.includes("Газпром ВНИИГАЗ")), "Organization-specific branding remains in admin header.");
     await check(await page.locator(".admin-user-label").textContent() === "Учётная запись", "Account identity label is missing.");
-    await check(await page.locator("body").innerText().then(value => !/[←→↗↘↑↓⇢➜➝⌄]/u.test(value)), "Decorative arrows remain in the admin interface.");
+    await check(await page.locator("body").innerText().then(value => !/[←→↗↘↑↓⇢➜➝⌄«»]/u.test(value)), "Decorative arrows remain in the admin interface.");
+    const visualLanguage = await page.evaluate(() => {
+        const header = getComputedStyle(document.querySelector("#header"));
+        const hero = getComputedStyle(document.querySelector(".admin-dashboard-intro"));
+        const card = getComputedStyle(document.querySelector(".admin-app-card"));
+        const sidebar = getComputedStyle(document.querySelector("#nav-sidebar"));
+        return {
+            headerBlur: header.backdropFilter || header.webkitBackdropFilter,
+            headerBackground: header.backgroundImage,
+            heroBackground: hero.backgroundImage,
+            heroRadius: hero.borderRadius,
+            heroShadow: hero.boxShadow,
+            heroHeadingColor: getComputedStyle(document.querySelector(".admin-dashboard-title")).color,
+            cardShadow: card.boxShadow,
+            sidebarRadius: sidebar.borderRadius,
+            sidebarShadow: sidebar.boxShadow,
+        };
+    });
+    await check(visualLanguage.headerBlur !== "none" && visualLanguage.headerBlur !== "",
+        "Admin header lost its glass blur treatment: " + JSON.stringify(visualLanguage));
+    await check(visualLanguage.heroBackground.includes("gradient") && visualLanguage.heroRadius !== "0px"
+        && visualLanguage.heroShadow !== "none" && visualLanguage.heroHeadingColor === "rgb(255, 255, 255)",
+        "Editorial dashboard hero lost its layered visual treatment: " + JSON.stringify(visualLanguage));
+    await check(visualLanguage.cardShadow !== "none" && visualLanguage.sidebarRadius !== "0px"
+        && visualLanguage.sidebarShadow !== "none",
+        "Admin cards or sidebar lost their depth and surface styling: " + JSON.stringify(visualLanguage));
+    results.push({ label: "admin-visual-design-contract", status: "passed", visualLanguage });
     await page.screenshot({ path: outputDir + "/dashboard-desktop.png", fullPage: true });
 
     const viewports = [
