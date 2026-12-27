@@ -96,15 +96,14 @@ try {
     await check(await page.locator(".admin-sidebar").count() === 1, "Custom sidebar did not render.");
     const dashboardSurface = await page.evaluate(() => {
         const content = document.querySelector("#content");
-        const breadcrumb = document.querySelector(".breadcrumbs");
-        const nav = breadcrumb?.querySelector(".admin-breadcrumbs");
+        const breadcrumb = document.querySelector(".admin-breadcrumbs");
         const contentStyle = getComputedStyle(content);
         return {
             viewport: document.documentElement.clientWidth,
             contentWidth: content.getBoundingClientRect().width,
             contentLeft: content.getBoundingClientRect().left,
             contentPaddingLeft: Number.parseFloat(contentStyle.paddingLeft),
-            breadcrumbLeft: nav?.getBoundingClientRect().left ?? -1,
+            breadcrumbLeft: breadcrumb?.getBoundingClientRect().left ?? -1,
             breadcrumbBackground: breadcrumb ? getComputedStyle(breadcrumb).backgroundColor : "missing",
         };
     });

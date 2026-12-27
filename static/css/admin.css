@@ -619,28 +619,33 @@ body:not(.admin-login-page) #content.colM,
 body:not(.admin-login-page) #content.colMS {
     width: auto !important;
 }
-body:not(.admin-login-page) .breadcrumbs {
+body:not(.admin-login-page) #content.colM,
+body:not(.admin-login-page) #content.colMS {
+    float: none !important;
+    width: auto !important;
+}
+body:not(.admin-login-page) .admin-breadcrumbs {
     box-sizing: border-box;
-    margin-left: 292px;
-    padding: 10px clamp(18px, 2.6vw, 42px) 0;
+    margin: 0 26px 20px 292px;
+    padding: 10px clamp(18px, 2.6vw, 42px);
     border-bottom: 1px solid rgba(220, 231, 238, .8);
     background: transparent !important;
     color: var(--admin-muted);
 }
-body:not(.admin-login-page) .breadcrumbs a {
+body:not(.admin-login-page) .admin-breadcrumbs a {
     color: var(--admin-blue-deep) !important;
 }
-.admin-login-page .breadcrumbs {
+.admin-login-page .admin-breadcrumbs {
     display: none !important;
 }
 @media (max-width: 1100px) {
-    body:not(.admin-login-page) .breadcrumbs {
+    body:not(.admin-login-page) .admin-breadcrumbs {
         margin-left: 258px;
     }
 }
 @media (max-width: 800px) {
-    body:not(.admin-login-page) .breadcrumbs {
-        margin-left: 0;
-        padding: 10px 16px 0;
+    body:not(.admin-login-page) .admin-breadcrumbs {
+        margin: 0 0 20px;
+        padding: 10px 16px;
     }
 }
