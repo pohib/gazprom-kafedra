@@ -615,8 +615,13 @@ fieldset.module.aligned > .description {
 
 
 /* Use the available desktop canvas and align breadcrumbs with the content column. */
+#container {
+    width: 100% !important;
+    max-width: none !important;
+}
 #main {
-    width: 100%;
+    width: 100% !important;
+    max-width: none !important;
 }
 body:not(.admin-login-page) #content.colM,
 body:not(.admin-login-page) #content.colMS {

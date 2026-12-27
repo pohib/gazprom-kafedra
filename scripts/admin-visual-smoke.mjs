@@ -106,12 +106,15 @@ try {
             contentPaddingLeft: Number.parseFloat(contentStyle.paddingLeft),
             contentFloat: contentStyle.float,
             parentWidth: parent.getBoundingClientRect().width,
+            containerWidth: document.querySelector("#container").getBoundingClientRect().width,
             breadcrumbTextLeft: breadcrumb?.querySelector("a")?.getBoundingClientRect().left ?? -1,
             breadcrumbPaddingLeft: breadcrumb ? Number.parseFloat(getComputedStyle(breadcrumb).paddingLeft) : -1,
             breadcrumbBackground: breadcrumb ? getComputedStyle(breadcrumb).backgroundColor : "missing",
         };
     });
-    await check(dashboardSurface.contentWidth >= dashboardSurface.viewport - 350,
+    await check(dashboardSurface.containerWidth >= dashboardSurface.viewport - 1
+        && dashboardSurface.parentWidth >= dashboardSurface.viewport - 1
+        && dashboardSurface.contentWidth >= dashboardSurface.viewport - 350,
         "Admin dashboard does not use the available desktop width: " + JSON.stringify(dashboardSurface));
     await check(dashboardSurface.breadcrumbBackground === "rgba(0, 0, 0, 0)"
         && Math.abs(dashboardSurface.breadcrumbTextLeft - dashboardSurface.contentLeft - dashboardSurface.contentPaddingLeft) <= 3,
