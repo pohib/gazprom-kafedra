@@ -735,6 +735,8 @@ img,video,iframe{max-width:100%}
 @media(max-width:640px){.homepage-hero-copy,.homepage-hero-title{min-width:0;max-width:100%}.homepage-hero-title{overflow-wrap:anywhere;word-break:normal;hyphens:auto}}
 
 
+.news-modal-overlay.hidden,.news-full-image.hidden{display:none!important}
+
 /* FINAL PUBLIC-PAGE REGRESSION OVERRIDES.
    This file is loaded after styles.css/page-polish.css; keep final visual decisions here. */
 .homepage-content{padding-top:clamp(1.1rem,2.4vw,2rem)!important}
