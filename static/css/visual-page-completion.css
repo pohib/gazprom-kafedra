@@ -971,3 +971,10 @@ img,video,iframe{max-width:100%}
 @media(max-width:640px){
  .homepage-about-card.feature-card .feature-image{height:clamp(145px,42vw,175px)!important;margin-bottom:1rem!important}
 }
+
+/* Narrow feature-card copy must wrap inside the glass surface. */
+.homepage-about-card.feature-card,.homepage-about-card.feature-card *{min-width:0;box-sizing:border-box}
+.homepage-about-card.feature-card .feature-text{
+ display:block;width:100%!important;max-width:100%!important;min-width:0!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal
+}
