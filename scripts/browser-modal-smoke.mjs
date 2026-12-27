@@ -1012,12 +1012,15 @@ async function testNewsModal(viewport, suffix) {
     const scrollbar = await panel.evaluate(element => {
         const style = getComputedStyle(element);
         const gallery = element.querySelector(".news-modal-gallery");
+        const galleryStyle = gallery ? getComputedStyle(gallery) : null;
         return { width: style.scrollbarWidth, color: style.scrollbarColor,
             overflowX: style.overflowX, clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+            galleryOverflowX: galleryStyle?.overflowX ?? "missing",
             galleryClientWidth: gallery?.clientWidth ?? 0, galleryScrollWidth: gallery?.scrollWidth ?? 0 };
     });
     await check(scrollbar.width === "thin", suffix + " news: scrollbar is not styled thin");
-    await check(scrollbar.overflowX === "hidden" && scrollbar.scrollWidth <= scrollbar.clientWidth + 1
+    await check(scrollbar.overflowX === "hidden" && scrollbar.galleryOverflowX === "hidden"
+        && scrollbar.scrollWidth <= scrollbar.clientWidth + 1
         && scrollbar.galleryScrollWidth <= scrollbar.galleryClientWidth + 1,
         suffix + " news: horizontal gallery overflow escaped the modal panel: " + JSON.stringify(scrollbar));
     await page.screenshot({ path: outputDir + "/news-" + suffix + ".png", fullPage: false });

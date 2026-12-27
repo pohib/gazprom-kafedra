@@ -1020,7 +1020,7 @@ img,video,iframe{max-width:100%}
 .news-modal-gallery{position:relative;z-index:2;order:1;flex:0 0 auto!important;pointer-events:auto}
 .news-modal-content{position:relative;z-index:1;order:2;flex:0 0 auto!important}
 
-.news-modal-gallery{max-height:none!important;overflow:visible!important}
+.news-modal-gallery{max-height:none!important;overflow:hidden!important}
 .news-modal-gallery-item{height:auto!important}
 
 
@@ -1080,7 +1080,7 @@ img,video,iframe{max-width:100%}
 
 /* A single calendar result gets an editorial split layout instead of a narrow orphan card. */
 .calendar-event-list:has(> .calendar-event-card:only-child){
- display:grid!important;grid-template-columns:minmax(0,min(100%,860px))!important;
+ display:grid!important;grid-template-columns:minmax(0,min(100%,561px))!important;
  justify-content:center!important;align-items:stretch
 }
 .calendar-event-list>.calendar-event-card:only-child{
