@@ -472,6 +472,7 @@ img,video,iframe{max-width:100%}
 .plan-semester-rail button[aria-pressed=true],.plan-semester-rail button.active{background:#075B91;color:#fff}
 .professors-section{margin-top:5rem!important}
 .professors-heading h2{font-size:clamp(2rem,4vw,3rem)!important;letter-spacing:-.05em}
+@media(max-width:480px){.professors-heading h2{font-size:clamp(1.35rem,7vw,1.8rem)!important;overflow-wrap:anywhere}.software-library{min-width:0}.software-library>.bg-white{padding:1rem!important}.software-library>.bg-white>.grid{grid-template-columns:minmax(0,1fr)!important;gap:.8rem!important}.software-library .software-card{width:100%;min-width:0}.software-library .software-card>div:nth-child(2){padding:1rem!important}}
 .professor-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .professor-card{overflow:hidden;border:1px solid var(--editorial-line);border-radius:17px;background:#fff;box-shadow:0 10px 25px rgba(7,48,78,.06);transition:transform .3s var(--editorial-ease),box-shadow .3s ease}
 .professor-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(7,48,78,.12)}
