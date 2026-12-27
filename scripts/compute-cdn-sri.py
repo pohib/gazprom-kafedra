@@ -4,8 +4,8 @@ import hashlib
 import time
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 EXPECTED_SRI = {
