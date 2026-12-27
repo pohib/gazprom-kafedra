@@ -19,6 +19,7 @@ from .csp import MAX_CSP_REPORT_BYTES
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
 from .validators import MAX_UPLOAD_SIZE, validate_uploaded_image
+from halloffame.models import Graduate
 
 
 class UniqueVisitMiddlewareTests(TestCase):
@@ -126,6 +127,19 @@ class PageTemplateSmokeTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(PlanEvent.objects.count(), 0)
+
+    def test_graduates_empty_state_renders_the_full_editorial_composition(self):
+        self.assertEqual(Graduate.objects.count(), 0)
+
+        response = self.client.get(reverse("graduates"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_graduates"], 0)
+        self.assertContains(response, 'class="empty-state"')
+        self.assertContains(response, 'id="graduates-empty-title"')
+        self.assertContains(response, 'class="empty-state-pillars"')
+        self.assertContains(response, "Следующая история успеха может начаться здесь")
+        self.assertNotContains(response, 'class="graduate-card"')
 
 
 @override_settings(
