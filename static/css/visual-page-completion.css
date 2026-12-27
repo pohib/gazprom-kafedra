@@ -20,20 +20,21 @@ img,video,iframe{max-width:100%}
  -webkit-backdrop-filter:blur(30px) saturate(1.65)!important;backdrop-filter:blur(30px) saturate(1.65)!important;
  transition:background .3s var(--editorial-ease),box-shadow .3s var(--editorial-ease)
 }
-.site-header:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.36),transparent 42%,rgba(0,121,194,.045))}
+.site-header:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.42),transparent 42%,rgba(0,121,194,.065));background-size:220% 100%;animation:editorial-header-sheen 24s ease-in-out infinite alternate;opacity:.9}
+@keyframes editorial-header-sheen{from{background-position:0% 50%}to{background-position:100% 50%}}
 .nav-item{transition:color .22s ease,background .22s ease,transform .22s var(--editorial-ease)}
 .nav-item:hover{transform:translateY(-1px)}
 .site-footer{position:relative;overflow:hidden;background:linear-gradient(125deg,#062C49,#0B4E79 68%,#0877B5)!important}
 
 .site-footer-inner{position:relative;z-index:1}
 [data-site-reveal]{opacity:1;transform:none}
-.site-motion-ready [data-site-reveal]{opacity:0;transform:translate3d(0,34px,0) scale(.985);filter:blur(5px);transition:opacity .72s var(--editorial-ease),transform .82s var(--editorial-ease),filter .72s var(--editorial-ease);will-change:opacity,transform}
+.site-motion-ready [data-site-reveal]{opacity:0;transform:translate3d(0,18px,0) scale(.99);filter:blur(2px);transition:opacity 320ms var(--editorial-ease),transform 320ms var(--editorial-ease),filter 320ms var(--editorial-ease);will-change:opacity,transform}
 .site-motion-ready [data-site-reveal].is-revealed{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
 .site-motion-ready :is(.admission-step,.news-card,.calendar-event-card,.graduate-card,.professor-card,.achievement-section)[data-site-reveal]{transition-delay:var(--reveal-delay,0ms)}
 @keyframes editorial-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes editorial-line{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
 @keyframes editorial-pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,121,194,.18)}50%{box-shadow:0 0 0 9px rgba(0,121,194,0)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-motion-ready [data-site-reveal]{opacity:1;transform:none;filter:none;transition:none}.site-header,:where(a,button){transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.site-motion-ready [data-site-reveal]{opacity:1;transform:none;filter:none;transition:none;will-change:auto}.site-header,.site-header:before,.site-header:after,:where(a,button){transition:none!important;animation:none!important}}
 /* HOME — compact programme introduction, aligned media and consistent content grid. */
 .homepage-content{width:100%;max-width:none;margin-inline:auto;padding:0 clamp(1rem,3vw,2.5rem)!important;box-sizing:border-box}
 .homepage-hero{position:relative;isolation:isolate;width:min(100%,1500px);min-height:clamp(480px,60vh,600px);margin:0 auto clamp(3rem,5vw,4.5rem)!important;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:0 0 28px 28px;background:#062D49!important;box-shadow:0 24px 60px rgba(5,38,64,.18)!important}

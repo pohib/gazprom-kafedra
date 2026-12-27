@@ -1619,14 +1619,21 @@ async function testSiteMotionSystem() {
             revealedCount: document.querySelectorAll("[data-site-reveal].is-revealed").length,
             legacyClasses: document.querySelectorAll(".wow, .animate__animated").length,
             headerAnimation: getComputedStyle(header).animationName,
-            headerPseudoAnimation: getComputedStyle(header, "::after").animationName,
+            headerSheenAnimation: getComputedStyle(header, "::before").animationName,
+            headerSheenDuration: getComputedStyle(header, "::before").animationDuration,
             revealDelay: getComputedStyle(document.querySelector("[data-site-reveal]")).transitionDelay,
         };
     });
     await check(initial.revealCount >= 8, "site motion: expected meaningful page-section reveal coverage");
     await check(initial.legacyClasses === 0, "site motion: legacy animation classes remain in the homepage");
-    await check(initial.headerAnimation === "none" && initial.headerPseudoAnimation === "none",
-        "site motion: navigation must not run perpetual decorative animations");
+    await check(initial.headerAnimation === "none" && initial.headerSheenAnimation === "editorial-header-sheen",
+        "site motion: navigation should use only the subtle branded light-sheen animation");
+    await check(Number.parseFloat(initial.headerSheenDuration) >= 20,
+        "site motion: header sheen must remain slow and unobtrusive");
+    const revealDuration = await page.locator("[data-site-reveal]").first().evaluate(element =>
+        getComputedStyle(element).transitionDuration.split(",").map(value => Number.parseFloat(value) * 1000));
+    await check(revealDuration.every(value => value > 0 && value <= 360),
+        "site motion: section reveals must stay responsive rather than sluggish: " + JSON.stringify(revealDuration));
     await check(initial.revealDelay.split(",").every(value => Number.parseFloat(value) >= 0),
         "site motion: reveal staggering must use a non-negative, explicit delay");
     const revealItems = await page.locator("[data-site-reveal]").all();
@@ -1651,12 +1658,15 @@ async function testSiteMotionSystem() {
         opacity: getComputedStyle(element).opacity,
         transform: getComputedStyle(element).transform,
         transitionDuration: getComputedStyle(element).transitionDuration,
+        headerSheenDuration: getComputedStyle(document.querySelector("nav.site-header"), "::before").animationDuration,
         hidden: element.getBoundingClientRect().width === 0,
     }));
     await check(reduced.opacity === "1" && reduced.transform === "none",
         "site motion: reduced-motion content must remain immediately visible: " + JSON.stringify(reduced));
     await check(reduced.transitionDuration.split(",").every(value => Number.parseFloat(value) === 0),
         "site motion: reduced-motion transitions must be disabled: " + JSON.stringify(reduced));
+    await check(reduced.headerSheenDuration.split(",").every(value => Number.parseFloat(value) === 0),
+        "site motion: decorative header sheen must stop for reduced-motion users: " + JSON.stringify(reduced));
     await reducedContext.close();
     return { label: "site-motion-system", status: "passed", revealCoverage: initial.revealCount, reducedMotion: "passed" };
 }
