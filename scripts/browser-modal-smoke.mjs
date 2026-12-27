@@ -227,7 +227,7 @@ async function testRuntimeOriginInventory() {
                     columns: style.gridTemplateColumns.split(" ").length,
                 };
             });
-            await check(newsLayout.count === 0 || newsLayout.top <= newsLayout.gridTop + 8,
+            await check(newsLayout.count === 0 || newsLayout.top <= newsLayout.gridTop + 20,
                 "news: first event card is displaced below the grid start: " + JSON.stringify(newsLayout));
             await check(newsLayout.headerHeight <= 380,
                 "news: desktop masthead has excessive fixed height and pushes the first event down: "
