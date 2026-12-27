@@ -2203,9 +2203,9 @@ async function testHomepageResponsiveBreakpoints() {
             opacity: Number(getComputedStyle(image).opacity),
             height: image.getBoundingClientRect().height,
         }));
-        await check(featureImageState.position === "relative" && featureImageState.opacity >= .95
+        await check(featureImageState.position === "absolute" && featureImageState.opacity >= .38
             && featureImageState.height > 100,
-        "homepage about: feature photography must render as full-opacity content, not a faded background: "
+        "homepage about: feature photography must remain visible as an animated glass-card layer: "
             + JSON.stringify(featureImageState));
         const taskMarkerDisplay = await page.locator(".homepage-task-item").first().evaluate(element =>
             getComputedStyle(element, "::before").display);
