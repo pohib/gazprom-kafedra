@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     staggerTargets.forEach((item, index) => {
         item.setAttribute('data-site-reveal', '');
-        item.style.setProperty('--reveal-delay', (index % 6) * 65 + 'ms');
+        item.style.setProperty('--reveal-delay', (index % 6) * 52 + 'ms');
     });
     const revealItems = document.querySelectorAll('[data-site-reveal]');
 

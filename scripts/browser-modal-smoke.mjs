@@ -1568,6 +1568,12 @@ async function testMobileNavigation() {
         "mobile navigation: page scrolling was not locked");
     await check(await menu.locator("a").first().evaluate(element => element === document.activeElement),
         "mobile navigation: focus was not moved into the menu");
+    await page.keyboard.press("Shift+Tab");
+    await check(await menu.locator("a").last().evaluate(element => element === document.activeElement),
+        "mobile navigation: Shift+Tab escaped the menu from its first link");
+    await page.keyboard.press("Tab");
+    await check(await menu.locator("a").first().evaluate(element => element === document.activeElement),
+        "mobile navigation: Tab did not wrap from the last link to the first");
     await page.keyboard.press("Escape");
     await check(await menu.isHidden(), "mobile navigation: Escape did not close the menu");
     await check(await toggle.evaluate(element => element === document.activeElement),
@@ -1606,13 +1612,23 @@ async function testSiteMotionSystem() {
     const response = await page.goto(baseURL + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
     await check(Boolean(response) && response.status() < 400, "site motion: homepage failed to load");
     await page.waitForFunction(() => document.documentElement.classList.contains("site-motion-ready"));
-    const initial = await page.evaluate(() => ({
-        revealCount: document.querySelectorAll("[data-site-reveal]").length,
-        revealedCount: document.querySelectorAll("[data-site-reveal].is-revealed").length,
-        legacyClasses: document.querySelectorAll(".wow, .animate__animated").length,
-    }));
+    const initial = await page.evaluate(() => {
+        const header = document.querySelector("nav.site-header");
+        return {
+            revealCount: document.querySelectorAll("[data-site-reveal]").length,
+            revealedCount: document.querySelectorAll("[data-site-reveal].is-revealed").length,
+            legacyClasses: document.querySelectorAll(".wow, .animate__animated").length,
+            headerAnimation: getComputedStyle(header).animationName,
+            headerPseudoAnimation: getComputedStyle(header, "::after").animationName,
+            revealDelay: getComputedStyle(document.querySelector("[data-site-reveal]")).transitionDelay,
+        };
+    });
     await check(initial.revealCount >= 8, "site motion: expected meaningful page-section reveal coverage");
     await check(initial.legacyClasses === 0, "site motion: legacy animation classes remain in the homepage");
+    await check(initial.headerAnimation === "none" && initial.headerPseudoAnimation === "none",
+        "site motion: navigation must not run perpetual decorative animations");
+    await check(initial.revealDelay.split(",").every(value => Number.parseFloat(value) >= 0),
+        "site motion: reveal staggering must use a non-negative, explicit delay");
     const revealItems = await page.locator("[data-site-reveal]").all();
     for (const item of revealItems) {
         await item.scrollIntoViewIfNeeded();
