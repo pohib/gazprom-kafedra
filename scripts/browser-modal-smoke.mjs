@@ -1264,7 +1264,7 @@ async function testGraduatesEditorialResponsive() {
             const hover = await action.evaluate(element => {
                 const style = getComputedStyle(element);
                 const parse = value => {
-                    const match = value.match(/[\\d.]+/g) || [];
+                    const match = value.match(/[\d.]+/g) || [];
                     return match.map(Number);
                 };
                 const foreground = parse(style.color);
