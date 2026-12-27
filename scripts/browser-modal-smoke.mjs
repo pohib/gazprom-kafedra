@@ -111,6 +111,27 @@ async function testRuntimeOriginInventory() {
         }));
         await check(visualFoundation.stylesheet, item.name + ": shared visual foundation stylesheet was not loaded");
         await check(visualFoundation.fontFamily.includes("Montserrat"), item.name + ": shared typography is not applied");
+        const heroHeadingAudit = await page.evaluate(() => Array.from(document.querySelectorAll(
+            "main h1, main .page-title, .homepage-hero-title, .admission-hero-title, .news-page-title, "
+                + ".calendar-hero-title, .achievements-page-title, .event-detail-title, .graduates-header h1, "
+                + ".partners-page-title, .contact-page-title",
+        )).filter(element => {
+            const style = getComputedStyle(element);
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+        }).map(element => ({
+            heading: element.textContent.trim().replace(/\\s+/g, " ").slice(0, 90),
+            color: getComputedStyle(element).color,
+            backgroundImage: getComputedStyle(element).backgroundImage,
+        })));
+        const blueHeroHeadings = heroHeadingAudit.filter(heading =>
+            heading.color === "rgb(0, 121, 194)" || heading.backgroundImage.includes("gradient"),
+        );
+        await check(
+            blueHeroHeadings.length === 0,
+            item.name + ": saturated blue or gradient hero heading violates the visual contract: "
+                + JSON.stringify(blueHeroHeadings),
+        );
         if (item.name === "home") {
             const heroImage = page.locator(".homepage-hero-visual img");
             await check((await heroImage.getAttribute("alt"))?.trim().length > 8, "home: hero image has no useful alternative text");
