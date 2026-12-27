@@ -575,3 +575,52 @@ class AdminLoginRateLimitTests(TestCase):
             self.assertFalse(form.is_valid())
 
         self.assertIn("Вход временно недоступен.", str(form.non_field_errors()))
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class AdminPasswordHashingTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.user_model = get_user_model()
+
+    def test_argon2id_is_the_preferred_password_hasher(self):
+        from django.contrib.auth.hashers import get_hasher
+
+        hasher = get_hasher("default")
+        self.assertEqual(hasher.algorithm, "argon2")
+        self.assertIn("$argon2id$", hasher.encode("Example-Admin-Password-2026", "test-salt"))
+
+    def test_new_admin_passwords_are_stored_with_argon2id(self):
+        from django.contrib.auth.hashers import identify_hasher
+
+        user = self.user_model.objects.create_superuser(
+            username="argon-admin",
+            email="argon-admin@example.test",
+            password="New-Admin-Password-2026",
+        )
+
+        self.assertEqual(identify_hasher(user.password).algorithm, "argon2")
+        self.assertIn("$argon2id$", user.password)
+
+    def test_successful_login_upgrades_legacy_pbkdf2_password_hash(self):
+        from django.contrib.auth import authenticate
+        from django.contrib.auth.hashers import identify_hasher, make_password
+
+        password = "Legacy-Admin-Password-2026"
+        user = self.user_model.objects.create_superuser(
+            username="legacy-admin",
+            email="legacy-admin@example.test",
+            password="temporary-password",
+        )
+        self.user_model.objects.filter(pk=user.pk).update(
+            password=make_password(password, hasher="pbkdf2_sha256")
+        )
+
+        authenticated_user = authenticate(username=user.username, password=password)
+
+        self.assertIsNotNone(authenticated_user)
+        user.refresh_from_db()
+        self.assertEqual(identify_hasher(user.password).algorithm, "argon2")
+        self.assertIn("$argon2id$", user.password)
+        self.assertTrue(user.check_password(password))
