@@ -1278,3 +1278,30 @@ body:not(.admin-login-page) #content {
         margin:0!important;
     }
 }
+
+
+/* Remove Django's default colored breadcrumb strip while retaining our custom breadcrumb content. */
+body:not(.admin-login-page) .breadcrumbs {
+    border:0!important;
+    background:transparent!important;
+    color:var(--admin-muted)!important;
+    box-shadow:none!important;
+}
+body:not(.admin-login-page) .breadcrumbs a {
+    color:var(--admin-blue-deep)!important;
+}
+#changelist-filter details > summary {
+    list-style:none!important;
+}
+#changelist-filter details > summary::-webkit-details-marker {
+    display:none!important;
+}
+#changelist-filter details > summary::marker {
+    content:""!important;
+    color:transparent!important;
+    font-size:0!important;
+}
+#changelist-filter details > summary::before {
+    display:none!important;
+    content:none!important;
+}
