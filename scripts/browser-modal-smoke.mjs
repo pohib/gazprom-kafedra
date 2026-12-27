@@ -216,17 +216,22 @@ async function testRuntimeOriginInventory() {
                 const rect = card.getBoundingClientRect();
                 const gridRect = grid.getBoundingClientRect();
                 const style = getComputedStyle(card);
+                const header = document.querySelector(".news-page-header");
                 return {
                     count: grid.querySelectorAll(":scope > .news-card").length,
                     width: rect.width,
                     top: rect.top,
                     gridTop: gridRect.top,
+                    headerHeight: header?.getBoundingClientRect().height ?? 0,
                     display: style.display,
                     columns: style.gridTemplateColumns.split(" ").length,
                 };
             });
             await check(newsLayout.count === 0 || newsLayout.top <= newsLayout.gridTop + 8,
                 "news: first event card is displaced below the grid start: " + JSON.stringify(newsLayout));
+            await check(newsLayout.headerHeight <= 380,
+                "news: desktop masthead has excessive fixed height and pushes the first event down: "
+                    + JSON.stringify(newsLayout));
             if (newsLayout.count === 1) {
                 await check(newsLayout.width >= 900 && newsLayout.display === "grid" && newsLayout.columns === 2,
                     "news: a single publication must use the wide featured editorial layout on desktop: "
@@ -2105,9 +2110,13 @@ async function testHomepageResponsiveBreakpoints() {
             const title = element.querySelector(".homepage-hero-title");
             const titleRect = title.getBoundingClientRect();
             const copy = element.querySelector(".homepage-hero-copy").getBoundingClientRect();
+            const header = document.querySelector(".site-header")?.getBoundingClientRect();
             return {
                 height: hero.height,
                 width: hero.width,
+                top: hero.top,
+                radius: getComputedStyle(element).borderRadius,
+                headerBottom: header?.bottom ?? 0,
                 titleWidth: title.clientWidth,
                 titleScrollWidth: title.scrollWidth,
                 titleLeft: titleRect.left - copy.left,
@@ -2123,6 +2132,12 @@ async function testHomepageResponsiveBreakpoints() {
         await check(heroGeometry.height <= heroHeightLimit,
             "homepage hero: first screen is taller than the editorial layout allows at " + width + "px: "
                 + JSON.stringify(heroGeometry));
+        if (width <= 640) {
+            await check(heroGeometry.top >= heroGeometry.headerBottom + 8
+                && parseFloat(heroGeometry.radius) >= 18,
+                "homepage hero: mobile hero must sit below the fixed header and keep all four rounded corners: "
+                    + JSON.stringify(heroGeometry));
+        }
         await check(heroGeometry.titleScrollWidth <= heroGeometry.titleWidth + 1
             && heroGeometry.titleLeft >= -1 && heroGeometry.titleRight <= heroGeometry.copyWidth + 1
             && heroGeometry.titleTop >= -1 && heroGeometry.titleBottom <= heroGeometry.height + 1
