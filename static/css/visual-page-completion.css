@@ -947,3 +947,27 @@ img,video,iframe{max-width:100%}
 .homepage-about-card.feature-card:before{
  background:linear-gradient(115deg,rgba(255,255,255,.86) 0%,rgba(255,255,255,.66) 42%,rgba(255,255,255,.16) 100%)!important
 }
+
+
+/* Restore the original editorial intent: visible photography is card content, not a faint watermark. */
+.homepage-about-card.feature-card{display:flex!important;flex-direction:column!important;min-height:0!important}
+.homepage-about-card.feature-card:before{
+ z-index:0!important;background:radial-gradient(ellipse at 92% 8%,rgba(83,165,215,.12),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.28),rgba(231,242,250,.12))!important
+}
+.homepage-about-card.feature-card .feature-image{
+ position:relative!important;inset:auto!important;display:block!important;z-index:1!important;
+ flex:0 0 auto!important;width:100%!important;height:clamp(160px,18vw,190px)!important;max-width:none!important;
+ margin:0 0 1.15rem!important;opacity:1!important;object-fit:cover!important;object-position:center;
+ border:1px solid rgba(255,255,255,.8);border-radius:16px!important;mask-image:none!important;
+ filter:saturate(1.08) contrast(1.02)!important;transform:translateZ(0) scale(1)!important;
+ animation:homepageFeatureImageIn .72s cubic-bezier(.2,.7,.2,1) both!important;
+ transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .4s ease!important
+}
+.homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{
+ opacity:1!important;filter:saturate(1.16) contrast(1.04)!important;transform:translateZ(0) scale(1.035)!important
+}
+.homepage-about-card.feature-card>:not(.feature-image){position:relative;z-index:1}
+@keyframes homepageFeatureImageIn{from{opacity:1;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:640px){
+ .homepage-about-card.feature-card .feature-image{height:clamp(145px,42vw,175px)!important;margin-bottom:1rem!important}
+}
