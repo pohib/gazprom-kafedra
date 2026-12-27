@@ -1066,14 +1066,31 @@ async function testAchievementsEditorial() {
         && await firstPanel.isVisible() && !(await secondPanel.isVisible()),
         "achievements: initial tab and panel state are inconsistent");
     await tabs.nth(1).click();
-    await check(await tabs.nth(1).getAttribute("aria-selected") === "true"
-        && await tabs.nth(0).getAttribute("aria-selected") === "false"
-        && await secondPanel.isVisible() && !(await firstPanel.isVisible()),
-        "achievements: selecting the second reporting period did not switch panels");
+    await page.waitForFunction(() => {
+        const tab = document.querySelector("#achievements-tab-2023");
+        const panel = document.querySelector("#achievements-panel-2023");
+        return tab?.getAttribute("aria-selected") === "true"
+            && panel && getComputedStyle(panel).display !== "none";
+    }, null, { timeout: 3000 });
+    const switchedState = await page.evaluate(() => ({
+        selected: document.querySelector("#achievements-tab-2023")?.getAttribute("aria-selected"),
+        firstSelected: document.querySelector("#achievements-tab-2022")?.getAttribute("aria-selected"),
+        firstDisplay: getComputedStyle(document.querySelector("#achievements-panel-2022")).display,
+        secondDisplay: getComputedStyle(document.querySelector("#achievements-panel-2023")).display,
+    }));
+    await check(switchedState.selected === "true" && switchedState.firstSelected === "false"
+        && switchedState.firstDisplay === "none" && switchedState.secondDisplay !== "none",
+        "achievements: selecting the second reporting period did not switch panels: " + JSON.stringify(switchedState));
     await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(() => {
+        const tab = document.querySelector("#achievements-tab-2022");
+        const panel = document.querySelector("#achievements-panel-2022");
+        return tab?.getAttribute("aria-selected") === "true"
+            && tab === document.activeElement && panel && getComputedStyle(panel).display !== "none";
+    }, null, { timeout: 3000 });
     await check(await tabs.nth(0).getAttribute("aria-selected") === "true"
         && await tabs.nth(0).evaluate(element => element === document.activeElement)
-        && await firstPanel.isVisible(),
+        && await firstPanel.isVisible() && !(await secondPanel.isVisible()),
         "achievements: left-arrow tab navigation did not restore the first period");
 
     const slider = page.locator(".achievements-slider");
