@@ -569,9 +569,9 @@ fieldset.module.aligned > .description {
         max-width: 100%;
     }
     .submit-row {
-        position: sticky;
-        bottom: 0;
-        margin: 0 -1px;
+        position: static;
+        bottom: auto;
+        margin: 0;
     }
     .submit-row input {
         flex: 1 1 auto;

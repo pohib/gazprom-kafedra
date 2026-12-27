@@ -35,8 +35,18 @@ class NewsAdmin(admin.ModelAdmin):
     ordering = ('-date',)
     inlines = (NewsImageInline,)
     fieldsets = (
-        (None, {
-            'fields': ('title', 'body', 'date', 'views', 'is_published', 'source_id', 'is_title_edited', 'is_body_edited', 'is_images_edited', 'auto_title_sentences',)
+        ('Материал новости', {
+            'description': 'Подготовьте заголовок и основной текст публикации. Изменения сохраняются как единый материал.',
+            'fields': ('title', 'body'),
+        }),
+        ('Публикация', {
+            'description': 'Управляйте датой выхода и видимостью материала на публичном сайте.',
+            'fields': ('date', 'is_published'),
+        }),
+        ('Редактура и синхронизация', {
+            'description': 'Служебные параметры VK и ручной фиксации изменений. Обычно их не требуется менять.',
+            'classes': ('collapse',),
+            'fields': ('views', 'source_id', 'is_title_edited', 'is_body_edited', 'is_images_edited', 'auto_title_sentences'),
         }),
     )
     readonly_fields = ('source_id',)

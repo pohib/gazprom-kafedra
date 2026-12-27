@@ -9,9 +9,15 @@
     {{ block.super }}
 {% endblock %}
 
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'admin/js/admin-editor.js' %}" defer></script>
+{% endblock %}
+
 {% block responsive %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin-editor.css' %}">
 {% endblock %}
 
 {% block branding %}

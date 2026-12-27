@@ -68,6 +68,12 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, 'name="body"')
         self.assertContains(response, 'class="submit-row"')
         self.assertContains(response, "Сохранить")
+        self.assertContains(response, 'class="admin-editor"')
+        self.assertContains(response, 'data-admin-editor-intro')
+        self.assertContains(response, "Материал новости")
+        self.assertContains(response, "Редактура и синхронизация")
+        self.assertContains(response, "admin-editor.css")
+        self.assertContains(response, "admin-editor.js")
 
     def test_admin_visual_fuzz_titles_are_escaped_and_layout_hooks_survive(self):
         payloads = [
