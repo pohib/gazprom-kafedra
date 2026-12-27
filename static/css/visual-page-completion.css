@@ -277,6 +277,67 @@ main{overflow:clip}
 .achievements-page .achievements-slider>div:last-child{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:52px;margin:0!important;background:#fff}
 .achievements-page .achievements-slider button[aria-pressed]{width:9px;height:9px;min-width:9px;min-height:9px;padding:0;border:0;border-radius:50%;background:#A9BDCA}
 .achievements-page .achievements-slider button[aria-pressed=true]{width:23px;min-width:23px;border-radius:9px;background:#0079C2}
+/* ACHIEVEMENTS refinement — make results feel like an industry annual report, not generic cards. */
+.achievements-page{padding-bottom:clamp(3rem,7vw,6rem)}
+.achievements-page-header{position:relative;width:100%;margin:0 auto}
+.achievements-page-header:before{display:block;width:52px;height:4px;margin:0 0 1.15rem;border-radius:4px;background:#0079C2;content:""}
+.achievements-page-title{margin:0 0 .85rem!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:left!important;text-shadow:none!important}
+.achievements-page-intro{margin:0;color:#58748A}
+.achievements-page .achievements-period-tabs{gap:.35rem}
+.achievements-page .achievements-period-tabs li{margin:0!important}
+.achievements-page .achievements-period-tabs a{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.65rem 1rem;border:1px solid transparent;border-radius:9px;color:#49677C;font-size:.88rem;font-weight:800;text-decoration:none;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.achievements-page .achievements-period-tabs a:hover{border-color:#D7E8F2;background:#F2F8FC;color:#075B91}
+.achievements-page .achievements-period-tabs a[aria-selected=true]{border-color:#075B91;background:#075B91;color:#fff;box-shadow:0 6px 16px rgba(0,91,145,.18)}
+.achievements-page .achievement-section{margin-bottom:1.35rem!important}
+.achievements-page .achievement-section>h2{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem!important}
+.achievements-page .achievement-section>h2:before{width:4px;height:1.35em;border-radius:4px;background:#0079C2;content:""}
+.achievements-page .achievement-awards>div:not(:first-child){position:relative;padding:1.2rem 1.35rem!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.achievements-page .achievement-awards>div:not(:first-child):hover{transform:translateY(-3px);border-color:#D8C68E;box-shadow:0 12px 24px rgba(87,67,23,.08)}
+.achievements-page .achievement-medal{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid rgba(151,117,43,.18);border-radius:14px;background:rgba(255,255,255,.72);font-size:1.2rem}
+.achievements-page .achievement-awards h3{color:#243F55;font-size:1.02rem;line-height:1.4}
+.achievements-page .achievement-awards p{color:#64798A;font-size:.9rem;line-height:1.55}
+.achievements-page .achievement-research>div{display:grid;grid-template-columns:minmax(76px,.22fr) minmax(0,1fr);align-items:center;gap:1.1rem;padding:1rem 0;border-bottom:1px solid #E6EDF2}
+.achievements-page .achievement-research>div:last-child{border-bottom:0}
+.achievements-page .achievement-research>div>div:first-child{color:#0079C2;font-size:clamp(2.6rem,5vw,4.2rem);font-weight:900;letter-spacing:-.075em;line-height:1}
+.achievements-page .achievement-research>div>div:last-child p:first-child{margin:0 0 .2rem;color:#173E5A;font-size:1.02rem;font-weight:850}
+.achievements-page .achievement-research>div>div:last-child p:last-child{margin:0;color:#6A8091;font-size:.88rem;line-height:1.55}
+.achievements-page .achievement-professional>div>div{position:relative;display:flex;flex-direction:column;min-width:0;padding:1.35rem!important;border-top:3px solid #9CC9E1!important;transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.achievements-page .achievement-professional>div>div:hover{transform:translateY(-4px);border-top-color:#0079C2!important;box-shadow:0 15px 28px rgba(7,48,78,.09)}
+.achievements-page .achievement-professional h3{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;color:#07517F;font-size:.95rem;font-weight:900;letter-spacing:.035em}
+.achievements-page .achievement-professional h3 i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#E6F3FA;color:#0079C2}
+.achievements-page .achievement-professional>div>div>p{margin:0 0 .8rem;color:#284D67;font-size:.88rem;font-weight:800}
+.achievements-page .achievement-professional ul{display:grid;gap:.55rem;margin-top:auto;padding-left:1.1rem;color:#5D7486;font-size:.86rem;line-height:1.65}
+.achievements-page .achievement-professional li::marker{color:#0079C2}
+.achievements-page .achievement-gallery img{background:#EAF2F7}
+.achievements-page .achievement-student-slider>div:first-child{align-items:flex-start!important;gap:1.2rem}
+.achievements-page .achievement-student-slider>div:first-child>div:first-child{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:16px;background:#E7F3FA;color:#075B91}
+.achievements-page .achievement-student-slider>div:first-child>div:first-child i{font-size:1.7rem!important}
+.achievements-page .achievement-student-slider>div:first-child h2{color:var(--editorial-navy);font-size:clamp(1.35rem,2.5vw,2rem);font-weight:900;letter-spacing:-.04em;line-height:1.15}
+.achievements-page .achievement-student-slider>div:first-child p{max-width:760px;color:#62798B;font-size:.96rem;line-height:1.7}
+.achievements-page .achievements-slider>button:focus-visible,.achievements-page .achievements-slider button[aria-pressed]:focus-visible,.achievements-page .achievements-period-tabs a:focus-visible{outline:3px solid rgba(0,121,194,.38);outline-offset:3px}
+.achievements-page .achievements-slider>button{cursor:pointer}
+.achievements-page .achievements-slider>button:active{transform:translateY(-50%) scale(.96)}
+.achievements-page .achievement-gallery img:focus-visible{outline:3px solid #0079C2;outline-offset:3px}
+@media(max-width:700px){
+ .achievements-page-header{padding:2.5rem 1rem 1.5rem!important}
+ .achievements-page-title{font-size:clamp(2.4rem,11vw,3.4rem)!important}
+ .achievements-page .achievements-content{width:calc(100% - 1rem)!important}
+ .achievements-page .achievement-section{padding:1.1rem!important;border-radius:15px!important}
+ .achievements-page .achievement-research>div{grid-template-columns:74px minmax(0,1fr);gap:.75rem}
+ .achievements-page .achievement-research>div>div:first-child{font-size:2.7rem}
+ .achievements-page .achievement-professional>div>div{padding:1rem!important}
+ .achievements-page .achievement-student-slider>div:first-child{gap:.8rem}
+ .achievements-page .achievement-student-slider>div:first-child>div:first-child{width:46px;height:46px}
+ .achievements-page .achievements-slider{height:clamp(260px,72vw,430px);grid-template-rows:minmax(0,1fr) 48px;border-radius:15px}
+ .achievements-page .achievements-slider>button{width:40px;height:40px;font-size:1.7rem}
+ .achievements-page .achievements-slider>button:first-of-type{left:.55rem}
+ .achievements-page .achievements-slider>button:nth-of-type(2){right:.55rem}
+ .achievements-page .achievements-slider>div:last-child{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ .achievements-page .achievement-awards>div:not(:first-child),.achievements-page .achievement-professional>div>div,.achievements-page .achievement-gallery img,.achievements-page .achievements-slider>button,.achievements-page .achievements-period-tabs a{transition:none!important}
+ .achievements-page .achievement-awards>div:not(:first-child):hover,.achievements-page .achievement-professional>div>div:hover,.achievements-page .achievement-gallery img:hover{transform:none!important}
+}
 /* PARTNERS — map as a full-bleed feature with compact floating glass controls. */
 .partners-page{padding-bottom:4rem;background:linear-gradient(180deg,#F1F7FA,#fff 75%)}
 .partners-page-header{max-width:1240px;padding:clamp(3rem,7vw,6rem) 1rem 2rem!important}
