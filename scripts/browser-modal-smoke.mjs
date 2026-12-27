@@ -1718,15 +1718,15 @@ async function testHomepageResponsiveBreakpoints() {
             const element = document.querySelector(".homepage-hero-link");
             if (!element) return false;
             const style = getComputedStyle(element);
-            const color = style.color.match(/[\\d.]+/g)?.map(Number);
-            const background = style.backgroundColor.match(/[\\d.]+/g)?.map(Number);
+            const color = style.color.match(/[\d.]+/g)?.map(Number);
+            const background = style.backgroundColor.match(/[\d.]+/g)?.map(Number);
             return color?.length === 3 && background?.length === 3
                 && color.every(channel => channel >= 250)
                 && background[2] > background[0] * 1.4
                 && background[2] > background[1] * 1.2;
         }, null, { timeout: 2000 });
         const heroActionHover = await heroAction.evaluate(element => {
-            const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+            const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
             const luminance = channels => {
                 const linear = channels.map(channel => {
                     const value = channel / 255;
