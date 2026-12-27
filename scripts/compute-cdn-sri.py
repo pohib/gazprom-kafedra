@@ -1,9 +1,11 @@
 """Verify the exact pinned CDN bytes and their SRI attributes in templates."""
 import base64
 import hashlib
+import time
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 EXPECTED_SRI = {
@@ -14,6 +16,34 @@ EXPECTED_SRI = {
     "https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js":
         "sha384-xIMl+lkjsDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x",
 }
+
+
+def fetch_pinned_asset(url):
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "*/*",
+        "Accept-Encoding": "identity",
+        "Cache-Control": "no-cache",
+    }
+    retryable_statuses = {403, 408, 429, 500, 502, 503, 504}
+    for attempt in range(4):
+        request = Request(url, headers=headers)
+        try:
+            with urlopen(request, timeout=30) as response:
+                return response.geturl(), response.headers, response.read()
+        except HTTPError as error:
+            if error.code not in retryable_statuses or attempt == 3:
+                raise
+            print(f"CDN returned HTTP {error.code}; retrying pinned asset fetch ({attempt + 1}/3): {url}")
+        except (URLError, TimeoutError):
+            if attempt == 3:
+                raise
+            print(f"CDN request failed; retrying pinned asset fetch ({attempt + 1}/3): {url}")
+        time.sleep(2 ** (attempt + 1))
+    raise RuntimeError(f"Unable to retrieve pinned CDN asset: {url}")
 
 
 class IntegrityParser(HTMLParser):
@@ -51,12 +81,10 @@ def main():
         if url not in found:
             errors.append(f"Template reference missing for pinned asset: {url}")
 
-        request = Request(url, headers={"User-Agent": "gazprom-kafedra-sri-audit/1.0"})
-        with urlopen(request, timeout=30) as response:
-            final_url = urlsplit(response.geturl())
-            original_url = urlsplit(url)
-            content_type = response.headers.get("Content-Type", "").lower()
-            content = response.read()
+        final_url_value, headers, content = fetch_pinned_asset(url)
+        final_url = urlsplit(final_url_value)
+        original_url = urlsplit(url)
+        content_type = headers.get("Content-Type", "").lower()
 
         if final_url.scheme != "https" or final_url.hostname != original_url.hostname:
             errors.append(f"Unexpected redirect while retrieving pinned asset: {url}")
