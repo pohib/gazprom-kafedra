@@ -148,6 +148,18 @@ async function testRuntimeOriginInventory() {
             item.name + ": saturated blue or gradient hero heading violates the visual contract: "
                 + JSON.stringify(blueHeroHeadings),
         );
+        const mastheadAlignment = await page.evaluate(() => Array.from(document.querySelectorAll(
+            ".news-page-title,.achievements-page-title,.graduates-header h1,.partners-page-title,.contact-page-title,"
+                + ".admission-hero-title,.calendar-hero-title,.event-detail-title",
+        )).filter(element => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== "none";
+        }).map(element => ({
+            title: element.textContent.trim().replace(/\\s+/g, " ").slice(0, 72),
+            alignment: getComputedStyle(element).textAlign,
+        })).filter(item => item.alignment !== "center"));
+        await check(mastheadAlignment.length === 0,
+            item.name + ": public page masthead is not centered: " + JSON.stringify(mastheadAlignment));
         const revealItems = await page.locator("[data-site-reveal]:visible").all();
         for (const revealItem of revealItems) {
             await revealItem.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
