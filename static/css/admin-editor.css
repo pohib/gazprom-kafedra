@@ -38,3 +38,10 @@ body.change-form .submit-row input { min-height:42px; padding:0 18px; border-rad
 @media(max-width:800px) { .admin-editor-intro { align-items:flex-start; flex-direction:column; } .admin-editor-section .form-row { grid-template-columns:minmax(0,1fr); gap:7px; padding:13px 15px; } .admin-editor-section .form-row > label,.admin-editor-section .form-row label { padding:0; } .admin-editor-section .form-row textarea,.admin-editor-section .form-row .vLargeTextField { min-height:170px; } body.change-form .submit-row { position:static!important; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } body.change-form .submit-row input { width:100%; min-width:0; margin:0; padding:0 8px; } body.change-form .submit-row a.deletelink { grid-column:1/-1; } }
 @media(max-width:420px) { .admin-editor-intro { padding:17px; } .admin-editor-section > fieldset > h2 { padding:12px 15px; } body.change-form .submit-row { grid-template-columns:1fr; } body.change-form .submit-row a.deletelink { grid-column:auto; } }
 @media(prefers-reduced-motion:reduce) { .admin-editor-section .form-row input,.admin-editor-section .form-row select,.admin-editor-section .form-row textarea { transition:none; } }
+
+/* Keep Django's nested widget wrapper from constraining long-form fields to the native 40-column width. */
+.admin-editor-section .form-row>div{width:100%;min-width:0}
+.admin-editor-section .form-row .flex-container{display:grid;grid-template-columns:minmax(140px,.25fr) minmax(0,1fr);align-items:start;gap:14px;width:100%;min-width:0}
+.admin-editor-section .form-row .flex-container>label{padding:9px 0 0}
+.admin-editor-section .form-row textarea,.admin-editor-section .form-row .vLargeTextField{width:100%!important;min-width:0;max-width:100%}
+@media(max-width:800px){.admin-editor-section .form-row .flex-container{grid-template-columns:minmax(0,1fr);gap:7px}.admin-editor-section .form-row .flex-container>label{padding:0}}

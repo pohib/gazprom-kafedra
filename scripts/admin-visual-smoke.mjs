@@ -24,7 +24,7 @@ try {
     });
     const loginResponse = await page.goto(baseURL + "/admin/", { waitUntil: "domcontentloaded" });
     await check(loginResponse && loginResponse.status() < 400, "Admin login page did not load.");
-    await check(await page.locator(".admin-login-layout").count() === 1, "Custom login layout is missing.");
+    await check(await page.locator(".admin-login-card").count() === 1, "Custom login layout is missing.");
     const loginHeaderDisplay = await page.locator("#header").evaluate(element => getComputedStyle(element).display);
     await check(loginHeaderDisplay === "none", "Custom admin header must be hidden on the login page.");
     await check(await page.locator(".admin-login-card h1").textContent() === "Панель входа", "Minimal login panel heading is missing.");
@@ -52,7 +52,7 @@ try {
             document: document.documentElement.scrollWidth,
             body: document.body.scrollWidth,
             card: (() => {
-                const rect = document.querySelector(".admin-login-layout").getBoundingClientRect();
+                const rect = document.querySelector(".admin-login-card").getBoundingClientRect();
                 return { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width) };
             })(),
         }));

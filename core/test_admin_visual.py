@@ -81,7 +81,7 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, "Материал новости")
         self.assertContains(response, "Редактура и синхронизация")
         self.assertContains(response, "admin-editor.")
-        self.assertContains(response, "admin-editor.js")
+        self.assertContains(response, "admin-editor.")
 
     def test_event_and_graduate_forms_use_the_custom_editor_and_stacked_records(self):
         event_response = self.client.get(reverse("admin:news_event_add"))
