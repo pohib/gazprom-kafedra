@@ -126,7 +126,7 @@ async function testRuntimeOriginInventory() {
         })));
         const blueHeroHeadings = heroHeadingAudit.filter(heading => {
             if (heading.backgroundImage.includes("gradient")) return true;
-            const channels = heading.color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+            const channels = heading.color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
             if (!channels || channels.length !== 3) return false;
             const [red, green, blue] = channels.map(value => value / 255);
             const maximum = Math.max(red, green, blue);
