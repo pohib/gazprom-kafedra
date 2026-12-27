@@ -119,3 +119,64 @@ body.change-form .submit-row input { min-height:42px; padding:0 18px; border-rad
     min-width: 0 !important;
     max-width: 100% !important;
 }
+
+
+/* Content editor polish: calm field rhythm, clearer hierarchy and responsive inline tables. */
+.admin-editor-intro {
+    position:relative;
+    overflow:hidden;
+    border-color:rgba(202,222,235,.95);
+    border-radius:16px;
+    background:
+        radial-gradient(circle at 94% 8%,rgba(0,121,194,.16),transparent 17rem),
+        linear-gradient(125deg,#fff 0%,#f6fafc 72%,#eef6fa 100%);
+    box-shadow:0 15px 34px rgba(15,51,76,.075),inset 0 1px rgba(255,255,255,.95);
+}
+.admin-editor-intro::after {
+    position:absolute;
+    top:-80px;right:-45px;
+    width:190px;height:190px;
+    border:1px solid rgba(0,121,194,.11);
+    border-radius:50%;
+    box-shadow:0 0 0 18px rgba(0,121,194,.025),0 0 0 38px rgba(0,121,194,.02);
+    content:"";
+    pointer-events:none;
+}
+.admin-editor-kicker {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:5px 9px;
+    border:1px solid #d7eaf4;
+    border-radius:999px;
+    background:rgba(237,247,252,.8);
+}
+.admin-editor-kicker::before {
+    width:6px;height:6px;border-radius:50%;
+    background:#0785c2;
+    box-shadow:0 0 0 3px rgba(0,121,194,.1);
+    content:"";
+}
+.admin-editor-title { letter-spacing:-.045em; }
+.admin-editor-section > fieldset > h2 {
+    background:linear-gradient(100deg,#edf5f9,#fbfdfe 78%);
+}
+.admin-editor-section .form-row:focus-within {
+    background:linear-gradient(100deg,#f4fafd,#fff 72%);
+}
+.admin-editor-section .form-row input:hover,
+.admin-editor-section .form-row select:hover,
+.admin-editor-section .form-row textarea:hover {
+    border-color:#a9c8da;
+}
+.admin-editor-inlines .inline-group {
+    border-color:#dce7ee;
+}
+.admin-editor-inlines .inline-group > h2 {
+    background:linear-gradient(100deg,#edf5f9,#fbfdfe);
+}
+@media(prefers-reduced-motion:reduce) {
+    .admin-editor-section .form-row input,
+    .admin-editor-section .form-row select,
+    .admin-editor-section .form-row textarea { transition:none!important; }
+}
