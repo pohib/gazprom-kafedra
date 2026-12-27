@@ -1305,3 +1305,28 @@ body:not(.admin-login-page) .breadcrumbs a {
     display:none!important;
     content:none!important;
 }
+
+
+/* Disabled controls remain legible instead of inheriting browser-grey text on grey. */
+#content-main button:disabled,
+#content-main input[type="submit"]:disabled,
+#content-main input[type="button"]:disabled,
+#content-main .button[aria-disabled="true"],
+#content-main a.button[aria-disabled="true"] {
+    border:1px solid #d2dfe7!important;
+    background:linear-gradient(135deg,#edf3f6,#e5edf2)!important;
+    color:#526d80!important;
+    opacity:1!important;
+    box-shadow:none!important;
+    cursor:not-allowed!important;
+    transform:none!important;
+}
+#content-main button:disabled:hover,
+#content-main input[type="submit"]:disabled:hover,
+#content-main input[type="button"]:disabled:hover {
+    border-color:#d2dfe7!important;
+    background:linear-gradient(135deg,#edf3f6,#e5edf2)!important;
+    color:#526d80!important;
+    box-shadow:none!important;
+    transform:none!important;
+}
