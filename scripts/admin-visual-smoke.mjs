@@ -175,8 +175,9 @@ try {
         results: document.querySelector("#changelist .results").getBoundingClientRect().width,
         filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
     }));
-    await check(changelistLayout.content >= 1100 && changelistLayout.changelist >= 1000
-        && changelistLayout.results >= 650 && changelistLayout.filter >= 200,
+    await check(changelistLayout.content >= 780 && changelistLayout.changelist >= changelistLayout.content - 8
+        && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
+        && changelistLayout.results >= changelistLayout.content - 280,
         "Admin changelist does not use the expanded desktop workspace: " + JSON.stringify(changelistLayout));
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
 

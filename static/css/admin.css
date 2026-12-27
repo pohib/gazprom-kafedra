@@ -144,8 +144,39 @@ a:hover { color: #034a78; }
     font-weight: 800;
 }
 .module table th, .module table td { padding: 11px 13px; border-color: #edf2f5; }
-#changelist { overflow: visible; }
-#changelist-filter { box-sizing: border-box; border-left: 1px solid var(--admin-line); background: #f9fbfd; }
+#changelist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    align-items: stretch;
+    overflow: visible;
+}
+#changelist-form {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+#changelist-filter {
+    box-sizing: border-box;
+    grid-column: 2;
+    grid-row: 1;
+    float: none;
+    width: 240px;
+    margin: 0;
+    border-left: 1px solid var(--admin-line);
+    background: #f9fbfd;
+}
+@media (max-width: 800px) {
+    #changelist {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    #changelist-filter {
+        grid-column: 1;
+        grid-row: 2;
+        width: auto;
+        border-top: 1px solid var(--admin-line);
+        border-left: 0;
+    }
+}
 #changelist-filter h2 { background: #eaf3f8; color: var(--admin-ink); }
 #changelist-filter li { padding: 4px 0; }
 #changelist-filter li.selected a { color: var(--admin-blue-deep); font-weight: 800; }
