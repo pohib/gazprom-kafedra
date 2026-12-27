@@ -45,3 +45,40 @@ body.change-form .submit-row input { min-height:42px; padding:0 18px; border-rad
 .admin-editor-section .form-row .flex-container>label{padding:9px 0 0}
 .admin-editor-section .form-row textarea,.admin-editor-section .form-row .vLargeTextField{width:100%!important;min-width:0;max-width:100%}
 @media(max-width:800px){.admin-editor-section .form-row .flex-container{grid-template-columns:minmax(0,1fr);gap:7px}.admin-editor-section .form-row .flex-container>label{padding:0}}
+
+/* Django's long-text widgets may wrap the textarea in several flex containers.
+   Keep every wrapper shrink-safe and let the editor column determine its width. */
+.admin-editor-section .form-row .flex-container,
+.admin-editor-section .form-row .flex-container > *,
+.admin-editor-section .form-row .flex-container > * > * {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+.admin-editor-section .form-row .flex-container {
+    display: block !important;
+    width: 100% !important;
+}
+.admin-editor-section .form-row .flex-container > label {
+    display: block;
+    width: auto;
+    padding: 0 0 8px;
+}
+.admin-editor-section .form-row .flex-container textarea,
+.admin-editor-section .form-row .flex-container .vLargeTextField,
+.admin-editor-section .form-row textarea,
+.admin-editor-section .form-row .vLargeTextField {
+    display: block;
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+.admin-editor-section .form-row .flex-container > div {
+    display: block;
+    width: 100% !important;
+    min-width: 0;
+}
+@media (max-width: 800px) {
+    .admin-editor-section .form-row .flex-container > label { padding-bottom: 7px; }
+}
