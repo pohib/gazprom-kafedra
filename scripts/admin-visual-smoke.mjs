@@ -181,15 +181,26 @@ try {
     await check(await page.locator("#changelist").count() === 1, "Native Django changelist was not preserved.");
     await check(await page.locator("#changelist-search input[name=q]").count() === 1, "Changelist search is missing.");
     await check(await page.locator("#changelist-filter").count() === 1, "Changelist filters are missing.");
-    const changelistLayout = await page.evaluate(() => ({
-        content: document.querySelector("#content").getBoundingClientRect().width,
-        contentMain: document.querySelector("#content-main").getBoundingClientRect().width,
-        changelist: document.querySelector("#changelist").getBoundingClientRect().width,
-        results: document.querySelector("#changelist .results").getBoundingClientRect().width,
-        filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
-    }));
+    const changelistLayout = await page.evaluate(() => {
+        const content = document.querySelector("#content");
+        const contentMain = document.querySelector("#content-main");
+        const contentStyle = getComputedStyle(content);
+        const paddingLeft = Number.parseFloat(contentStyle.paddingLeft);
+        const paddingRight = Number.parseFloat(contentStyle.paddingRight);
+        return {
+            viewport: document.documentElement.clientWidth,
+            content: content.getBoundingClientRect().width,
+            contentInner: content.getBoundingClientRect().width - paddingLeft - paddingRight,
+            contentMain: contentMain.getBoundingClientRect().width,
+            changelist: document.querySelector("#changelist").getBoundingClientRect().width,
+            results: document.querySelector("#changelist .results").getBoundingClientRect().width,
+            filter: document.querySelector("#changelist-filter").getBoundingClientRect().width,
+            paddingLeft,
+            paddingRight,
+        };
+    });
     await check(changelistLayout.content >= 780
-        && changelistLayout.contentMain >= changelistLayout.content - 8
+        && changelistLayout.contentMain >= changelistLayout.contentInner - 8
         && changelistLayout.changelist >= changelistLayout.contentMain - 8
         && changelistLayout.filter >= 220 && changelistLayout.filter <= 260
         && changelistLayout.results >= changelistLayout.contentMain - 280,
