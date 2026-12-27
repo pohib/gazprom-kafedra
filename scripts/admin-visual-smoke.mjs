@@ -236,6 +236,10 @@ try {
                 const node = document.querySelector("#changelist-search input[type=submit], #changelist-search button");
                 return node ? { disabled: node.disabled, color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor, tag: node.tagName, type: node.type } : null;
             })(),
+            bulkActionButton: (() => {
+                const node = document.querySelector("#changelist .actions input[type=submit], #changelist .actions button");
+                return node ? { disabled: node.disabled, color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor } : null;
+            })(),
             paddingLeft,
             paddingRight,
         };
@@ -249,7 +253,10 @@ try {
         && changelistLayout.nativeSidebarToggle === "none"
         && changelistLayout.logoutColor === "rgb(49, 83, 108)"
         && changelistLayout.searchButton?.color === "rgb(255, 255, 255)"
-        && changelistLayout.searchButton?.background === "rgb(0, 121, 194)",
+        && changelistLayout.searchButton?.background === "rgb(0, 121, 194)"
+        && (changelistLayout.bulkActionButton?.disabled
+            ? changelistLayout.bulkActionButton.color === "rgb(82, 109, 128)"
+            : changelistLayout.bulkActionButton?.color === "rgb(255, 255, 255)"),
         "Admin changelist does not fill the desktop workspace: " + JSON.stringify(changelistLayout));
     results.push({ label: "changelist-desktop-layout", viewport: 1440, metrics: changelistLayout });
     await page.screenshot({ path: outputDir + "/news-changelist.png", fullPage: true });
