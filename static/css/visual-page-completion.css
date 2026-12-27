@@ -729,3 +729,7 @@ img,video,iframe{max-width:100%}
         grid-template-columns:minmax(0,1fr)!important;
     }
 }
+
+
+/* Keep long Russian compound words inside the narrow mobile hero copy column. */
+@media(max-width:640px){.homepage-hero-copy,.homepage-hero-title{min-width:0;max-width:100%}.homepage-hero-title{overflow-wrap:anywhere;word-break:normal;hyphens:auto}}
