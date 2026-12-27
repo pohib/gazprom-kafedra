@@ -798,6 +798,7 @@ img,video,iframe{max-width:100%}
 .news-page{width:min(calc(100% - 2rem),1440px)!important;margin-inline:auto!important}
 .news-page-header{align-items:center!important;padding:clamp(2rem,4vw,3.5rem) 0 1.5rem!important}
 .news-page-heading{width:100%;text-align:center!important}
+.news-page-heading .news-page-title{white-space:normal!important;text-align:center!important;overflow-wrap:anywhere}
 .news-page-heading .news-page-title.event-title{width:100%;max-width:100%;font-size:clamp(2rem,4.5vw,3.5rem)!important;line-height:1.08;white-space:normal!important;overflow-wrap:anywhere}
 .news-calendar-link{align-self:center!important;margin-inline:auto!important}
 
