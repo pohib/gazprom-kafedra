@@ -1252,3 +1252,29 @@ body:not(.admin-login-page) #content.colMS {
 @media(prefers-reduced-motion:reduce) {
     .admin-user-tools #logout-form .admin-logout-button { transition:none!important; }
 }
+
+
+/* Django's change-list template may omit colM/colMS on #content.
+   Apply the workspace grid to the actual content node, independent of that optional class. */
+body:not(.admin-login-page) #content {
+    box-sizing:border-box!important;
+    width:calc(100vw - 318px)!important;
+    max-width:calc(100vw - 318px)!important;
+    margin-left:292px!important;
+    margin-right:26px!important;
+}
+@media(max-width:1100px) {
+    body:not(.admin-login-page) #content {
+        width:calc(100vw - 284px)!important;
+        max-width:calc(100vw - 284px)!important;
+        margin-left:258px!important;
+        margin-right:20px!important;
+    }
+}
+@media(max-width:800px) {
+    body:not(.admin-login-page) #content {
+        width:auto!important;
+        max-width:100%!important;
+        margin:0!important;
+    }
+}
