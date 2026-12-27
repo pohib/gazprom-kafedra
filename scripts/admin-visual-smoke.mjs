@@ -265,13 +265,20 @@ try {
             rows: rows.length,
             fields: fields.length,
             fieldsetRadius: fieldset ? getComputedStyle(fieldset).borderRadius : "",
+            customEditor: Boolean(form.querySelector("[data-admin-editor]")),
+            editorIntro: Boolean(form.querySelector("[data-admin-editor-intro]")),
+            editorSections: form.querySelectorAll(".admin-editor-section").length,
+            textareaWidth: Math.round(form.querySelector("textarea")?.getBoundingClientRect().width || 0),
             formWidth: Math.round(form.getBoundingClientRect().width),
             documentWidth: document.documentElement.scrollWidth,
             viewportWidth: document.documentElement.clientWidth,
         };
     });
     await check(formSurface.rows > 0 && formSurface.fields > 1, "Admin form field groups are incomplete: " + JSON.stringify(formSurface));
-    await check(formSurface.fieldsetRadius === "10px", "Custom form surface styling is missing: " + JSON.stringify(formSurface));
+    await check(formSurface.customEditor && formSurface.editorIntro && formSurface.editorSections >= 3,
+        "Purpose-built admin editor sections are missing: " + JSON.stringify(formSurface));
+    await check(formSurface.fieldsetRadius === "12px", "Custom form surface styling is missing: " + JSON.stringify(formSurface));
+    await check(formSurface.textareaWidth >= 500, "Long-form content editor is too narrow on desktop: " + JSON.stringify(formSurface));
     await check(formSurface.documentWidth <= formSurface.viewportWidth + 1, "Admin form overflows at desktop width: " + JSON.stringify(formSurface));
     const firstField = page.locator("#content-main form input:not([type=hidden]), #content-main form textarea, #content-main form select").first();
     await firstField.focus();
@@ -290,6 +297,8 @@ try {
         await check(metrics.document <= metrics.viewport + 1, "Admin form horizontal overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         await check(metrics.body <= metrics.viewport + 1, "Admin form body overflow at " + viewport.width + "px: " + JSON.stringify(metrics));
         const submitPosition = await page.locator(".submit-row").evaluate(node => getComputedStyle(node).position);
+        await check(await page.locator("[data-admin-editor]").count() === 1,
+            "Custom content editor disappeared at " + viewport.width + "px.");
         await check(submitPosition === "static",
             "Mobile admin save controls must not cover form fields at " + viewport.width + "px: " + submitPosition);
         results.push({ label: "admin-form-responsive", viewport, metrics: { ...metrics, submitPosition } });
