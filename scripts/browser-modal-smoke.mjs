@@ -150,7 +150,7 @@ async function testRuntimeOriginInventory() {
         );
         const mastheadAlignment = await page.evaluate(() => Array.from(document.querySelectorAll(
             ".news-page-title,.achievements-page-title,.graduates-header h1,.partners-page-title,.contact-page-title,"
-                + ".admission-hero-title,.calendar-hero-title,.event-detail-title",
+                + ".plan-page-title,.admission-hero-title,.calendar-hero-title,.event-detail-title",
         )).filter(element => {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== "none";
@@ -1259,8 +1259,10 @@ async function testAchievementsEditorial() {
             return {
                 viewport: document.documentElement.clientWidth,
                 document: document.documentElement.scrollWidth,
-                heading: { left: headingRect.left, right: headingRect.right, width: headingRect.width },
-                content: { left: content.getBoundingClientRect().left, right: content.getBoundingClientRect().right },
+                heading: { left: headingRect.left, right: headingRect.right, width: headingRect.width, alignment: getComputedStyle(document.querySelector(".achievements-page-title")).textAlign },
+                content: { left: content.getBoundingClientRect().left, right: content.getBoundingClientRect().right, width: content.getBoundingClientRect().width },
+                panel: { display: getComputedStyle(document.querySelector("#achievements-panel-2022")).display, columns: getComputedStyle(document.querySelector("#achievements-panel-2022")).gridTemplateColumns.split(" ").length },
+                researchColumns: getComputedStyle(document.querySelector("#achievements-panel-2022 .achievement-research")).gridTemplateColumns.split(" ").length,
                 sectionsOutside: sections.filter(section => {
                     const rect = section.getBoundingClientRect();
                     return rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1);
@@ -1269,8 +1271,11 @@ async function testAchievementsEditorial() {
         });
         await check(metrics.document <= width + 1 && metrics.heading.left >= -1
             && metrics.heading.right <= width + 1 && metrics.content.left >= -1
-            && metrics.content.right <= width + 1 && metrics.sectionsOutside === 0,
-            "achievements: layout overflow at " + width + "px: " + JSON.stringify(metrics));
+            && metrics.content.right <= width + 1 && metrics.sectionsOutside === 0
+            && metrics.heading.alignment === "center"
+            && metrics.panel.columns === (width <= 760 ? 1 : 2)
+            && metrics.researchColumns === (width <= 520 ? 1 : 3),
+            "achievements: editorial composition, masthead alignment or responsive metrics grid failed at " + width + "px: " + JSON.stringify(metrics));
         widths.push({ width, ...metrics });
         if (width === 390) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/achievements-mobile.png", fullPage: true }); }
         if (width === 1440) { await revealForVisualCapture(page); await page.screenshot({ path: outputDir + "/achievements-desktop.png", fullPage: true }); }
@@ -1357,6 +1362,8 @@ async function testGraduatesEditorialResponsive() {
                     const art = element?.querySelector(".empty-state-art");
                     return element ? { bounds: rect(element), pillars: document.querySelectorAll(".empty-state-pillar").length,
                         artVisible: Boolean(art && art.getBoundingClientRect().width > 0),
+                        columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+                        maxWidth: getComputedStyle(element).maxWidth,
                         title: element.querySelector("h2")?.textContent.trim() || "" } : null;
                 })(),
                 gridColumns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").length : 0,
@@ -1391,6 +1398,8 @@ async function testGraduatesEditorialResponsive() {
         } else {
             await check(metrics.emptyState && metrics.emptyState.bounds.width >= metrics.viewport * .78
                 && metrics.emptyState.bounds.height >= 320 && metrics.emptyState.pillars === 3
+                && metrics.emptyState.columns === (width <= 760 ? 1 : 2)
+                && metrics.emptyState.maxWidth === "none"
                 && metrics.emptyState.artVisible && metrics.emptyState.title.length > 20,
                 "graduates editorial: empty archive must retain a full editorial composition, not a small placeholder: "
                     + JSON.stringify(metrics));
