@@ -124,9 +124,25 @@ async function testRuntimeOriginInventory() {
             color: getComputedStyle(element).color,
             backgroundImage: getComputedStyle(element).backgroundImage,
         })));
-        const blueHeroHeadings = heroHeadingAudit.filter(heading =>
-            heading.color === "rgb(0, 121, 194)" || heading.backgroundImage.includes("gradient"),
-        );
+        const blueHeroHeadings = heroHeadingAudit.filter(heading => {
+            if (heading.backgroundImage.includes("gradient")) return true;
+            const channels = heading.color.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+            if (!channels || channels.length !== 3) return false;
+            const [red, green, blue] = channels.map(value => value / 255);
+            const maximum = Math.max(red, green, blue);
+            const minimum = Math.min(red, green, blue);
+            const delta = maximum - minimum;
+            const lightness = (maximum + minimum) / 2;
+            if (delta === 0) return false;
+            const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+            let hue = 0;
+            if (maximum === red) hue = ((green - blue) / delta) % 6;
+            else if (maximum === green) hue = (blue - red) / delta + 2;
+            else hue = (red - green) / delta + 4;
+            hue = (hue * 60 + 360) % 360;
+            // Keep dark navy editorial headings; reject readable, saturated blue display text.
+            return hue >= 190 && hue <= 250 && saturation >= 0.45 && lightness >= 0.28;
+        });
         await check(
             blueHeroHeadings.length === 0,
             item.name + ": saturated blue or gradient hero heading violates the visual contract: "
