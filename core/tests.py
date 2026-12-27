@@ -14,12 +14,13 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from halloffame.models import Graduate
+
 from .context_processors import site_stats
 from .csp import MAX_CSP_REPORT_BYTES
 from .middleware import UniqueVisitMiddleware
 from .models import PlanEvent, Visit
 from .validators import MAX_UPLOAD_SIZE, validate_uploaded_image
-from halloffame.models import Graduate
 
 
 class UniqueVisitMiddlewareTests(TestCase):
