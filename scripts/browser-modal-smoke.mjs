@@ -2198,15 +2198,16 @@ async function testHomepageResponsiveBreakpoints() {
         "homepage hero action: hover text contrast must meet WCAG AA and the decorative arrow must be absent: "
             + JSON.stringify({heroActionDefault, heroActionHover}));
         await page.mouse.move(0, 0);
-        const featureImageState = await page.locator(".homepage-about-card .feature-image").first().evaluate(image => ({
+        const featureImageStates = await page.locator(".homepage-about-card .feature-image").evaluateAll(images => images.map(image => ({
+            loaded: image.complete && image.naturalWidth > 0,
             position: getComputedStyle(image).position,
             opacity: Number(getComputedStyle(image).opacity),
             height: image.getBoundingClientRect().height,
-        }));
-        await check(featureImageState.position === "relative" && featureImageState.opacity >= .95
-            && featureImageState.height > 100,
-        "homepage about: feature photography must remain full-opacity card content at every breakpoint: "
-            + JSON.stringify({ width, ...featureImageState }));
+        })));
+        await check(featureImageStates.length === 2 && featureImageStates.every(image =>
+            image.loaded && image.position === "relative" && image.opacity >= .95 && image.height > 100),
+        "homepage about: both feature photos must load and remain full-opacity card content at every breakpoint: "
+            + JSON.stringify({ width, featureImageStates }));
         const taskMarkerDisplay = await page.locator(".homepage-task-item").first().evaluate(element =>
             getComputedStyle(element, "::before").display);
         await check(taskMarkerDisplay === "none",
