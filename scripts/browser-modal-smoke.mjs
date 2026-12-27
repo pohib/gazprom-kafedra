@@ -2053,6 +2053,9 @@ async function testHomepageResponsiveBreakpoints() {
                 width: hero.width,
                 titleWidth: title.clientWidth,
                 titleScrollWidth: title.scrollWidth,
+                titleLeft: titleRect.left - copy.left,
+                titleRight: titleRect.right - copy.left,
+                copyWidth: copy.width,
                 titleTop: titleRect.top - hero.top,
                 titleBottom: titleRect.bottom - hero.top,
                 copyLeft: copy.left - hero.left,
@@ -2064,6 +2067,7 @@ async function testHomepageResponsiveBreakpoints() {
             "homepage hero: first screen is taller than the editorial layout allows at " + width + "px: "
                 + JSON.stringify(heroGeometry));
         await check(heroGeometry.titleScrollWidth <= heroGeometry.titleWidth + 1
+            && heroGeometry.titleLeft >= -1 && heroGeometry.titleRight <= heroGeometry.copyWidth + 1
             && heroGeometry.titleTop >= -1 && heroGeometry.titleBottom <= heroGeometry.height + 1
             && heroGeometry.copyLeft >= -1 && heroGeometry.copyRight <= heroGeometry.width + 1,
         "homepage hero: title or copy escapes its frame at " + width + "px: " + JSON.stringify(heroGeometry));

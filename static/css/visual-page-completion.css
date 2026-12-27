@@ -102,7 +102,7 @@ img,video,iframe{max-width:100%}
  .homepage-hero:before{background:linear-gradient(90deg,rgba(4,34,56,.94),rgba(4,34,56,.76)),linear-gradient(0deg,rgba(4,34,56,.55),transparent)}
  .homepage-hero-layout{min-height:0;flex-direction:column;padding:2.6rem 1.25rem 3.4rem!important}
  .homepage-hero-copy{flex:1 1 auto;width:100%!important;max-width:none}.homepage-hero-kicker{max-width:34rem;font-size:.68rem}
- .homepage-hero-title{max-width:34rem;margin:.2rem 0 .9rem!important;font-size:clamp(2.15rem,9.5vw,3.15rem)!important}
+ .homepage-hero-title{box-sizing:border-box;width:100%;min-width:0;max-width:34rem;margin:.2rem 0 .9rem!important;font-size:clamp(2.15rem,9.5vw,3.15rem)!important}
  .homepage-hero-description{max-width:32rem;font-size:.94rem!important}.homepage-hero-facts{width:100%;margin:1.1rem 0}
  .homepage-hero-facts>div{min-width:0;padding:.7rem .75rem}.homepage-hero-visual{inset:0;width:100%!important;opacity:.3;border-radius:0}
  .homepage-scroll-cue{bottom:.65rem;width:34px;height:34px}.homepage-content #targetSection{width:100%;margin-bottom:3.5rem!important}
