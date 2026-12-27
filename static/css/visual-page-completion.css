@@ -900,7 +900,7 @@ img,video,iframe{max-width:100%}
 @media(min-width:641px){.homepage-content>.homepage-hero{min-height:clamp(480px,38vw,600px)!important}.homepage-hero-layout{padding:clamp(1.75rem,4vw,4rem)!important}}
 .homepage-about-card.feature-card .feature-image{opacity:.52!important}
 .homepage-about-card.feature-card:hover .feature-image,.homepage-about-card.feature-card:focus-within .feature-image{opacity:.68!important}
-@keyframes homepageFeatureImageIn{from{opacity:.22;transform:scale(1.07) translateX(12px)}to{opacity:.52;transform:scale(1.015) translateX(0)}}
+@keyframes homepageFeatureImageIn{from{opacity:.52;transform:scale(1.07) translateX(12px)}to{opacity:.52;transform:scale(1.015) translateX(0)}}
 @media(max-width:640px){
  .homepage-about-card.feature-card{min-height:0!important;padding:1.15rem!important;background:rgba(255,255,255,.78)!important}
  .homepage-about-card.feature-card .feature-image{
