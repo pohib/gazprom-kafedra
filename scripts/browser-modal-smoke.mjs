@@ -120,7 +120,7 @@ async function testRuntimeOriginInventory() {
             const rect = element.getBoundingClientRect();
             return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
         }).map(element => ({
-            heading: element.textContent.trim().replace(/\\s+/g, " ").slice(0, 90),
+            heading: element.textContent.trim().replace(/\s+/g, " ").slice(0, 90),
             color: getComputedStyle(element).color,
             backgroundImage: getComputedStyle(element).backgroundImage,
         })));
@@ -179,7 +179,9 @@ async function testRuntimeOriginInventory() {
             await check(await page.locator(".homepage-schemas img[alt]").count() === 3, "home: schema images are missing alternative text");
         }
         if (item.name === "achievements") {
-            const headingClasses = await page.locator(".achievements-page-title").getAttribute("class");
+            const headingClasses = await page.locator(".achievements-page-title").evaluate(element =>
+                Array.from(element.classList).filter(className => className !== "is-revealed").join(" "),
+            );
             await check(
                 headingClasses === "achievements-page-title",
                 "achievements: legacy utility classes must not override the editorial heading component: " + headingClasses,
