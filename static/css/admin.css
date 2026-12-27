@@ -615,14 +615,28 @@ fieldset.module.aligned > .description {
 
 
 /* Use the available desktop canvas and align breadcrumbs with the content column. */
-body:not(.admin-login-page) #content.colM,
-body:not(.admin-login-page) #content.colMS {
-    width: auto !important;
+#main {
+    width: 100%;
 }
 body:not(.admin-login-page) #content.colM,
 body:not(.admin-login-page) #content.colMS {
     float: none !important;
-    width: auto !important;
+    width: calc(100% - 318px) !important;
+    max-width: calc(100% - 318px) !important;
+}
+@media (max-width: 1100px) {
+    body:not(.admin-login-page) #content.colM,
+    body:not(.admin-login-page) #content.colMS {
+        width: calc(100% - 284px) !important;
+        max-width: calc(100% - 284px) !important;
+    }
+}
+@media (max-width: 800px) {
+    body:not(.admin-login-page) #content.colM,
+    body:not(.admin-login-page) #content.colMS {
+        width: auto !important;
+        max-width: 100% !important;
+    }
 }
 body:not(.admin-login-page) .admin-breadcrumbs {
     box-sizing: border-box;

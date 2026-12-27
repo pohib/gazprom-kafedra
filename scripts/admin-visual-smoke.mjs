@@ -98,19 +98,23 @@ try {
         const content = document.querySelector("#content");
         const breadcrumb = document.querySelector(".admin-breadcrumbs");
         const contentStyle = getComputedStyle(content);
+        const parent = content.parentElement;
         return {
             viewport: document.documentElement.clientWidth,
             contentWidth: content.getBoundingClientRect().width,
             contentLeft: content.getBoundingClientRect().left,
             contentPaddingLeft: Number.parseFloat(contentStyle.paddingLeft),
-            breadcrumbLeft: breadcrumb?.getBoundingClientRect().left ?? -1,
+            contentFloat: contentStyle.float,
+            parentWidth: parent.getBoundingClientRect().width,
+            breadcrumbTextLeft: breadcrumb?.querySelector("a")?.getBoundingClientRect().left ?? -1,
+            breadcrumbPaddingLeft: breadcrumb ? Number.parseFloat(getComputedStyle(breadcrumb).paddingLeft) : -1,
             breadcrumbBackground: breadcrumb ? getComputedStyle(breadcrumb).backgroundColor : "missing",
         };
     });
     await check(dashboardSurface.contentWidth >= dashboardSurface.viewport - 350,
         "Admin dashboard does not use the available desktop width: " + JSON.stringify(dashboardSurface));
     await check(dashboardSurface.breadcrumbBackground === "rgba(0, 0, 0, 0)"
-        && Math.abs(dashboardSurface.breadcrumbLeft - dashboardSurface.contentLeft - dashboardSurface.contentPaddingLeft) <= 3,
+        && Math.abs(dashboardSurface.breadcrumbTextLeft - dashboardSurface.contentLeft - dashboardSurface.contentPaddingLeft) <= 3,
         "Admin breadcrumb bar must be transparent and aligned with the content column: " + JSON.stringify(dashboardSurface));
     await page.screenshot({ path: outputDir + "/dashboard-desktop.png", fullPage: true });
 
