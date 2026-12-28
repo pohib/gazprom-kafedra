@@ -1719,6 +1719,21 @@ async function testCalendarInteractions() {
             "Calendar: a single event card should be centered and kept to a readable width: "
                 + JSON.stringify(cardGeometry));
     }
+    const calendarFallback = await page.locator(".calendar-event-placeholder").first().evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        const icon = element.querySelector("i")?.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+            width: rect.width, height: rect.height,
+            iconWidth: icon?.width ?? 0, iconHeight: icon?.height ?? 0,
+            background: style.backgroundImage, radius: Number.parseFloat(style.borderTopLeftRadius),
+        };
+    });
+    await check(calendarFallback.width > 0 && calendarFallback.height >= 200
+        && calendarFallback.iconWidth >= 64 && calendarFallback.iconHeight >= 64
+        && calendarFallback.background.includes("linear-gradient") && calendarFallback.radius >= 14,
+        "Calendar: missing event photography must use the branded visual fallback, not an empty block: "
+            + JSON.stringify(calendarFallback));
     const month = page.locator('[data-calendar-action="select-month"]').first();
     const monthValue = await month.getAttribute("data-month");
     await check(await month.evaluate(element => element.tagName) === "BUTTON",
