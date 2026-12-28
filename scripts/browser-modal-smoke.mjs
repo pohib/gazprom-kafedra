@@ -757,6 +757,19 @@ async function testAdmissionAndEventDetail() {
             + JSON.stringify(eventMetaVisual));
     await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "center",
         "Event detail: editorial title should be centered");
+    const eventFrame = await page.locator(".event-detail-article").evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+            overflow: style.overflow,
+            radius: Number.parseFloat(style.borderTopLeftRadius),
+            background: style.backgroundColor,
+            border: style.borderTopWidth,
+        };
+    });
+    await check(eventFrame.overflow === "hidden" && eventFrame.radius >= 20
+        && eventFrame.background !== "rgba(0, 0, 0, 0)" && Number.parseFloat(eventFrame.border) >= 1,
+        "Event detail: publication content must sit inside its restored editorial frame: "
+            + JSON.stringify(eventFrame));
     const eventEditorialStyle = await page.locator(".event-detail-description").evaluate(element => ({
         background: getComputedStyle(element).backgroundColor,
         lineHeight: Number.parseFloat(getComputedStyle(element).lineHeight),
@@ -786,10 +799,15 @@ async function testAdmissionAndEventDetail() {
                 description: rect(".event-detail-description"),
                 meta: rect(".event-detail-meta"),
                 image: rect(".event-detail-image"),
+                metaColumns: getComputedStyle(document.querySelector(".event-detail-meta>.grid")).gridTemplateColumns
+                    .split(" ").filter(Boolean).length,
             };
         });
         await check(metrics.document <= width + 1,
             "Event detail: horizontal overflow at " + width + "px: " + JSON.stringify(metrics));
+        await check(metrics.metaColumns === (width <= 700 ? 1 : 2),
+            "Event detail: metadata must use the intended responsive column count at " + width + "px: "
+                + JSON.stringify(metrics));
         for (const [label, box] of Object.entries({ title: metrics.title, description: metrics.description, meta: metrics.meta })) {
             if (box) await check(box.left >= -1 && box.right <= width + 1,
                 "Event detail: " + label + " exceeds viewport at " + width + "px: " + JSON.stringify(metrics));
