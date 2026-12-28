@@ -1739,6 +1739,14 @@ async function testCalendarInteractions() {
         await check(cardGeometry.cardWidth <= 561 && cardGeometry.centerOffset <= 2,
             "Calendar: a single event card should be centered and kept to a readable width: "
                 + JSON.stringify(cardGeometry));
+        const featureGeometry = await eventCards.first().evaluate(element => {
+            const card = element.getBoundingClientRect();
+            const media = element.querySelector(".calendar-event-media")?.getBoundingClientRect();
+            return { cardHeight: card.height, mediaHeight: media?.height ?? 0 };
+        });
+        await check(featureGeometry.cardHeight <= 480 && featureGeometry.mediaHeight <= 390,
+            "Calendar: a single editorial feature must not create excessive empty vertical space: "
+                + JSON.stringify(featureGeometry));
     }
     const calendarFallback = await page.locator(".calendar-event-placeholder").first().evaluate(element => {
         const rect = element.getBoundingClientRect();
