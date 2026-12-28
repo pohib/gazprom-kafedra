@@ -763,11 +763,13 @@ async function testAdmissionAndEventDetail() {
             overflow: style.overflow,
             radius: Number.parseFloat(style.borderTopLeftRadius),
             background: style.backgroundColor,
+            backgroundImage: style.backgroundImage,
             border: style.borderTopWidth,
         };
     });
     await check(eventFrame.overflow === "hidden" && eventFrame.radius >= 20
-        && eventFrame.background !== "rgba(0, 0, 0, 0)" && Number.parseFloat(eventFrame.border) >= 1,
+        && (eventFrame.background !== "rgba(0, 0, 0, 0)" || eventFrame.backgroundImage !== "none")
+        && Number.parseFloat(eventFrame.border) >= 1,
         "Event detail: publication content must sit inside its restored editorial frame: "
             + JSON.stringify(eventFrame));
     const eventEditorialStyle = await page.locator(".event-detail-description").evaluate(element => ({
