@@ -265,7 +265,7 @@ async function testRuntimeOriginInventory() {
             }
         }
         const responsiveWidths = [];
-        for (const width of [320, 390, 768, 1024, 1440]) {
+        for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
             await page.setViewportSize({ width, height: 900 });
             const geometry = await page.evaluate(() => ({
                 viewport: window.innerWidth,
@@ -598,7 +598,7 @@ async function testPlanResponsiveLayout() {
         >= element.parentElement.getBoundingClientRect().width - 1),
     "Plan explorer: professor heading does not span the available section width");
 
-    const widths = [320, 390, 768, 1024, 1440];
+    const widths = [320, 360, 390, 430, 768, 1024, 1440];
     const geometry = [];
     for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
@@ -701,7 +701,7 @@ async function testAdmissionAndEventDetail() {
         "Admission page: CTA copy must remain white and readable over its branded gradient: "
             + JSON.stringify(admissionCtaVisual));
     const admissionWidths = [];
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.evaluate(() => ({
             viewport: document.documentElement.clientWidth,
@@ -787,7 +787,7 @@ async function testAdmissionAndEventDetail() {
         && Number.parseFloat(await eventBackLink.evaluate(element => getComputedStyle(element).minHeight)) >= 44,
         "Event detail: calendar return link must have a comfortable touch target");
     const eventWidths = [];
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.evaluate(() => {
             const rect = selector => {
@@ -1311,7 +1311,7 @@ async function testAchievementsEditorial() {
 }
 
 async function testContactResponsive() {
-    for (const width of [320, 390, 768, 1440]) {
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
         const context = await browserInstance.newContext({ viewport: { width, height: 900 } });
         const page = await context.newPage();
         const pageErrors = [];
@@ -1349,7 +1349,7 @@ async function testContactResponsive() {
         await page.screenshot({ path: outputDir + "/contact-" + width + ".png", fullPage: true });
         await context.close();
     }
-    return { label: "contact-responsive", status: "passed", widths: [320, 390, 768, 1440] };
+    return { label: "contact-responsive", status: "passed", widths: [320, 360, 390, 430, 768, 1024, 1440] };
 }
 
 async function testGraduatesEditorialResponsive() {
@@ -1683,7 +1683,7 @@ async function testCalendarInteractions() {
     const page = await context.newPage();
     await page.goto(baseURL + "/events/calendar/", { waitUntil: "domcontentloaded" });
     const calendarWidths = [];
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         const metrics = await page.evaluate(() => {
             const rect = selector => {
@@ -2120,7 +2120,7 @@ async function testHomepageCarousel() {
 }
 
 async function testHomepageResponsiveBreakpoints() {
-    const widths = [320, 390, 640, 768, 1024, 1440];
+    const widths = [320, 360, 390, 430, 640, 768, 1024, 1440];
     const results = [];
 
     for (const width of widths) {
