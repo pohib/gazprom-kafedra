@@ -751,9 +751,10 @@ async function testAdmissionAndEventDetail() {
         color: getComputedStyle(element).color,
         icon: Boolean(element.querySelector(".event-meta-icon i")),
     }));
-    await check(eventMetaVisual.backgroundImage === "none"
+    await check(eventMetaVisual.backgroundImage.includes("linear-gradient")
+        && eventMetaVisual.backgroundImage.includes("rgb(255, 255, 255)")
         && eventMetaVisual.color !== "rgb(255, 255, 255)" && eventMetaVisual.icon,
-        "Event detail: metadata should use readable light surfaces and proper icons: "
+        "Event detail: metadata should use readable light gradient surfaces and proper icons: "
             + JSON.stringify(eventMetaVisual));
     await check(await page.locator(".event-detail-title").evaluate(element => getComputedStyle(element).textAlign) === "center",
         "Event detail: editorial title should be centered");
