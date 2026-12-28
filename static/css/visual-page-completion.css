@@ -1409,6 +1409,10 @@ img,video,iframe{max-width:100%}
   width:100%;height:100%;object-fit:cover;object-position:center;
  }
  .calendar-event-card:only-child .calendar-event-footer{
-  margin-top:1.15rem!important;
+  margin-top:.5rem!important;padding-top:.6rem!important;
  }
+ .calendar-event-card:only-child>div{padding:1rem!important}
+ .calendar-event-card:only-child .calendar-event-title{margin-bottom:.55rem!important}
+ .calendar-event-card:only-child .calendar-event-details{margin-bottom:.55rem!important;row-gap:.4rem!important}
+ .calendar-event-card:only-child>div>.flex.flex-wrap{margin-bottom:.5rem!important}
 }
