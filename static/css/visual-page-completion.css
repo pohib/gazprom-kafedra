@@ -1420,3 +1420,8 @@ img,video,iframe{max-width:100%}
  .calendar-event-card:only-child .calendar-event-details{margin-bottom:.55rem!important;row-gap:.4rem!important}
  .calendar-event-card:only-child>div>.flex.flex-wrap{margin-bottom:.5rem!important}
 }
+
+
+/* Compact the news page's tail spacing so sparse publication lists lead naturally into the footer. */
+.news-page{margin-bottom:clamp(2rem,3vw,3rem)!important}
+@media(max-width:640px){.news-page{margin-bottom:1.5rem!important}}

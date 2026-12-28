@@ -232,6 +232,19 @@ async function testRuntimeOriginInventory() {
             await check(newsLayout.headerHeight <= 380,
                 "news: desktop masthead has excessive fixed height and pushes the first event down: "
                     + JSON.stringify(newsLayout));
+            const desktopNewsSpacing = await page.locator(".news-page").evaluate(element =>
+                Number.parseFloat(getComputedStyle(element).marginBottom),
+            );
+            await check(desktopNewsSpacing <= 48,
+                "news: desktop page leaves excessive space between publications and footer: " + desktopNewsSpacing);
+            const originalViewport = page.viewportSize();
+            await page.setViewportSize({ width: 390, height: 844 });
+            const mobileNewsSpacing = await page.locator(".news-page").evaluate(element =>
+                Number.parseFloat(getComputedStyle(element).marginBottom),
+            );
+            await check(mobileNewsSpacing <= 28,
+                "news: mobile page leaves excessive space between publications and footer: " + mobileNewsSpacing);
+            await page.setViewportSize(originalViewport);
             if (newsLayout.count === 1) {
                 await check(newsLayout.width >= 900 && newsLayout.display === "grid" && newsLayout.columns === 2,
                     "news: a single publication must use the wide featured editorial layout on desktop: "
