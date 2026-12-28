@@ -1401,8 +1401,8 @@ img,video,iframe{max-width:100%}
   align-content:start;
  }
  .calendar-event-card:only-child .calendar-event-media{
-  height:clamp(300px,27vw,390px)!important;
-  min-height:300px!important;max-height:390px;
+  height:clamp(280px,25vw,360px)!important;
+  min-height:280px!important;max-height:360px;
   overflow:hidden;border-radius:18px;
  }
  .calendar-event-card:only-child .calendar-event-media img{
