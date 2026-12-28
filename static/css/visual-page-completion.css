@@ -1363,7 +1363,7 @@ img,video,iframe{max-width:100%}
   box-shadow:0 0 0 34px rgba(255,255,255,.025),0 0 0 78px rgba(255,255,255,.02);
 }
 .event-detail-image-placeholder .event-detail-placeholder-art{
-  z-index:1;width:min(78%,760px)!important;max-width:760px!important;min-height:70%;
+  z-index:1;width:min(82%,900px)!important;max-width:900px!important;min-height:70%;
   display:flex!important;flex-direction:column;align-items:center;justify-content:center;
   gap:1.15rem!important;padding:2.2rem!important;
   border:1px solid rgba(255,255,255,.24)!important;border-radius:28px!important;
