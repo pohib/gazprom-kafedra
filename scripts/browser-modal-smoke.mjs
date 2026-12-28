@@ -706,8 +706,8 @@ async function testAdmissionAndEventDetail() {
     });
     await check(admissionHeaderVisual.alignment === "center"
         && admissionHeaderVisual.kickerAlignment === "center"
-        && admissionHeaderVisual.title.left >= admissionHeaderVisual.intro.left - 1
-        && admissionHeaderVisual.title.right <= admissionHeaderVisual.intro.right + 1
+        && Math.abs((admissionHeaderVisual.title.left + admissionHeaderVisual.title.right) / 2
+            - (admissionHeaderVisual.intro.left + admissionHeaderVisual.intro.right) / 2) <= 2
         && admissionHeaderVisual.divider === "84px",
         "Admission page: kicker, title and intro must form one centered editorial masthead: "
             + JSON.stringify(admissionHeaderVisual));
