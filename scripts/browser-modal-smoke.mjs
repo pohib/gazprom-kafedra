@@ -692,6 +692,25 @@ async function testAdmissionAndEventDetail() {
     await check(admissionVisual.background === "none" && admissionVisual.radius === "0px"
         && admissionVisual.color === "rgb(8, 46, 75)" && admissionVisual.alignment === "center",
         "Admission page: centered editorial masthead contract is not applied: " + JSON.stringify(admissionVisual));
+    const admissionHeaderVisual = await page.locator(".admission-heading").evaluate(element => {
+        const kicker = element.querySelector(".admission-kicker");
+        const title = element.querySelector(".admission-hero-title");
+        const intro = element.querySelector(".admission-intro");
+        const box = node => { const r = node.getBoundingClientRect(); return { left:r.left,right:r.right,width:r.width }; };
+        return {
+            alignment:getComputedStyle(element).textAlign,
+            kickerAlignment:getComputedStyle(kicker).justifyContent,
+            title:box(title), intro:box(intro), kicker:box(kicker),
+            divider:getComputedStyle(element,"::after").width,
+        };
+    });
+    await check(admissionHeaderVisual.alignment === "center"
+        && admissionHeaderVisual.kickerAlignment === "center"
+        && admissionHeaderVisual.title.left >= admissionHeaderVisual.intro.left - 1
+        && admissionHeaderVisual.title.right <= admissionHeaderVisual.intro.right + 1
+        && admissionHeaderVisual.divider === "84px",
+        "Admission page: kicker, title and intro must form one centered editorial masthead: "
+            + JSON.stringify(admissionHeaderVisual));
     const admissionCtaVisual = await page.locator(".admission-documents-cta-copy").evaluate(element => ({
         color: getComputedStyle(element).color,
         background: getComputedStyle(element.parentElement).backgroundImage,
