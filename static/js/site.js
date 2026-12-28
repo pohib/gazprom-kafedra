@@ -19,6 +19,30 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }, { root: null, rootMargin: '0px 0px -7% 0px', threshold: 0.08 });
         revealItems.forEach((item) => revealObserver.observe(item));
+
+        // Keep scroll reveals reliable when an element enters the viewport after
+        // layout changes (for example, calendar filtering or responsive reflow).
+        let revealCheckScheduled = false;
+        const revealVisibleItems = () => {
+            revealCheckScheduled = false;
+            const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+            revealItems.forEach((item) => {
+                if (item.classList.contains('is-revealed')) return;
+                const rect = item.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < viewportHeight) {
+                    item.classList.add('is-revealed');
+                    revealObserver.unobserve(item);
+                }
+            });
+        };
+        const scheduleRevealCheck = () => {
+            if (revealCheckScheduled) return;
+            revealCheckScheduled = true;
+            window.requestAnimationFrame(revealVisibleItems);
+        };
+        window.addEventListener('scroll', scheduleRevealCheck, { passive: true });
+        window.addEventListener('resize', scheduleRevealCheck, { passive: true });
+        scheduleRevealCheck();
     } else {
         revealItems.forEach((item) => item.classList.add('is-revealed'));
     }
