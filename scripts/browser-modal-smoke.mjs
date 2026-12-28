@@ -746,6 +746,27 @@ async function testAdmissionAndEventDetail() {
         "Event detail: description is missing");
     await check(await page.locator(".event-detail-meta .meta-card").count() > 0,
         "Event detail: event metadata cards are missing");
+    const fallbackCover = await page.locator(".event-detail-image-placeholder").evaluate(element => {
+        const frame = element.getBoundingClientRect();
+        const art = element.querySelector(".event-detail-placeholder-art")?.getBoundingClientRect();
+        const caption = element.querySelector(".event-detail-placeholder-caption");
+        const frameStyle = getComputedStyle(element);
+        const captionStyle = caption ? getComputedStyle(caption) : null;
+        return {
+            width: frame.width, height: frame.height,
+            artWidthRatio: art ? art.width / frame.width : 0,
+            background: frameStyle.backgroundImage,
+            captionColor: captionStyle?.color,
+            captionSize: Number.parseFloat(captionStyle?.fontSize || "0"),
+        };
+    });
+    await check(fallbackCover.width > 0 && fallbackCover.height >= 240
+        && fallbackCover.artWidthRatio >= .7
+        && fallbackCover.background.includes("linear-gradient")
+        && fallbackCover.captionColor === "rgb(255, 255, 255)"
+        && fallbackCover.captionSize >= 11,
+        "Event detail: missing photography must have a high-contrast full-bleed editorial cover: "
+            + JSON.stringify(fallbackCover));
     const eventMetaVisual = await page.locator(".event-detail-meta .meta-card").first().evaluate(element => ({
         backgroundImage: getComputedStyle(element).backgroundImage,
         color: getComputedStyle(element).color,
