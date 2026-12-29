@@ -1545,7 +1545,7 @@ main :where(.news-page,.achievements-content,.admission-page,.calendar-visual,.c
 @media(max-width:820px){.homepage-hero-layout{min-height:520px!important}.homepage-hero-copy{width:100%!important;max-width:680px!important;flex-basis:100%!important}}
 @media(max-width:640px){.homepage-hero{width:calc(100% - 1.25rem)!important;margin-top:.75rem!important}.homepage-hero-layout{min-height:520px!important;padding:1.6rem 1.2rem 3.2rem!important}.homepage-hero-copy{width:100%!important;max-width:none!important}.homepage-about-section,.homepage-tasks-section,.homepage-partners-section{width:calc(100% - 1.25rem)!important}.homepage-about-section .homepage-about-card.feature-card{min-height:320px!important}}
 @media(prefers-reduced-motion:reduce){.homepage-hero-visual img,.homepage-about-section .homepage-about-card.feature-card .feature-image{animation:none!important;transform:none!important}}
-.news-page{margin-bottom:clamp(2rem,4vw,3.25rem)!important}
+.news-page{margin-bottom:clamp(2rem,4vw,3rem)!important}
 .news-page-header,.news-grid{width:100%!important;max-width:100%!important}
 .news-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:1fr!important;gap:clamp(14px,1.6vw,22px)!important}
 .news-grid>.news-card{grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;border-radius:16px!important}
