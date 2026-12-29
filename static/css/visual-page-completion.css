@@ -1515,3 +1515,8 @@ html.news-image-viewer-open .site-header,body.news-image-viewer-open .site-heade
  .news-grid:has(>.news-card:only-child)>.news-card:only-child{display:flex!important;flex-direction:column!important;min-height:0!important}
  .news-grid:has(>.news-card:only-child)>.news-card:only-child .news-card-media{height:auto!important;min-height:0!important;aspect-ratio:5/4!important}
 }
+
+/* Keep the redesigned hero within the established desktop first-screen height. */
+@media(min-width:821px){
+ .homepage-hero-layout{min-height:560px!important;padding:1.5rem clamp(2rem,3.5vw,3.25rem)!important}
+}
