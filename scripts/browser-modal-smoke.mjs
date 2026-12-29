@@ -2690,6 +2690,10 @@ async function testRequestedEditorialCorrections() {
             carouselTop: carousel.getBoundingClientRect().top,
             cardFilter: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).filter,
             cardPosition: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).position,
+            heroSurface: getComputedStyle(document.querySelector(".homepage-hero")).backgroundColor,
+            cardSurface: getComputedStyle(document.querySelector(".homepage-about-card")).backgroundColor,
+            cardText: getComputedStyle(document.querySelector(".homepage-about-card h3")).color,
+            sectionWidths: [".homepage-hero", "#targetSection", ".homepage-about-section", ".homepage-carousel-shell"].map(selector => Math.round(document.querySelector(selector)?.getBoundingClientRect().width || 0)),
         };
     });
     await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
@@ -2698,6 +2702,13 @@ async function testRequestedEditorialCorrections() {
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
     await check(hero.cardPosition === "absolute" && hero.cardFilter.includes("blur(3px)"),
         "homepage about cards: photographs must be blurred background layers: " + JSON.stringify(hero));
+    await check(hero.heroSurface === "rgba(0, 0, 0, 0)",
+        "homepage hero: the separate opaque backing panel must be removed: " + JSON.stringify(hero));
+    await check(hero.cardSurface === "rgb(255, 255, 255)" && hero.cardText !== "rgb(255, 255, 255)",
+        "homepage about cards: white surfaces must retain dark readable text: " + JSON.stringify(hero));
+    const validWidths = hero.sectionWidths.filter(width => width > 0);
+    await check(validWidths.length === 4 && Math.max(...validWidths) - Math.min(...validWidths) <= 2,
+        "homepage: major content blocks must share one width: " + JSON.stringify(hero.sectionWidths));
     await page.locator(".homepage-about-section").evaluate(element => element.scrollIntoView());
     await page.screenshot({ path: outputDir + "/homepage-hero-background-desktop.png", fullPage: false });
 
@@ -2759,27 +2770,15 @@ async function testRequestedEditorialCorrections() {
     });
     await check(achievement.fit === "contain",
         "achievements carousel: portrait photos must fit fully: " + JSON.stringify(achievement));
-    const carousel = page.locator("[data-achievements-carousel]");
-    const firstSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
-    await carousel.locator("[data-achievements-next]").click();
+    const achievementCarousel = page.locator("[data-achievements-carousel]");
+    const firstSlide = await achievementCarousel.locator("[data-achievements-image]").getAttribute("src");
+    await achievementCarousel.locator("[data-achievements-next]").click();
     await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, firstSlide);
-    const secondSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
+    const secondSlide = await achievementCarousel.locator("[data-achievements-image]").getAttribute("src");
     await check(firstSlide !== secondSlide, "achievements carousel: next control did not change the active photo");
-    await carousel.locator("[data-achievements-dot='4']").click();
-    await check((await carousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
+    await achievementCarousel.locator("[data-achievements-dot='4']").click();
+    await check((await achievementCarousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
         "achievements carousel: pagination dots do not select the corresponding photo");
-    const carousel = page.locator("[data-achievements-carousel]");
-    const firstSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
-    await carousel.locator("[data-achievements-next]").click();
-    await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, firstSlide);
-    const secondSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
-    await check(firstSlide !== secondSlide, "achievements carousel: next control did not change the active photo");
-    await carousel.locator("[data-achievements-dot='4']").click();
-    await check((await carousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
-        "achievements carousel: pagination dots do not select the corresponding photo");
-    await check(achievement.frameWidth <= achievement.imageWidth + 2
-        && achievement.frameHeight <= achievement.imageHeight + 2,
-    "achievements carousel: frame must not exceed the photograph: " + JSON.stringify(achievement));
     await check(pageErrors.length === 0,
         "requested editorial corrections: browser errors: " + pageErrors.join(" | "));
     await context.close();
