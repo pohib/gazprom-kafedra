@@ -1598,3 +1598,5 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 .homepage-hero,.homepage-content #targetSection,.homepage-about-section,.homepage-tasks-section,.homepage-partners-section{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
 .homepage-carousel-shell{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 .homepage-content #targetSection{margin-top:clamp(2.5rem,4vw,3.5rem)!important}
+
+.homepage-content{padding-top:16px!important}
