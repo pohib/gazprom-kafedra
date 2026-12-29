@@ -1610,3 +1610,7 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 
 .homepage-about-section .homepage-about-card.feature-card .feature-image{opacity:.74!important}
 .homepage-about-section .homepage-about-card.feature-card:hover .feature-image{opacity:.82!important}
+
+/* The modal's own gallery ID-level cascade must allow its independent horizontal filmstrip. */
+#modal .news-modal-gallery{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;min-width:0!important}
+#modal .news-modal-gallery-item{flex:0 0 min(78%,420px)!important;min-width:0!important}
