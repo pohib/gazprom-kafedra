@@ -1503,3 +1503,15 @@ html.news-image-viewer-open .site-header,body.news-image-viewer-open .site-heade
 :where(a,button).software-card i.fa-arrow-right,
 :where(a,button).software-card i.fa-solid.fa-arrow-right,
 :where(a,button).software-card i.fas.fa-arrow-right{display:none!important}
+
+
+/* Keep the intentional featured composition when the news archive contains one post. */
+.news-grid:has(>.news-card:only-child){width:min(calc(100% - 2rem),1120px)!important;grid-template-columns:minmax(0,1fr)!important}
+.news-grid:has(>.news-card:only-child)>.news-card:only-child{display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;min-height:380px!important;height:auto!important}
+.news-grid:has(>.news-card:only-child)>.news-card:only-child .news-card-media{height:100%!important;min-height:380px!important;aspect-ratio:auto!important}
+.news-grid:has(>.news-card:only-child)>.news-card:only-child .news-card-content{justify-content:center!important;padding:clamp(1.35rem,3vw,2.4rem)!important}
+@media(max-width:820px){
+ .news-grid:has(>.news-card:only-child){width:100%!important;grid-template-columns:minmax(0,1fr)!important}
+ .news-grid:has(>.news-card:only-child)>.news-card:only-child{display:flex!important;flex-direction:column!important;min-height:0!important}
+ .news-grid:has(>.news-card:only-child)>.news-card:only-child .news-card-media{height:auto!important;min-height:0!important;aspect-ratio:5/4!important}
+}
