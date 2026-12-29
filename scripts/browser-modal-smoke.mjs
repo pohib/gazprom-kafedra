@@ -2678,6 +2678,7 @@ async function testRequestedEditorialCorrections() {
         const carousel = document.querySelector("#targetSection");
         return {
             imagePosition: style.position,
+            visualPosition: getComputedStyle(element.querySelector(".homepage-hero-visual")).position,
             imageFilter: style.filter,
             heroBottom: document.querySelector(".homepage-hero").getBoundingClientRect().bottom,
             carouselTop: carousel.getBoundingClientRect().top,
@@ -2685,7 +2686,7 @@ async function testRequestedEditorialCorrections() {
             cardPosition: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).position,
         };
     });
-    await check(hero.imagePosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
+    await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
         "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
     await check(hero.carouselTop - hero.heroBottom >= 24,
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
