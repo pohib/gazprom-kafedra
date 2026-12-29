@@ -1320,16 +1320,25 @@ async function testAchievementsEditorial() {
 
     const slider = page.locator(".achievements-slider");
     await check(await slider.count() === 1, "achievements: student photo carousel is missing");
-    await page.waitForFunction(() => document.querySelectorAll(".achievements-slide img").length === 7);
-    const dots = slider.locator("button[aria-pressed]");
+    const slideImage = slider.locator("[data-achievements-image]");
+    await page.waitForFunction(() => {
+        const image = document.querySelector("[data-achievements-image]");
+        return Boolean(image && image.complete && image.naturalWidth > 0);
+    });
+    const dots = slider.locator("[data-achievements-dot]");
     await check(await dots.count() === 7 && await dots.nth(0).getAttribute("aria-pressed") === "true",
         "achievements: carousel pagination does not expose its initial active slide");
+    const firstSource = await slideImage.getAttribute("src");
     await slider.getByRole("button", { name: "Следующее фото достижения" }).click();
+    await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, firstSource);
     await check(await dots.nth(1).getAttribute("aria-pressed") === "true",
         "achievements: next-photo control did not update the active slide");
+    await dots.nth(0).click();
+    await check((await slideImage.getAttribute("src"))?.includes("student-goal-1"),
+        "achievements: pagination did not restore the first photo");
     await slider.focus();
-    await page.keyboard.press("ArrowLeft");
-    await check(await dots.nth(0).getAttribute("aria-pressed") === "true",
+    await page.keyboard.press("ArrowRight");
+    await check(await dots.nth(1).getAttribute("aria-pressed") === "true",
         "achievements: keyboard carousel navigation did not update the active slide");
 
     const widths = [];
