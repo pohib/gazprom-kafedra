@@ -1590,3 +1590,5 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 /* Directional controls use clear text labels instead of decorative arrow glyphs. */
 .homepage-carousel-nav{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:64px!important;padding-inline:12px!important;font-size:.72rem!important;font-weight:850!important;letter-spacing:0!important}
 .news-full-image-nav{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:84px!important;min-height:40px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.32)!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-size:12px!important;font-weight:800!important;backdrop-filter:blur(10px)!important}
+
+@media(max-width:640px){.news-page{margin-bottom:24px!important}}
