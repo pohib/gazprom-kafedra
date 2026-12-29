@@ -2514,11 +2514,15 @@ async function testHomepageResponsiveBreakpoints() {
                 imageOpacity: Number(imageStyle.opacity),
                 imageCoversCard: imageRect.width >= cardRect.width - 2 && imageRect.height >= cardRect.height - 2,
                 copyBlur: copyStyle.backdropFilter || copyStyle.webkitBackdropFilter,
+                copyColor: copyStyle.color,
+                copyBackground: copyStyle.backgroundColor,
+                imageFilter: imageStyle.filter,
                 headingVisible: heading.getBoundingClientRect().height > 0,
             };
         }));
         await check(aboutVisuals.every(item => item.imageLoaded && item.imagePosition === "absolute"
-            && item.imageCoversCard && item.headingVisible && item.copyBlur !== "none"
+            && item.imageCoversCard && item.headingVisible && item.copyColor !== "rgb(255, 255, 255)"
+            && item.imageFilter.includes("blur(5px)")
             && (item.imageAnimation !== "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches)),
         "homepage editorial cards: photographic background, glass content surface or entrance motion regressed: "
             + JSON.stringify(aboutVisuals));
