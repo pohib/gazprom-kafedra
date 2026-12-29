@@ -1607,3 +1607,6 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 
 .news-full-image{z-index:13000!important}
 .news-full-image-close,.news-full-image-nav{z-index:13010!important}
+
+.homepage-about-section .homepage-about-card.feature-card .feature-image{opacity:.74!important}
+.homepage-about-section .homepage-about-card.feature-card:hover .feature-image{opacity:.82!important}
