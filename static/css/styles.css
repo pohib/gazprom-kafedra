@@ -257,11 +257,6 @@ html, body {
     }
 }
 
-.flex.justify-center.space-x-2.mb-4 {
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-}
 /* Keep the homepage image viewer above the fixed site navigation. */
 #previewModal {
     z-index: 12000;

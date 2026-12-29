@@ -180,3 +180,11 @@ body.change-form .submit-row input { min-height:42px; padding:0 18px; border-rad
     .admin-editor-section .form-row select,
     .admin-editor-section .form-row textarea { transition:none!important; }
 }
+
+/* Tabular news-photo rows remain usable on narrow admin screens without widening the document. */
+#content-main,.admin-editor-inlines,.admin-editor-inlines .inline-group{box-sizing:border-box;min-width:0;max-width:100%}
+.admin-editor-inlines .inline-group .tabular{display:block;box-sizing:border-box;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
+.admin-editor-inlines .inline-group .tabular table{box-sizing:border-box;width:100%;min-width:0;max-width:100%;table-layout:fixed}
+.admin-editor-inlines .inline-group .tabular th,.admin-editor-inlines .inline-group .tabular td{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.admin-editor-inlines .inline-group .tabular input:not([type=checkbox]),.admin-editor-inlines .inline-group .tabular select{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+@media(max-width:600px){.admin-editor-inlines .inline-group .tabular table{font-size:11px}.admin-editor-inlines .inline-group .tabular th,.admin-editor-inlines .inline-group .tabular td{padding:6px 4px}}
