@@ -2664,9 +2664,107 @@ async function testHomepageImagePreview() {
     return { label: "homepage-image-preview", status: "passed", widths: [390, 1440] };
 }
 
+
+async function testRequestedEditorialCorrections() {
+    const context = await browserInstance.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+
+    await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
+    const hero = await page.locator(".homepage-hero-layout").evaluate(element => {
+        const image = element.querySelector(".homepage-hero-visual img");
+        const style = getComputedStyle(image);
+        const carousel = document.querySelector("#targetSection");
+        return {
+            imagePosition: style.position,
+            imageFilter: style.filter,
+            heroBottom: document.querySelector(".homepage-hero").getBoundingClientRect().bottom,
+            carouselTop: carousel.getBoundingClientRect().top,
+            cardFilter: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).filter,
+            cardPosition: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).position,
+        };
+    });
+    await check(hero.imagePosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
+        "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
+    await check(hero.carouselTop - hero.heroBottom >= 24,
+        "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
+    await check(hero.cardPosition === "absolute" && hero.cardFilter.includes("blur(3px)"),
+        "homepage about cards: photographs must be blurred background layers: " + JSON.stringify(hero));
+    await page.locator(".homepage-about-section").evaluate(element => element.scrollIntoView());
+    await page.screenshot({ path: outputDir + "/homepage-hero-background-desktop.png", fullPage: false });
+
+    await page.goto(baseURL + "/events/", { waitUntil: "domcontentloaded" });
+    const grid = await page.locator(".news-grid").evaluate(element => {
+        const card = element.querySelector(".news-card");
+        const media = card?.querySelector(".news-card-media");
+        return {
+            columns: getComputedStyle(element).gridTemplateColumns.split(" ").length,
+            cards: element.querySelectorAll(".news-card").length,
+            cardWidths: [...element.querySelectorAll(".news-card")].map(item => Math.round(item.getBoundingClientRect().width)),
+            mediaRatio: media ? getComputedStyle(media).aspectRatio : "",
+        };
+    });
+    await check(grid.columns === 4 || grid.cards === 0,
+        "events page: desktop news grid must contain four columns: " + JSON.stringify(grid));
+    await check(grid.cards === 0 || grid.cardWidths.every(width => width === grid.cardWidths[0]),
+        "events page: news cards have inconsistent widths: " + JSON.stringify(grid));
+    if (grid.cards) {
+        const card = page.locator(".news-card").first();
+        await card.click();
+        const modal = page.locator("#modal");
+        await modal.waitFor({ state: "visible" });
+        const galleryImage = page.locator(".news-modal-gallery img").first();
+        if (await galleryImage.count()) {
+            const fit = await galleryImage.evaluate(image => getComputedStyle(image).objectFit);
+            await check(fit === "contain", "events modal: gallery image must fit without cropping: " + fit);
+            await galleryImage.click();
+            const viewer = page.locator("#modal-image-full");
+            await viewer.waitFor({ state: "visible" });
+            const layers = await page.evaluate(() => ({
+                viewer: Number.parseInt(getComputedStyle(document.querySelector("#modal-image-full")).zIndex, 10),
+                modal: Number.parseInt(getComputedStyle(document.querySelector("#modal")).zIndex, 10),
+            }));
+            await check(layers.viewer > layers.modal,
+                "events image viewer: must render above the news dialog: " + JSON.stringify(layers));
+        }
+    }
+
+    await page.goto(baseURL + "/plan/", { waitUntil: "domcontentloaded" });
+    const software = await page.locator(".software-library").evaluate(element => ({
+        top: element.getBoundingClientRect().top,
+        margin: parseFloat(getComputedStyle(element).marginTop),
+    }));
+    await check(software.margin >= 48,
+        "curriculum software section: insufficient separation from preceding content: " + JSON.stringify(software));
+
+    await page.goto(baseURL + "/achievements/", { waitUntil: "domcontentloaded" });
+    const achievement = await page.locator(".achievement-student-slider").evaluate(element => {
+        const image = element.querySelector(".achievements-slide img");
+        const frame = element.querySelector(".achievements-slide");
+        return {
+            fit: image ? getComputedStyle(image).objectFit : "",
+            imageWidth: image?.getBoundingClientRect().width || 0,
+            frameWidth: frame?.getBoundingClientRect().width || 0,
+            imageHeight: image?.getBoundingClientRect().height || 0,
+            frameHeight: frame?.getBoundingClientRect().height || 0,
+        };
+    });
+    await check(achievement.fit === "contain",
+        "achievements carousel: portrait photos must fit fully: " + JSON.stringify(achievement));
+    await check(achievement.frameWidth <= achievement.imageWidth + 2
+        && achievement.frameHeight <= achievement.imageHeight + 2,
+    "achievements carousel: frame must not exceed the photograph: " + JSON.stringify(achievement));
+    await check(pageErrors.length === 0,
+        "requested editorial corrections: browser errors: " + pageErrors.join(" | "));
+    await context.close();
+    return { label: "requested-editorial-corrections", status: "passed", grid, hero, software, achievement };
+}
+
 try {
     const results = [];
     results.push(await testRuntimeOriginInventory());
+    results.push(await testRequestedEditorialCorrections());
     results.push(await testPartnerMapInteractions({ width: 1440, height: 1000 }, "desktop"));
     results.push(await testPartnerMapInteractions({ width: 390, height: 844 }, "mobile"));
     results.push(await testAdminBrandingAndStyles());
