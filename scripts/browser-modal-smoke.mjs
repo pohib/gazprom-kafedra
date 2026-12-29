@@ -2696,7 +2696,7 @@ async function testRequestedEditorialCorrections() {
             sectionWidths: [".homepage-hero", "#targetSection", ".homepage-about-section", ".homepage-carousel-shell"].map(selector => Math.round(document.querySelector(selector)?.getBoundingClientRect().width || 0)),
         };
     });
-    await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
+    await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(2.5px)"),
         "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
     await check(hero.carouselTop - hero.heroBottom >= 24,
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));

@@ -1592,3 +1592,9 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 .news-full-image-nav{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:84px!important;min-height:40px!important;padding:0 12px!important;border:1px solid rgba(255,255,255,.32)!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-size:12px!important;font-weight:800!important;backdrop-filter:blur(10px)!important}
 
 @media(max-width:640px){.news-page{margin-bottom:24px!important}}
+
+/* Homepage: make the hero, carousel, about cards and task sections share the same parent canvas. */
+.homepage-content{box-sizing:border-box!important;width:min(calc(100% - 2*var(--public-page-gutter)),var(--public-content-width))!important;max-width:var(--public-content-width)!important;margin-inline:auto!important;padding:0!important}
+.homepage-hero,.homepage-content #targetSection,.homepage-about-section,.homepage-tasks-section,.homepage-partners-section{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important}
+.homepage-carousel-shell{box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.homepage-content #targetSection{margin-top:clamp(2.5rem,4vw,3.5rem)!important}
