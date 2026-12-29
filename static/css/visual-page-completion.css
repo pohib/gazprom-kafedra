@@ -1600,3 +1600,7 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 .homepage-content #targetSection{margin-top:clamp(2.5rem,4vw,3.5rem)!important}
 
 .homepage-content{padding-top:16px!important}
+
+/* The home page's content frame includes a fixed 20px inset on each side. */
+.homepage-hero,.homepage-content #targetSection,.homepage-about-section,.homepage-tasks-section,.homepage-partners-section{width:calc(100% - 40px)!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}
+.homepage-carousel-shell{width:100%!important;max-width:none!important}

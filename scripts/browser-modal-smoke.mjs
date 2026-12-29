@@ -2700,7 +2700,7 @@ async function testRequestedEditorialCorrections() {
         "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
     await check(hero.carouselTop - hero.heroBottom >= 24,
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
-    await check(hero.cardPosition === "absolute" && hero.cardFilter.includes("blur(3px)"),
+    await check(hero.cardPosition === "absolute" && hero.cardFilter.includes("blur(5px)"),
         "homepage about cards: photographs must be blurred background layers: " + JSON.stringify(hero));
     await check(hero.heroSurface === "rgba(0, 0, 0, 0)",
         "homepage hero: the separate opaque backing panel must be removed: " + JSON.stringify(hero));
