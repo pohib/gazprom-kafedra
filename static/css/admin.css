@@ -1398,3 +1398,15 @@ body:not(.admin-login-page) .breadcrumbs a {
     #changelist .actions input[type="submit"]:hover,
     #changelist .actions button:hover { transform:none!important; }
 }
+
+.admin-quick-create{display:grid;gap:16px;margin:0 0 28px;padding:clamp(18px,2.5vw,28px);border:1px solid #dce7ee;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#f6fafc 100%);box-shadow:0 14px 34px rgba(20,54,82,.055)}
+.admin-quick-create-heading h2{margin:0;color:#17364f;font-size:22px;font-weight:850;letter-spacing:-.04em}.admin-quick-create-heading p:last-child{margin:6px 0 0;color:#657f92;font-size:12px;line-height:1.6}
+.admin-quick-create-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.admin-quick-create-card{display:flex;min-width:0;min-height:178px;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px solid #dce7ee;border-radius:12px;background:#fff;color:#17364f!important;text-decoration:none!important;box-shadow:0 5px 16px rgba(20,54,82,.035);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.admin-quick-create-card:hover{transform:translateY(-3px);border-color:#9fc6dc;box-shadow:0 13px 26px rgba(20,54,82,.09)}
+.admin-quick-create-icon{display:grid;width:36px;height:36px;place-items:center;border-radius:10px;background:#eaf4fa;color:#075b91;font-size:15px;font-weight:900}
+.admin-quick-create-card strong{font-size:13px;font-weight:850}.admin-quick-create-card small{color:#657f92;font-size:10px;line-height:1.55}.admin-quick-create-link{margin-top:auto;color:#006da9;font-size:10px;font-weight:850}
+@media(max-width:1150px){.admin-quick-create-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.admin-quick-create-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.admin-quick-create-grid{grid-template-columns:1fr}.admin-quick-create-card{min-height:140px}}
+@media(prefers-reduced-motion:reduce){.admin-quick-create-card{transition:none!important}.admin-quick-create-card:hover{transform:none!important}}

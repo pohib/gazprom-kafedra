@@ -137,23 +137,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="max-w-4xl mx-auto py-6 px-4 mb-4 sm:px-6 lg:px-8"
-            x-data="{
-                current: 0,
-                images: [
-                    '{% static 'img/achievements/student-goal-1.jpg' %}',
-                    '{% static 'img/achievements/student-goal-2.jpg' %}',
-                    '{% static 'img/achievements/student-goal-3.jpg' %}',
-                    '{% static 'img/achievements/student-goal-4.jpg' %}',
-                    '{% static 'img/achievements/student-goal-5.jpg' %}',
-                    '{% static 'img/achievements/student-goal-6.jpg' %}',
-                    '{% static 'img/achievements/student-goal-7.jpg' %}',
-                ],
-                next() { this.current = (this.current + 1) % this.images.length },
-                prev() { this.current = (this.current - 1 + this.images.length) % this.images.length }
-            }">
-
-            <div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-student-slider">
+                <div class="max-w-4xl mx-auto py-6 px-4 mb-4 sm:px-6 lg:px-8">
+<div class="bg-white p-6 rounded-lg shadow-lg mb-4 achievement-section achievement-student-slider">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
                         <i class="fas fa-graduation-cap text-blue-600 text-5xl"></i>
@@ -170,45 +155,20 @@
                     </div>
                 </div>
 
-                <div class="achievements-slider" role="region" aria-label="Фотографии достижений студентов" aria-roledescription="карусель" tabindex="0" @keydown.left.prevent="prev()" @keydown.right.prevent="next()">
+                <div class="achievements-slider" data-achievements-carousel data-image1="{% static 'img/achievements/student-goal-1.jpg' %}" data-image2="{% static 'img/achievements/student-goal-2.jpg' %}" data-image3="{% static 'img/achievements/student-goal-3.jpg' %}" data-image4="{% static 'img/achievements/student-goal-4.jpg' %}" data-image5="{% static 'img/achievements/student-goal-5.jpg' %}" data-image6="{% static 'img/achievements/student-goal-6.jpg' %}" data-image7="{% static 'img/achievements/student-goal-7.jpg' %}" role="region" aria-label="Фотографии достижений студентов" aria-roledescription="карусель" tabindex="0">
                     <div class="achievements-slide" aria-live="polite" aria-atomic="true">
-                        <template x-for="(image, index) in images" :key="index">
-                            <img
-                                x-show="current === index"
-                                :src="image"
-                                :alt="'Фотография студенческого достижения ' + (index + 1)"
-                                :aria-hidden="current !== index"
-                                class="transition-opacity duration-500"
-                            >
-                        </template>
+                        <img data-achievements-image src="{% static 'img/achievements/student-goal-1.jpg' %}" alt="Фотография студенческого достижения 1" decoding="async">
                     </div>
-
-                    <button
-                        type="button"
-                        @click="prev"
-                        class="absolute top-1/2 left-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow" aria-label="Предыдущее фото достижения"
-                    >
-                        ‹
-                    </button>
-                    <button
-                        type="button"
-                        @click="next"
-                        class="absolute top-1/2 right-2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-700 rounded-full w-10 h-10 flex items-center justify-center shadow" aria-label="Следующее фото достижения"
-                    >
-                        ›
-                    </button>
-
-                    <div class="mt-4 flex justify-center space-x-2">
-                        <template x-for="(image, index) in images" :key="'dot-' + index">
-                            <button
-                                type="button"
-                                @click="current = index"
-                                class="w-3 h-3 rounded-full"
-                                :class="current === index ? 'bg-blue-600' : 'bg-gray-300'"
-                                :aria-label="'Показать фото ' + (index + 1)"
-                                :aria-pressed="current === index ? 'true' : 'false'"
-                            ></button>
-                        </template>
+                    <button type="button" data-achievements-prev aria-label="Предыдущее фото достижения">Предыдущее фото</button>
+                    <button type="button" data-achievements-next aria-label="Следующее фото достижения">Следующее фото</button>
+                    <div class="achievements-slider-dots" data-achievements-dots role="group" aria-label="Выбор фотографии">
+                        <button type="button" data-achievements-dot="0" aria-label="Показать фото 1" aria-pressed="true"></button>
+                        <button type="button" data-achievements-dot="1" aria-label="Показать фото 2" aria-pressed="false"></button>
+                        <button type="button" data-achievements-dot="2" aria-label="Показать фото 3" aria-pressed="false"></button>
+                        <button type="button" data-achievements-dot="3" aria-label="Показать фото 4" aria-pressed="false"></button>
+                        <button type="button" data-achievements-dot="4" aria-label="Показать фото 5" aria-pressed="false"></button>
+                        <button type="button" data-achievements-dot="5" aria-label="Показать фото 6" aria-pressed="false"></button>
+                        <button type="button" data-achievements-dot="6" aria-label="Показать фото 7" aria-pressed="false"></button>
                     </div>
                 </div>
             </div>
@@ -294,5 +254,6 @@
 
 
 {% block extra_scripts %}
+<script src="{% static 'js/achievements-carousel.js' %}" defer></script>
 <script src="{% static 'js/achievements.js' %}"></script>
 {% endblock %}

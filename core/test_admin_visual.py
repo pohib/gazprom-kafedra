@@ -58,6 +58,12 @@ class AdminVisualSmokeTests(TestCase):
         self.assertContains(response, "Посетители · 7 дней")
         self.assertNotContains(response, "Газпром ВНИИГАЗ")
         self.assertContains(response, "Разделы управления")
+        self.assertContains(response, "Быстрое добавление")
+        self.assertContains(response, reverse("admin:news_news_add"))
+        self.assertContains(response, reverse("admin:news_event_add"))
+        self.assertContains(response, reverse("admin:halloffame_graduate_add"))
+        self.assertContains(response, reverse("admin:core_homepageslide_add"))
+        self.assertContains(response, reverse("admin:core_planevent_add"))
         self.assertNotContains(response, "Django administration")
 
     def test_news_changelist_keeps_native_search_filters_and_actions(self):

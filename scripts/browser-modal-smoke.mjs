@@ -232,6 +232,10 @@ async function testRuntimeOriginInventory() {
             await check(newsLayout.headerHeight <= 380,
                 "news: desktop masthead has excessive fixed height and pushes the first event down: "
                     + JSON.stringify(newsLayout));
+            if (newsLayout.count > 1) {
+                await check(newsLayout.columns === 4,
+                    "news: desktop archive must show four equal cards per row: " + JSON.stringify(newsLayout));
+            }
             const desktopNewsSpacing = await page.locator(".news-page").evaluate(element =>
                 Number.parseFloat(getComputedStyle(element).marginBottom),
             );
@@ -1088,14 +1092,16 @@ async function testNewsModal(viewport, suffix) {
         const gallery = element.querySelector(".news-modal-gallery");
         const galleryStyle = gallery ? getComputedStyle(gallery) : null;
         return { width: style.scrollbarWidth, color: style.scrollbarColor,
-            overflowX: style.overflowX, clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
-            galleryOverflowX: galleryStyle?.overflowX ?? "missing",
+            overflowX: style.overflowX, overflowY: style.overflowY, clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+            galleryOverflowX: galleryStyle?.overflowX ?? "missing", galleryDirection: galleryStyle?.flexDirection ?? "missing",
             galleryClientWidth: gallery?.clientWidth ?? 0, galleryScrollWidth: gallery?.scrollWidth ?? 0 };
     });
     await check(scrollbar.width === "thin", suffix + " news: scrollbar is not styled thin");
-    await check(scrollbar.overflowX === "hidden" && scrollbar.galleryOverflowX === "hidden"
+    await check(scrollbar.overflowY === "auto" && scrollbar.galleryDirection === "row",
+        suffix + " news: vertical scrolling must stay inside the dialog and photos must form a horizontal strip: " + JSON.stringify(scrollbar));
+    await check(scrollbar.overflowX === "hidden" && scrollbar.galleryOverflowX === "auto"
         && scrollbar.scrollWidth <= scrollbar.clientWidth + 1
-        && scrollbar.galleryScrollWidth <= scrollbar.galleryClientWidth + 1,
+        && (scrollbar.galleryScrollWidth >= scrollbar.galleryClientWidth || scrollbar.galleryClientWidth === 0),
         suffix + " news: horizontal gallery overflow escaped the modal panel: " + JSON.stringify(scrollbar));
     await page.screenshot({ path: outputDir + "/news-" + suffix + ".png", fullPage: false });
     const galleryTrigger = page.locator(".news-modal-gallery-item").first();
@@ -2753,6 +2759,24 @@ async function testRequestedEditorialCorrections() {
     });
     await check(achievement.fit === "contain",
         "achievements carousel: portrait photos must fit fully: " + JSON.stringify(achievement));
+    const carousel = page.locator("[data-achievements-carousel]");
+    const firstSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
+    await carousel.locator("[data-achievements-next]").click();
+    await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, firstSlide);
+    const secondSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
+    await check(firstSlide !== secondSlide, "achievements carousel: next control did not change the active photo");
+    await carousel.locator("[data-achievements-dot='4']").click();
+    await check((await carousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
+        "achievements carousel: pagination dots do not select the corresponding photo");
+    const carousel = page.locator("[data-achievements-carousel]");
+    const firstSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
+    await carousel.locator("[data-achievements-next]").click();
+    await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, firstSlide);
+    const secondSlide = await carousel.locator("[data-achievements-image]").getAttribute("src");
+    await check(firstSlide !== secondSlide, "achievements carousel: next control did not change the active photo");
+    await carousel.locator("[data-achievements-dot='4']").click();
+    await check((await carousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
+        "achievements carousel: pagination dots do not select the corresponding photo");
     await check(achievement.frameWidth <= achievement.imageWidth + 2
         && achievement.frameHeight <= achievement.imageHeight + 2,
     "achievements carousel: frame must not exceed the photograph: " + JSON.stringify(achievement));

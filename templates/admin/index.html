@@ -11,7 +11,19 @@
         </div>
         <a class="admin-dashboard-action" href="/" target="_blank" rel="noopener noreferrer">Открыть сайт</a>
     </header>
-    <h2 class="admin-dashboard-section-title">Разделы управления</h2>
+    <section class="admin-quick-create" aria-labelledby="admin-quick-create-title">
+        <div class="admin-quick-create-heading">
+            <div><p class="admin-dashboard-eyebrow">Быстрое добавление</p><h2 id="admin-quick-create-title">Создать материал</h2><p>Откройте готовую форму нужного типа. Не нужно искать модель в списке разделов.</p></div>
+        </div>
+        <div class="admin-quick-create-grid">
+            <a class="admin-quick-create-card" href="{% url 'admin:news_news_add' %}"><span class="admin-quick-create-icon">Н</span><strong>Новость</strong><small>Текст, дата и фотографии в одном редакторе</small><span class="admin-quick-create-link">Создать новость</span></a>
+            <a class="admin-quick-create-card" href="{% url 'admin:news_event_add' %}"><span class="admin-quick-create-icon">С</span><strong>Мероприятие</strong><small>Обложка, сроки, место и описание</small><span class="admin-quick-create-link">Создать событие</span></a>
+            <a class="admin-quick-create-card" href="{% url 'admin:halloffame_graduate_add' %}"><span class="admin-quick-create-icon">В</span><strong>Выпускник</strong><small>Профиль, образование и карьера</small><span class="admin-quick-create-link">Добавить выпускника</span></a>
+            <a class="admin-quick-create-card" href="{% url 'admin:core_homepageslide_add' %}"><span class="admin-quick-create-icon">К</span><strong>Слайд главной</strong><small>Фотография, текст и кадрирование</small><span class="admin-quick-create-link">Добавить слайд</span></a>
+            <a class="admin-quick-create-card" href="{% url 'admin:core_planevent_add' %}"><span class="admin-quick-create-icon">П</span><strong>Дата собеседования</strong><small>Обновить расписание поступления</small><span class="admin-quick-create-link">Добавить даты</span></a>
+        </div>
+    </section>
+    <h2 class="admin-dashboard-section-title">Все разделы и существующие материалы</h2>
     <div class="admin-app-grid">
         {% for app in app_list %}
             <section class="admin-app-card">

@@ -10,10 +10,13 @@ EVENTS_PAGE_CACHE_KEY = 'events_page_data_v4'
 def invalidate_events_page_cache():
     cache.delete(EVENTS_PAGE_CACHE_KEY)
 
-class NewsImageInline(admin.StackedInline):
+class NewsImageInline(admin.TabularInline):
     model = NewsImage
     extra = 1
+    max_num = 24
     fields = ('image_url', 'crop_position', 'image_preview')
+    verbose_name = 'Фотография новости'
+    verbose_name_plural = 'Фотографии новости — добавляйте несколько строк подряд'
     readonly_fields = ('image_preview',)
     
     def image_preview(self, obj):
