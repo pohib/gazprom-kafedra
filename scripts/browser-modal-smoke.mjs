@@ -1616,6 +1616,20 @@ async function testPartnerMapInteractions(viewport, suffix) {
     suffix + " partners: popup dialog semantics are incomplete");
     await check(await popupTrigger.getAttribute("aria-expanded") === "true",
         suffix + " partners: active marker did not expose its expanded state");
+    const popupPlacement = await page.evaluate(() => {
+        const marker = document.querySelector("#partners-map .partner-map-marker[aria-expanded='true']");
+        const popup = document.querySelector("#partners-map .partner-map-popup");
+        const markerBounds = marker.getBoundingClientRect();
+        const popupBounds = popup.getBoundingClientRect();
+        const horizontalGap = Math.max(0, popupBounds.left - markerBounds.right, markerBounds.left - popupBounds.right);
+        const verticalGap = Math.max(0, popupBounds.top - markerBounds.bottom, markerBounds.top - popupBounds.bottom);
+        return { horizontalGap, verticalGap, inside: popupBounds.left >= document.querySelector("#partners-map").getBoundingClientRect().left
+            && popupBounds.right <= document.querySelector("#partners-map").getBoundingClientRect().right
+            && popupBounds.top >= document.querySelector("#partners-map").getBoundingClientRect().top
+            && popupBounds.bottom <= document.querySelector("#partners-map").getBoundingClientRect().bottom };
+    });
+    await check(popupPlacement.inside && Math.min(popupPlacement.horizontalGap, popupPlacement.verticalGap) <= 16,
+        suffix + " partners: marker popup is not anchored to its city or overflows the map: " + JSON.stringify(popupPlacement));
     await check(await page.locator(".partner-map-popup-close").evaluate(element => element === document.activeElement),
         suffix + " partners: opening the popup did not move focus to its close control");
     await page.keyboard.press("Escape");

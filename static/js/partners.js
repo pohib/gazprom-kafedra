@@ -59,6 +59,26 @@
             focusTarget?.setAttribute("aria-expanded", "false");
             if (restoreFocus && focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
         };
+
+        const positionPopup = (popup, marker) => {
+            const mapBounds = mapElement.getBoundingClientRect();
+            const markerBounds = marker.getBoundingClientRect();
+            const popupWidth = Math.min(360, Math.max(220, mapBounds.width - 32));
+            popup.style.width = popupWidth + "px";
+            popup.style.maxHeight = Math.max(140, mapBounds.height - 32) + "px";
+            const markerX = markerBounds.left - mapBounds.left + markerBounds.width / 2;
+            const markerY = markerBounds.top - mapBounds.top + markerBounds.height / 2;
+            const popupHeight = popup.getBoundingClientRect().height;
+            const gap = 14;
+            const left = markerX + gap + popupWidth <= mapBounds.width - 16
+                ? markerX + gap
+                : Math.max(16, markerX - popupWidth - gap);
+            const top = markerY - popupHeight - gap >= 16
+                ? markerY - popupHeight - gap
+                : Math.min(mapBounds.height - popupHeight - 16, markerY + gap);
+            popup.style.left = Math.round(clamp(left, 16, Math.max(16, mapBounds.width - popupWidth - 16))) + "px";
+            popup.style.top = Math.round(clamp(top, 16, Math.max(16, mapBounds.height - popupHeight - 16))) + "px";
+        };
         document.addEventListener("keydown", event => {
             if (event.key !== "Escape" || !mapElement.querySelector(".partner-map-popup")) return;
             event.preventDefault();
@@ -173,6 +193,7 @@
                     });
                     popup.append(close, heading, list);
                     mapElement.appendChild(popup);
+                    positionPopup(popup, marker);
                     close.focus({ preventScroll: true });
                 });
                 markersLayer.appendChild(marker);
@@ -184,6 +205,8 @@
                 if (currentTrigger) {
                     popupTrigger = currentTrigger;
                     popupTrigger.setAttribute("aria-expanded", "true");
+                    const popup = mapElement.querySelector(".partner-map-popup");
+                    if (popup) positionPopup(popup, currentTrigger);
                 }
             }
         };
