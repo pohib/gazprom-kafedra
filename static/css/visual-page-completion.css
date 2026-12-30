@@ -2119,3 +2119,21 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 @media(max-width:640px){
  .homepage-carousel-nav{width:58px!important}
 }
+
+
+/* Carousel controls: plain chevrons over translucent full-height click zones. */
+.homepage-carousel-nav:before{
+ display:block!important;width:auto!important;height:auto!important;min-width:0!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#fff!important;
+ box-shadow:none!important;backdrop-filter:none!important;
+ font:400 58px/.8 Arial,sans-serif!important;
+ text-shadow:0 2px 12px rgba(0,20,36,.48)!important;
+ transition:transform .22s ease,color .22s ease,text-shadow .22s ease!important
+}
+.homepage-carousel-nav.is-prev:before{content:"‹"!important;margin-left:0!important}
+.homepage-carousel-nav.is-next:before{content:"›"!important;margin-right:0!important}
+.homepage-carousel-nav:hover:before,.homepage-carousel-nav:focus-visible:before{
+ transform:scale(1.13)!important;background:transparent!important;color:#fff!important;
+ box-shadow:none!important;text-shadow:0 3px 16px rgba(0,20,36,.7)!important
+}
