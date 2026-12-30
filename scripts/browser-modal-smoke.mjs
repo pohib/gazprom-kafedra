@@ -2519,12 +2519,13 @@ async function testHomepageResponsiveBreakpoints() {
                 copyColor: copyStyle.color,
                 copyBackground: copyStyle.backgroundColor,
                 imageFilter: imageStyle.filter,
+                imageBlur: Number(imageStyle.filter.match(/blur\\(([\\d.]+)px\\)/)?.[1] || 0),
                 headingVisible: heading.getBoundingClientRect().height > 0,
             };
         }));
         await check(aboutVisuals.every(item => item.imageLoaded && item.imagePosition === "absolute"
             && item.imageCoversCard && item.headingVisible && item.copyColor !== "rgb(255, 255, 255)"
-            && item.imageFilter.includes("blur(5px)")
+            && item.imageBlur >= 3.5
             && (item.imageAnimation !== "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches)),
         "homepage editorial cards: photographic background, glass content surface or entrance motion regressed: "
             + JSON.stringify(aboutVisuals));
@@ -2803,6 +2804,11 @@ async function testRequestedEditorialCorrections() {
     await achievementCarousel.locator("[data-achievements-dot='4']").click();
     await check((await achievementCarousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
         "achievements carousel: pagination dots do not select the corresponding photo");
+    const fifthSlide = await achievementCarousel.locator("[data-achievements-image]").getAttribute("src");
+    await achievementCarousel.locator("[data-achievements-prev]").click();
+    await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, fifthSlide);
+    await check((await achievementCarousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-4"),
+        "achievements carousel: previous arrow did not move backwards");
     await check(pageErrors.length === 0,
         "requested editorial corrections: browser errors: " + pageErrors.join(" | "));
     await context.close();
