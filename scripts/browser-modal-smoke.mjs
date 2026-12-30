@@ -205,7 +205,30 @@ async function testRuntimeOriginInventory() {
             await check(featureVisuals.length === 2 && featureVisuals.every(item => item.loaded && Number(item.zIndex) >= 0
                 && item.opacity >= .18 && item.cardRadius !== "0px" && item.backdrop !== "none"),
                 "home: feature cards lost their image/glass depth treatment: " + JSON.stringify(featureVisuals));
-            const heroGeometry = await page.locator(".homepage-hero").evaluate(element => {
+            const heroComposition = await page.locator(".homepage-hero").evaluate(element => {
+            const copy = element.querySelector(".homepage-hero-copy");
+            const title = copy?.querySelector(".homepage-hero-title");
+            const facts = copy?.querySelector(".homepage-hero-facts");
+            const action = copy?.querySelector(".homepage-hero-link");
+            const copyRect = copy?.getBoundingClientRect();
+            const heroRect = element.getBoundingClientRect();
+            return {
+                copyWidth: copyRect?.width || 0,
+                heroWidth: heroRect.width,
+                copyAlignment: getComputedStyle(copy).alignItems,
+                titleAlignment: getComputedStyle(title).textAlign,
+                factsAlignment: getComputedStyle(facts).justifyContent,
+                actionAlignment: getComputedStyle(action).alignSelf,
+            };
+        });
+        await check(heroComposition.copyWidth >= heroComposition.heroWidth * .88
+            && heroComposition.copyAlignment === "center"
+            && heroComposition.titleAlignment === "center"
+            && heroComposition.factsAlignment === "center"
+            && heroComposition.actionAlignment === "center",
+        "homepage hero: programme copy and actions must use the full image-backed composition: "
+            + JSON.stringify(heroComposition));
+        const heroGeometry = await page.locator(".homepage-hero").evaluate(element => {
                 const rect = element.getBoundingClientRect();
                 const style = getComputedStyle(element);
                 const header = document.querySelector(".site-header")?.getBoundingClientRect();
@@ -2068,6 +2091,13 @@ async function testHomepageCarousel() {
         "homepage carousel: obsolete stop/start control must not be rendered");
 
     if (expectedSlideCount > 1) {
+        const transitionState = await track.evaluate(element => {
+            const style = getComputedStyle(element);
+            return { property: style.transitionProperty, duration: style.transitionDuration };
+        });
+        await check(transitionState.property.includes("transform")
+            && transitionState.duration.split(",").some(value => parseFloat(value) >= .25),
+        "homepage carousel: slide track has no visible transition: " + JSON.stringify(transitionState));
         await page.getByRole("button", { name: "Следующий слайд" }).click();
         await check(await activeDot().getAttribute("aria-label") === "Перейти к слайду 2",
             "homepage carousel: next button did not advance");
