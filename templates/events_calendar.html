@@ -26,7 +26,7 @@
             <div class="calendar-visual mx-auto mb-20">
                 <nav class="calendar-nav" aria-label="Навигация по годам">
                     {% if current_year > years.0 %}
-                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"-1" }} году" data-calendar-action="change-year" data-direction="-1">‹ {{ current_year|add:"-1" }}</button>
+                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"-1" }} году" data-calendar-action="change-year" data-direction="-1">{{ current_year|add:"-1" }}</button>
                     {% else %}
                     <span class="calendar-nav-spacer" aria-hidden="true"></span>
                     {% endif %}
@@ -36,7 +36,7 @@
                     </div>
 
                     {% if current_year < years|last %}
-                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"1" }} году" data-calendar-action="change-year" data-direction="1">{{ current_year|add:"1" }} ›</button>
+                    <button type="button" class="calendar-nav-btn" aria-label="Перейти к {{ current_year|add:"1" }} году" data-calendar-action="change-year" data-direction="1">{{ current_year|add:"1" }}</button>
                     {% else %}
                     <span class="calendar-nav-spacer" aria-hidden="true"></span>
                     {% endif %}
@@ -197,7 +197,7 @@
                     {% if events.has_previous %}
                         <a href="?page={{ events.previous_page_number }}{% if year %}&year={{ year }}{% endif %}{% if month %}&month={{ month }}{% endif %}{% if day %}&day={{ day }}{% endif %}" 
                             class="calendar-pagination-link">
-                            ‹ Предыдущая
+                            Предыдущая
                         </a>
                     {% endif %}
                     
@@ -208,7 +208,7 @@
                     {% if events.has_next %}
                         <a href="?page={{ events.next_page_number }}{% if year %}&year={{ year }}{% endif %}{% if month %}&month={{ month }}{% endif %}{% if day %}&day={{ day }}{% endif %}" 
                             class="calendar-pagination-link">
-                            Следующая ›
+                            Следующая
                         </a>
                     {% endif %}
                 </nav>
