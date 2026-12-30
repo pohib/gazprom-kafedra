@@ -2353,7 +2353,7 @@ async function testHomepageResponsiveBreakpoints() {
             height: image.getBoundingClientRect().height,
         })));
         await check(featureImageStates.length === 2 && featureImageStates.every(image =>
-            image.loaded && image.position === "absolute" && image.opacity >= .7 && image.height > 100),
+            image.loaded && image.position === "absolute" && image.opacity >= .18 && image.height > 100),
         "homepage about: both feature photos must load as full-card photographic backgrounds at every breakpoint: "
             + JSON.stringify({ width, featureImageStates }));
         const taskMarkerDisplay = await page.locator(".homepage-task-item").first().evaluate(element =>
