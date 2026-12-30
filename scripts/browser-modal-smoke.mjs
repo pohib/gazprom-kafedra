@@ -2825,6 +2825,14 @@ async function testRequestedEditorialCorrections() {
     });
     await check(achievement.fit === "contain",
         "achievements carousel: portrait photos must fit fully: " + JSON.stringify(achievement));
+    const periodSwitch = await page.locator(".achievements-period-tabs").evaluate(element => ({
+        centered: Math.abs((element.getBoundingClientRect().left + element.getBoundingClientRect().right) / 2 - innerWidth / 2) < 3,
+        width: element.getBoundingClientRect().width,
+        selected: element.querySelector('[aria-selected="true"]')?.textContent.trim(),
+        sliderSurface: getComputedStyle(element).borderRadius,
+    }));
+    await check(periodSwitch.centered && periodSwitch.width >= 400 && periodSwitch.selected,
+        "achievements period switch: iOS-style period control must be centered and prominent: " + JSON.stringify(periodSwitch));
     const achievementCarousel = page.locator("[data-achievements-carousel]");
     const firstSlide = await achievementCarousel.locator("[data-achievements-image]").getAttribute("src");
     await achievementCarousel.locator("[data-achievements-next]").click();
@@ -2834,6 +2842,27 @@ async function testRequestedEditorialCorrections() {
     await achievementCarousel.locator("[data-achievements-dot='4']").click();
     await check((await achievementCarousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
         "achievements carousel: pagination dots do not select the corresponding photo");
+    const imageBox = await achievementCarousel.locator("[data-achievements-image]").boundingBox();
+    const arrows = await achievementCarousel.evaluate(root => {
+        const image = root.querySelector(".achievements-slide img").getBoundingClientRect();
+        const previous = root.querySelector("[data-achievements-prev]").getBoundingClientRect();
+        const next = root.querySelector("[data-achievements-next]").getBoundingClientRect();
+        return {
+            previousSide: previous.right <= image.left + 18,
+            nextSide: next.left >= image.right - 18,
+            previousCenterY: Math.abs((previous.top + previous.height / 2) - (image.top + image.height / 2)),
+            nextCenterY: Math.abs((next.top + next.height / 2) - (image.top + image.height / 2)),
+        };
+    });
+    await check(arrows.previousSide && arrows.nextSide && arrows.previousCenterY < 40 && arrows.nextCenterY < 40,
+        "achievements carousel: navigation controls must flank and vertically center beside the photo: " + JSON.stringify(arrows));
+    await achievementCarousel.locator("[data-achievements-image]").click();
+    const lightbox = page.getByRole("dialog", { name: "Фотография достижения" });
+    await lightbox.waitFor({ state: "visible" });
+    await check(await lightbox.locator("img").evaluate(img => getComputedStyle(img).objectFit) === "contain",
+        "achievements carousel: full-size photo viewer must preserve the whole image");
+    await page.keyboard.press("Escape");
+    await lightbox.waitFor({ state: "detached" });
     const fifthSlide = await achievementCarousel.locator("[data-achievements-image]").getAttribute("src");
     await achievementCarousel.locator("[data-achievements-prev]").click();
     await page.waitForFunction(previous => document.querySelector("[data-achievements-image]")?.getAttribute("src") !== previous, fifthSlide);
