@@ -2086,3 +2086,36 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 }
 .homepage-hero-visual{z-index:-1!important}
 .homepage-hero-copy{position:relative!important;z-index:1!important}
+
+
+/* Restore the translucent full-height carousel arrow backplates. */
+.homepage-carousel-nav{
+ top:0!important;bottom:0!important;width:clamp(72px,7vw,96px)!important;
+ height:auto!important;min-width:0!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:0!important;border-radius:0!important;
+ background:linear-gradient(90deg,rgba(4,34,56,.34),rgba(4,34,56,.12))!important;
+ box-shadow:none!important;backdrop-filter:blur(7px)!important;
+ opacity:1!important;transform:none!important
+}
+.homepage-carousel-nav.is-next{
+ background:linear-gradient(270deg,rgba(4,34,56,.34),rgba(4,34,56,.12))!important
+}
+.homepage-carousel-nav:before{
+ background:rgba(5,38,61,.64)!important;
+ border-color:rgba(255,255,255,.72)!important;
+ box-shadow:0 8px 24px rgba(0,20,36,.28)!important
+}
+.homepage-carousel-nav:hover,.homepage-carousel-nav:focus-visible{
+ background:linear-gradient(90deg,rgba(0,92,145,.48),rgba(0,92,145,.16))!important;
+ transform:none!important
+}
+.homepage-carousel-nav.is-next:hover,.homepage-carousel-nav.is-next:focus-visible{
+ background:linear-gradient(270deg,rgba(0,92,145,.48),rgba(0,92,145,.16))!important
+}
+.homepage-carousel-nav:hover:before,.homepage-carousel-nav:focus-visible:before{
+ transform:scale(1.1)!important;background:rgba(0,92,145,.94)!important
+}
+@media(max-width:640px){
+ .homepage-carousel-nav{width:58px!important}
+}
