@@ -222,6 +222,7 @@ async function testRuntimeOriginInventory() {
                     width: rect.width,
                     top: rect.top,
                     gridTop: gridRect.top,
+                    gridWidth: gridRect.width,
                     headerHeight: header?.getBoundingClientRect().height ?? 0,
                     display: style.display,
                     columns: style.gridTemplateColumns.split(" ").length,
@@ -232,9 +233,9 @@ async function testRuntimeOriginInventory() {
             await check(newsLayout.headerHeight <= 380,
                 "news: desktop masthead has excessive fixed height and pushes the first event down: "
                     + JSON.stringify(newsLayout));
-            if (newsLayout.count > 1) {
-                await check(newsLayout.columns === 4,
-                    "news: desktop archive must show four equal cards per row: " + JSON.stringify(newsLayout));
+            if (newsLayout.count > 0) {
+                await check(newsLayout.columns === 4 && newsLayout.width < newsLayout.gridWidth / 3,
+                    "news: desktop archive must keep even a single publication in the four-column card grid: " + JSON.stringify(newsLayout));
             }
             const desktopNewsSpacing = await page.locator(".news-page").evaluate(element =>
                 Number.parseFloat(getComputedStyle(element).marginBottom),
@@ -249,11 +250,6 @@ async function testRuntimeOriginInventory() {
             await check(mobileNewsSpacing <= 28,
                 "news: mobile page leaves excessive space between publications and footer: " + mobileNewsSpacing);
             await page.setViewportSize(originalViewport);
-            if (newsLayout.count === 1) {
-                await check(newsLayout.width >= 900 && newsLayout.display === "grid" && newsLayout.columns === 2,
-                    "news: a single publication must use the wide featured editorial layout on desktop: "
-                        + JSON.stringify(newsLayout));
-            }
         }
         if (item.name === "achievements") {
             const headingClasses = await page.locator(".achievements-page-title").evaluate(element =>
