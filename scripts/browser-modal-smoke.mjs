@@ -162,7 +162,13 @@ async function testRuntimeOriginInventory() {
             item.name + ": public page masthead is not centered: " + JSON.stringify(mastheadAlignment));
         const revealItems = await page.locator("[data-site-reveal]:visible").all();
         for (const revealItem of revealItems) {
-            await revealItem.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+            await revealItem.evaluate(element => {
+                element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+                // Chromium can coalesce a no-op scrollIntoView when the target is already
+                // inside a nested clipped calendar region; explicitly deliver the same
+                // viewport event used by the production reveal fallback.
+                window.dispatchEvent(new Event("scroll"));
+            });
             try {
                 await revealItem.evaluate(async element => {
                     if (element.classList.contains("is-revealed")) return;
