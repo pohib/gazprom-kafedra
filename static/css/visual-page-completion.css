@@ -1642,3 +1642,11 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 @media(prefers-reduced-motion:reduce){
  .homepage-hero-visual img,.homepage-about-section .homepage-about-card.feature-card .feature-image{animation:none!important;transform:none!important}
 }
+
+/* A single news item must still use the same four-column archive rhythm, not a wide editorial exception. */
+.news-grid:has(>.news-card:only-child){width:100%!important;max-width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.news-grid:has(>.news-card:only-child)>.news-card:only-child{display:flex!important;flex-direction:column!important;grid-column:auto!important;min-height:0!important;height:100%!important}
+.news-grid:has(>.news-card:only-child)>.news-card:only-child .news-card-media{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:4/5!important;flex:0 0 auto!important}
+@media(max-width:1100px){.news-grid:has(>.news-card:only-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:820px){.news-grid:has(>.news-card:only-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){.news-grid:has(>.news-card:only-child){grid-template-columns:minmax(0,1fr)!important}}

@@ -2736,7 +2736,7 @@ async function testRequestedEditorialCorrections() {
             mediaRatio: media ? getComputedStyle(media).aspectRatio : "",
         };
     });
-    await check((grid.cards <= 1 && grid.columns === 1) || (grid.cards > 1 && grid.columns === 4) || grid.cards === 0,
+    await check((grid.cards > 0 && grid.columns === 4) || grid.cards === 0,
         "events page: desktop news grid must contain four columns: " + JSON.stringify(grid));
     await check(grid.cards === 0 || grid.cardWidths.every(width => width === grid.cardWidths[0]),
         "events page: news cards have inconsistent widths: " + JSON.stringify(grid));
