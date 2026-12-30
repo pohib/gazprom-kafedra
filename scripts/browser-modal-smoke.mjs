@@ -2732,6 +2732,8 @@ async function testRequestedEditorialCorrections() {
             imagePosition: style.position,
             visualPosition: getComputedStyle(element.querySelector(".homepage-hero-visual")).position,
             imageFilter: style.filter,
+            heroTextAlign: getComputedStyle(element.querySelector(".homepage-hero-copy")).textAlign,
+            heroCopyWidth: Math.round(element.querySelector(".homepage-hero-copy").getBoundingClientRect().width),
             heroBottom: document.querySelector(".homepage-hero").getBoundingClientRect().bottom,
             carouselTop: carousel.getBoundingClientRect().top,
             cardFilter: getComputedStyle(document.querySelector(".homepage-about-card .feature-image")).filter,
@@ -2744,6 +2746,8 @@ async function testRequestedEditorialCorrections() {
     });
     await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
         "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
+    await check(hero.heroTextAlign === "left" && hero.heroCopyWidth > 700,
+        "homepage hero: programme copy must use a broad left-aligned composition, not a centered narrow column: " + JSON.stringify(hero));
     await check(hero.carouselTop - hero.heroBottom >= 24,
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
     await check(hero.cardPosition === "absolute" && hero.cardFilter.includes("blur(5px)"),
@@ -2755,6 +2759,14 @@ async function testRequestedEditorialCorrections() {
     const validWidths = hero.sectionWidths.filter(width => width > 0);
     await check(validWidths.length === 4 && Math.max(...validWidths) - Math.min(...validWidths) <= 2,
         "homepage: major content blocks must share one width: " + JSON.stringify(hero.sectionWidths));
+    await page.locator(".homepage-location-panel").evaluate(element => element.scrollIntoView());
+    const locationHeading = await page.locator("#homepage-location-title").evaluate(element => ({
+        fontSize: parseFloat(getComputedStyle(element).fontSize),
+        markerHeight: parseFloat(getComputedStyle(element, "::after").height),
+        centered: getComputedStyle(element).textAlign === "center",
+    }));
+    await check(locationHeading.fontSize >= 28 && locationHeading.markerHeight >= 4 && locationHeading.centered,
+        "homepage location panel: heading must have a clear editorial hierarchy: " + JSON.stringify(locationHeading));
     await page.locator(".homepage-about-section").evaluate(element => element.scrollIntoView());
     await page.screenshot({ path: outputDir + "/homepage-hero-background-desktop.png", fullPage: false });
 
@@ -2842,7 +2854,6 @@ async function testRequestedEditorialCorrections() {
     await achievementCarousel.locator("[data-achievements-dot='4']").click();
     await check((await achievementCarousel.locator("[data-achievements-image]").getAttribute("src"))?.includes("student-goal-5"),
         "achievements carousel: pagination dots do not select the corresponding photo");
-    const imageBox = await achievementCarousel.locator("[data-achievements-image]").boundingBox();
     const arrows = await achievementCarousel.evaluate(root => {
         const image = root.querySelector(".achievements-slide img").getBoundingClientRect();
         const previous = root.querySelector("[data-achievements-prev]").getBoundingClientRect();

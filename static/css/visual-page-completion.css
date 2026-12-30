@@ -2076,3 +2076,13 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
  border:1px solid rgba(255,255,255,.5)!important;border-radius:50%!important;
  background:rgba(255,255,255,.14)!important;color:#fff!important;font-size:32px!important;line-height:1!important
 }
+
+/* Keep the hero's contrast veil above the photograph and below all copy. */
+.homepage-hero-layout{isolation:isolate!important}
+.homepage-hero-layout:before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+ pointer-events:none!important;
+ background:linear-gradient(90deg,rgba(4,34,56,.82) 0%,rgba(4,34,56,.64) 44%,rgba(4,34,56,.18) 100%)!important
+}
+.homepage-hero-visual{z-index:-1!important}
+.homepage-hero-copy{position:relative!important;z-index:1!important}
