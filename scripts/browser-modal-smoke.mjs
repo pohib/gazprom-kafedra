@@ -2709,7 +2709,7 @@ async function testRequestedEditorialCorrections() {
             sectionWidths: [".homepage-hero", "#targetSection", ".homepage-about-section", ".homepage-carousel-shell"].map(selector => Math.round(document.querySelector(selector)?.getBoundingClientRect().width || 0)),
         };
     });
-    await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(2.5px)"),
+    await check(hero.visualPosition === "absolute" && hero.imageFilter.includes("blur(3px)"),
         "homepage hero: photograph must be a blurred full-bleed background: " + JSON.stringify(hero));
     await check(hero.carouselTop - hero.heroBottom >= 24,
         "homepage carousel: insufficient spacing after the hero: " + JSON.stringify(hero));
@@ -2740,6 +2740,8 @@ async function testRequestedEditorialCorrections() {
         "events page: desktop news grid must contain four columns: " + JSON.stringify(grid));
     await check(grid.cards === 0 || grid.cardWidths.every(width => width === grid.cardWidths[0]),
         "events page: news cards have inconsistent widths: " + JSON.stringify(grid));
+    await check(grid.cards === 0 || grid.mediaRatio === "4 / 5",
+        "events page: card photos must use a taller portrait-oriented frame: " + JSON.stringify(grid));
     if (grid.cards) {
         const card = page.locator(".news-card").first();
         await card.click();
@@ -2749,6 +2751,13 @@ async function testRequestedEditorialCorrections() {
         if (await galleryImage.count()) {
             const fit = await galleryImage.evaluate(image => getComputedStyle(image).objectFit);
             await check(fit === "contain", "events modal: gallery image must fit without cropping: " + fit);
+            const galleryLayout = await page.locator(".news-modal-gallery").evaluate(element => ({
+                overflowX: getComputedStyle(element).overflowX,
+                flexDirection: getComputedStyle(element).flexDirection,
+                panelOverflowY: getComputedStyle(element.closest(".news-modal-panel")).overflowY,
+            }));
+            await check(galleryLayout.overflowX === "auto" && galleryLayout.flexDirection === "row" && galleryLayout.panelOverflowY === "auto",
+                "events modal: gallery must scroll horizontally and dialog content vertically: " + JSON.stringify(galleryLayout));
             await galleryImage.click();
             const viewer = page.locator("#modal-image-full");
             await viewer.waitFor({ state: "visible" });

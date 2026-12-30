@@ -1614,3 +1614,31 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 /* The modal's own gallery ID-level cascade must allow its independent horizontal filmstrip. */
 #modal .news-modal-gallery{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;min-width:0!important}
 #modal .news-modal-gallery-item{flex:0 0 min(78%,420px)!important;min-width:0!important}
+
+/* Final requested photo treatment: imagery is a soft background, never a competing foreground layer. */
+.homepage-hero-visual img{filter:blur(3px) saturate(.88)!important;transform:scale(1.055)!important}
+.homepage-about-section .homepage-about-card.feature-card{background:#fff!important}
+.homepage-about-section .homepage-about-card.feature-card .feature-image{
+ inset:0!important;width:100%!important;height:100%!important;max-width:none!important;
+ opacity:.18!important;object-fit:cover!important;object-position:center!important;
+ filter:blur(5px) saturate(.9)!important;transform:scale(1.08)!important;mask-image:none!important
+}
+.homepage-about-section .homepage-about-card.feature-card:before{
+ background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(255,255,255,.78))!important
+}
+.homepage-about-section .homepage-about-card.feature-card h3,
+.homepage-about-section .homepage-about-card.feature-card .feature-text{color:#17232d!important}
+.homepage-about-section .homepage-about-card.feature-card:hover .feature-image,
+.homepage-about-section .homepage-about-card.feature-card:focus-within .feature-image{
+ opacity:.24!important;filter:blur(5px) saturate(1)!important;transform:scale(1.1)!important
+}
+.homepage-hero-link:after{content:none!important;display:none!important}
+#plan-page .software-library{margin-top:clamp(3.5rem,6vw,5rem)!important}
+.news-grid>.news-card .news-card-media{aspect-ratio:4/5!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+.news-grid>.news-card .news-card-image{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+.news-modal-gallery-item{height:100%!important;max-height:100%!important;overflow:hidden!important}
+.news-modal-gallery-item img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
+@media(max-width:820px){.news-grid>.news-card .news-card-media{aspect-ratio:4/5!important}}
+@media(prefers-reduced-motion:reduce){
+ .homepage-hero-visual img,.homepage-about-section .homepage-about-card.feature-card .feature-image{animation:none!important;transform:none!important}
+}
