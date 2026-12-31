@@ -2137,3 +2137,20 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
  transform:scale(1.13)!important;background:transparent!important;color:#fff!important;
  box-shadow:none!important;text-shadow:0 3px 16px rgba(0,20,36,.7)!important
 }
+
+
+/* Keep carousel click zones legible without veiling the slide content. */
+.homepage-carousel-nav{
+ background:linear-gradient(90deg,rgba(4,34,56,.095),rgba(4,34,56,.025))!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.homepage-carousel-nav.is-next{
+ background:linear-gradient(270deg,rgba(4,34,56,.095),rgba(4,34,56,.025))!important;
+}
+.homepage-carousel-nav:hover,.homepage-carousel-nav:focus-visible{
+ background:linear-gradient(90deg,rgba(0,72,112,.15),rgba(0,72,112,.045))!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.homepage-carousel-nav.is-next:hover,.homepage-carousel-nav.is-next:focus-visible{
+ background:linear-gradient(270deg,rgba(0,72,112,.15),rgba(0,72,112,.045))!important;
+}
