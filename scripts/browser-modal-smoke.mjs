@@ -221,12 +221,12 @@ async function testRuntimeOriginInventory() {
                 actionAlignment: getComputedStyle(action).alignSelf,
             };
         });
-        await check(heroComposition.copyWidth >= heroComposition.heroWidth * .88
-            && heroComposition.copyAlignment === "center"
-            && heroComposition.titleAlignment === "center"
-            && heroComposition.factsAlignment === "center"
-            && heroComposition.actionAlignment === "center",
-        "homepage hero: programme copy and actions must use the full image-backed composition: "
+        await check(heroComposition.copyWidth >= heroComposition.heroWidth * .78
+            && heroComposition.copyAlignment === "flex-start"
+            && heroComposition.titleAlignment === "left"
+            && heroComposition.factsAlignment === "flex-start"
+            && heroComposition.actionAlignment === "flex-start",
+        "homepage hero: programme copy must remain broad and left-aligned across the image-backed composition: "
             + JSON.stringify(heroComposition));
         const heroGeometry = await page.locator(".homepage-hero").evaluate(element => {
                 const rect = element.getBoundingClientRect();
