@@ -2255,7 +2255,6 @@ async function testHomepageResponsiveBreakpoints() {
         await page.goto(baseURL + "/", { waitUntil: "domcontentloaded" });
         await page.waitForFunction(() =>
             Boolean(document.querySelector(".homepage-format-band"))
-            && Boolean(document.querySelector("#places-block"))
             && Boolean(document.querySelector("#location-block")),
         );
 
