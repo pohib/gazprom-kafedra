@@ -1883,7 +1883,7 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 .homepage-hero-layout{
  position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;
  align-items:flex-start!important;justify-content:center!important;gap:1.15rem!important;
- min-height:clamp(520px,46vw,650px)!important;padding:clamp(2.5rem,6vw,5.5rem) clamp(2rem,7vw,7rem)!important;
+ min-height:clamp(500px,42vw,600px)!important;box-sizing:border-box!important;padding:clamp(2rem,4vw,3.5rem) clamp(2rem,5vw,5rem)!important;
 }
 .homepage-hero-copy{
  display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;
