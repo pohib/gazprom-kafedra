@@ -2524,7 +2524,7 @@ async function testHomepageResponsiveBreakpoints() {
                 aboutCardCount: aboutCards.length,
                 aboutCardHeights: aboutCards.map(element => Math.round(element.getBoundingClientRect().height)),
                 locationCardCount: locationCards.length,
-                carouselNavSize: nav ? { width: Math.round(nav.width), height: Math.round(nav.height) } : null,
+                carouselNavSize: nav ? { width: Math.round(nav.width), height: Math.round(nav.height), top: Math.round(nav.top), bottom: Math.round(nav.bottom), background: getComputedStyle(document.querySelector(".homepage-carousel-nav")).backgroundImage, backdrop: getComputedStyle(document.querySelector(".homepage-carousel-nav")).backdropFilter } : null,
             };
         });
         await check(homepageComposition.aboutCardCount === 2
@@ -2549,7 +2549,7 @@ async function testHomepageResponsiveBreakpoints() {
                 copyColor: copyStyle.color,
                 copyBackground: copyStyle.backgroundColor,
                 imageFilter: imageStyle.filter,
-                imageBlur: Number(imageStyle.filter.match(/blur\\(([\\d.]+)px\\)/)?.[1] || 0),
+                imageBlur: Number(imageStyle.filter.match(/blur\(([\d.]+)px\)/)?.[1] || 0),
                 headingVisible: heading.getBoundingClientRect().height > 0,
             };
         }));
@@ -2565,8 +2565,10 @@ async function testHomepageResponsiveBreakpoints() {
             "homepage task list: expected responsive editorial columns at " + width + "px: "
                 + JSON.stringify(homepageComposition));
         await check(homepageComposition.carouselNavSize
-            && homepageComposition.carouselNavSize.width >= 43
-            && homepageComposition.carouselNavSize.height >= 43,
+            && homepageComposition.carouselNavSize.width >= 42
+            && homepageComposition.carouselNavSize.height >= 300
+            && homepageComposition.carouselNavSize.backdrop === "none"
+            && homepageComposition.carouselNavSize.background.includes("0.095"),
         "homepage carousel: navigation targets are too small: " + JSON.stringify(homepageComposition));
         await check(await page.locator(".homepage-schema-caption").count() === 3, "homepage schemas: all three diagrams must have captions");
         await check(await page.locator(".homepage-location-card").count() === 2, "homepage locations: both learning venues must be rendered");

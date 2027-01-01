@@ -2154,3 +2154,17 @@ main>.container,main>.max-w-7xl,main>.max-w-6xl,main>.max-w-5xl,main>.max-w-4xl{
 .homepage-carousel-nav.is-next:hover,.homepage-carousel-nav.is-next:focus-visible{
  background:linear-gradient(270deg,rgba(0,72,112,.15),rgba(0,72,112,.045))!important;
 }
+
+
+/* Mobile keeps the same full-height, feather-light carousel hit zones. */
+@media(max-width:640px){
+ .homepage-carousel-nav{
+  top:0!important;bottom:0!important;width:58px!important;height:auto!important;min-width:42px!important;
+  border-radius:0!important;box-shadow:none!important;
+  background:linear-gradient(90deg,rgba(4,34,56,.095),rgba(4,34,56,.025))!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+ .homepage-carousel-nav.is-next{
+  background:linear-gradient(270deg,rgba(4,34,56,.095),rgba(4,34,56,.025))!important;
+ }
+}
