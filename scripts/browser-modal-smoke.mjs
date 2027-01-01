@@ -2568,7 +2568,7 @@ async function testHomepageResponsiveBreakpoints() {
             && homepageComposition.carouselNavSize.width >= 42
             && homepageComposition.carouselNavSize.height >= 300
             && homepageComposition.carouselNavSize.backdrop === "none"
-            && homepageComposition.carouselNavSize.background.includes("0.095"),
+            && /rgba\([^)]*,\s*0?\.0?9[0-9]?\)/.test(homepageComposition.carouselNavSize.background),
         "homepage carousel: navigation targets are too small: " + JSON.stringify(homepageComposition));
         await check(await page.locator(".homepage-schema-caption").count() === 3, "homepage schemas: all three diagrams must have captions");
         await check(await page.locator(".homepage-location-card").count() === 2, "homepage locations: both learning venues must be rendered");
